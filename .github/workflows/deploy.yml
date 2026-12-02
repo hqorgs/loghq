@@ -172,6 +172,14 @@ jobs:
           # has not deployed. See stacksjs/stacks#2347.
           $SSH "cd ${APP_DIR}/current && set -a && . ${APP_DIR}/shared/.env && . ${APP_DIR}/shared/.env.keys && set +a && printf 'Y\nn\n' | bun node_modules/@stacksjs/buddy/dist/cli.js migrate"
 
+          # Then prove it. `migrate` can exit 0 without applying a file (it
+          # refuses non-interactively, or reads another database), and this is
+          # the line in the run that says what production holds. Fails unless
+          # every migration in this release is applied and in effect; see
+          # scripts/check-migrations.ts. The release is already live here.
+          echo "== migrations in production =="
+          $SSH "cd ${APP_DIR}/current && set -a && . ${APP_DIR}/shared/.env && . ${APP_DIR}/shared/.env.keys && set +a && bun scripts/check-migrations.ts"
+
       # The log archive shells out to a `duckdb` binary to write and read Parquet
       # (see app/Archive/duckdb.ts). Pantry declares it in config/deps.ts, which
       # covers local development, but pantry does not run on this box: the deploy
