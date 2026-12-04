@@ -4,6 +4,7 @@ import { Auth, register } from '@stacksjs/auth'
 import { response } from '@stacksjs/router'
 import { schema } from '@stacksjs/validation'
 import { buildAuthCookie } from '../../Support/authCookie'
+import { LINK_IN_NAME_MESSAGE, nameContainsLink } from '../../Support/signup-guard'
 
 /**
  * Account creation, registered at POST /api/auth/register (routes/auth.ts).
@@ -40,6 +41,11 @@ export default new Action({
     const name = String(request.get('name') ?? '').trim()
     const email = String(request.get('email') ?? '').trim()
     const password = String(request.get('password') ?? '')
+
+    // Before anything is written or emailed: a link in the name is how signup
+    // spam turns our welcome email into its delivery channel.
+    if (nameContainsLink(name))
+      return response.json({ message: LINK_IN_NAME_MESSAGE }, { status: 422 })
 
     // `register` throws an HttpError for an invalid address, a short password or
     // a duplicate. Its duplicate message is deliberately vague — the framework

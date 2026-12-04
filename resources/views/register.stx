@@ -25,6 +25,7 @@ defineClientPayload({ isInvite, invitedEmail })
 
 <script client>
 import { connectReturn } from '../data/connect-return'
+import { createHoneypot } from '../functions/honeypot'
 
 // Read for `next`, which is honoured only when it is this site's connect
 // approve page; `connectReturn` explains why nothing else is followed.
@@ -41,6 +42,8 @@ const email = state(invitedEmail || '')
 const password = state('')
 const error = state('')
 const loading = state(false)
+// Trap + time-on-form, read by the route's `honeypot:strict` middleware.
+const honeypot = createHoneypot()
 
 async function onRegister(e: Event): Promise<void> {
   e.preventDefault()
@@ -64,7 +67,7 @@ async function onRegister(e: Event): Promise<void> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ name: nm, email: em, password: pw }),
+      body: JSON.stringify({ name: nm, email: em, password: pw, ...honeypot.fields() }),
     })
     let data: any = {}
     try { data = await res.json() }
@@ -109,6 +112,13 @@ async function onRegister(e: Event): Promise<void> {
 
     {{-- A same-origin fetch, not a native POST — the submit is intercepted. --}}
     <form action="/api/auth/register" method="POST" @submit="onRegister" class="flex flex-col gap-4">
+      <!-- Off-screen trap. People never see or reach it, so anything typed in it
+           came from a bot that fills every input. Not display:none, which many
+           bots skip. -->
+      <div class="absolute overflow-hidden h-px w-px -left-[9999px]" aria-hidden="true">
+        <label for="register-website">Leave this empty</label>
+        <input id="register-website" name="website" type="text" tabindex="-1" autocomplete="off" @input="honeypot.set($event.target.value)">
+      </div>
       <div>
         <label for="register-name" class="block mb-1.5 font-medium text-muted text-xs">Name</label>
         <input id="register-name" name="name" type="text" required autocomplete="name" placeholder="Ada Lovelace" :model="name" class="px-3.5 py-2.5 w-full text-sm field" :aria-invalid="error() ? 'true' : 'false'" :aria-describedby="error() ? 'form-error' : ''">

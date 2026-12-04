@@ -19,7 +19,11 @@ import { response, route } from '@stacksjs/router'
  * duplicate method+path.
  */
 route.post('/api/auth/login', 'Actions/Auth/LoginAction').skipCsrf().rateLimit(5, 'minute')
-route.post('/api/auth/register', 'Actions/Auth/RegisterAction').skipCsrf().rateLimit(5, 'minute')
+// `honeypot:strict`: the page sends the trap and timing fields (register.stx),
+// so a request without them was posted straight at the endpoint. On a Stacks
+// release without strict mode the parameter is ignored and the trap and timing
+// checks still run.
+route.post('/api/auth/register', 'Actions/Auth/RegisterAction').middleware('honeypot:strict').skipCsrf().rateLimit(5, 'minute')
 route.post('/api/auth/verify-two-factor-login', 'Actions/Auth/VerifyTwoFactorLoginAction').skipCsrf().rateLimit(10, 'minute')
 
 // Logout is still a same-origin fetch from the session store's signOut(); the
