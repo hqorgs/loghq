@@ -10,12 +10,6 @@ import { schedule } from '@stacksjs/scheduler'
  * @see https://docs.stacksjs.com/scheduling
  */
 export default function () {
-  // Run the Inspire job every hour
-  schedule
-    .job('Inspire')
-    .hourly()
-    .setTimeZone('America/Los_Angeles')
-
   // Move aged log partitions out of the hot database: Pro projects to Parquet
   // on object storage, free projects pruned. See app/Archive/.
   //

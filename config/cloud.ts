@@ -770,8 +770,10 @@ export const tsCloud: TsCloudConfig = {
       // its 3022/3023 constrains nothing here.
       //
       // Confirm on the box before a first deploy:  ss -ltnp | grep 30
-      start: 'bun node_modules/@stacksjs/buddy/dist/cli.js serve',
+      start: 'bun --smol node_modules/@stacksjs/buddy/dist/cli.js serve',
       port: 3042,
+      memoryHigh: '384M',
+      memoryMax: '768M',
       // Migrations run in the deploy workflow's "Provision .env.keys + migrate"
       // step (after .env.keys is on the box, so it can decrypt) — not here in
       // preStart, which runs before decryption is possible.
@@ -785,7 +787,7 @@ export const tsCloud: TsCloudConfig = {
       // One process: the work is a handful of emails, and the worker restarts
       // itself past 256 MB.
       queues: [
-        { connection: 'database', queue: 'emails,default', processes: 1, timeout: 120, tries: 5, memory: 256, stopWaitSecs: 60 },
+        { connection: 'database', queue: 'emails,default,maintenance', processes: 1, timeout: 120, tries: 5, memory: 256, stopWaitSecs: 60 },
       ],
       // A release is a fresh directory, so anything written and kept has to be
       // listed here or the next deploy silently starts from empty. For a log
@@ -826,8 +828,10 @@ export const tsCloud: TsCloudConfig = {
     // the deploy refused: "declares API routes and no site serves them".
     api: {
       root: '.',
-      start: 'bun node_modules/@stacksjs/actions/dist/serve/api.js',
+      start: 'bun --smol node_modules/@stacksjs/actions/dist/serve/api.js',
       port: 3043,
+      memoryHigh: '384M',
+      memoryMax: '768M',
       preStart: ['bun install'],
       // Nothing to share. The database is symlinked by the platform, and the
       // migration snapshot belongs to `main`, which is the only site the deploy
