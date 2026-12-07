@@ -50,11 +50,13 @@ jobs:
       - name: Typecheck
         run: bun run packages:typecheck
 
-      # `bun publish` reads the token from NPM_CONFIG_TOKEN.
       - name: Publish
         working-directory: packages/stacks
         env:
-          NPM_CONFIG_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # bunfig.toml sets the registry token to $BUN_AUTH_TOKEN, and that wins
+          # over NPM_CONFIG_TOKEN: without it the publish goes out unauthenticated
+          # and npm answers 404 (sdk-v0.3.0's first run).
+          BUN_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: bun publish --access public
 
       # The registry is the verdict, not the publish step's exit code.
