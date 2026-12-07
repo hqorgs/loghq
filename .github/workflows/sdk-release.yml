@@ -1,0 +1,73 @@
+name: SDK Release
+
+# Publishes @loghq/stacks, the packages/stacks workspace, to npm.
+#
+# It moved here from the loghq-stacks repository, so it releases from this
+# repository, on its own tag: `sdk-v<version>`. The app's `v*` tags are a
+# different version line (release.yml) and must not publish it.
+#
+# To release: set the version in packages/stacks/package.json, merge, then
+#   git tag sdk-v0.3.0 && git push origin sdk-v0.3.0
+
+on:
+  push:
+    tags:
+      - 'sdk-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      # v0.2.0 of the old repository was tagged and never published, so the
+      # tag and the registry disagreed. Here the tag is the version or nothing
+      # ships.
+      - name: Check the tag matches the package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          want="${TAG#sdk-v}"
+          got="$(bun -e 'console.log((await Bun.file("packages/stacks/package.json").json()).version)')"
+          [ "$got" = "$want" ] || { echo "::error::tag wants ${want}, packages/stacks is ${got}"; exit 1; }
+          echo "@loghq/stacks is ${want}"
+
+      # Built here, never trusted from an earlier run: dist/ is gitignored.
+      - name: Build and test
+        run: bun run packages:test
+
+      - name: Typecheck
+        run: bun run packages:typecheck
+
+      # `bun publish` reads the token from NPM_CONFIG_TOKEN.
+      - name: Publish
+        working-directory: packages/stacks
+        env:
+          NPM_CONFIG_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: bun publish --access public
+
+      # The registry is the verdict, not the publish step's exit code.
+      - name: Verify the registry serves it
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#sdk-v}"
+          for attempt in 1 2 3 4 5 6; do
+            got="$(npm view "@loghq/stacks@${version}" version 2>/dev/null || true)"
+            [ "$got" = "$version" ] && break
+            sleep 10
+          done
+          [ "$got" = "$version" ] || { echo "::error::@loghq/stacks@${version} is not on npm"; exit 1; }
+          echo "@loghq/stacks@${version} published"

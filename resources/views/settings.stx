@@ -280,9 +280,10 @@ if (__activeRow) {
 // fetch. `@loghq/stacks` IS on npm, so Stacks gets the real thing and sets
 // `native: true`.
 //
-// Still NOT installable, so still plain HTTP: `loghq/loghq-laravel` is on
-// Packagist but its `loghq/loghq` dependency is not, so `composer require`
-// cannot resolve it. Swap the Laravel snippet over once that is submitted.
+// Still NOT installable, so still plain HTTP: `loghq/laravel-loghq` (renamed
+// from `loghq/loghq-laravel`) and its `loghq/loghq` dependency still have to
+// be submitted to Packagist, so `composer require` cannot resolve it. Swap the
+// Laravel snippet over once both are.
 // Same rule for a `/sdk.js` loader: not until a route serves it.
 //
 // The wire contract these snippets implement is docs/ingest.md.

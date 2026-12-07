@@ -1,0 +1,4 @@
+# Built by `bun ../build.ts`; never committed.
+dist
+# The tests boot a Stacks logger, which writes here.
+storage

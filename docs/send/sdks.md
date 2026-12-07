@@ -46,7 +46,7 @@ The PHP client requires PHP 8.4 or newer with cURL and JSON extensions.
 
 ## Laravel
 
-Install `loghq/loghq-laravel` and configure its `loghq` channel. Existing `Log::info()` calls then use the shared PHP client without call-site changes.
+Install `loghq/laravel-loghq` and configure its `loghq` channel. Existing `Log::info()` calls then use the shared PHP client without call-site changes.
 
 ## Reliability controls
 
