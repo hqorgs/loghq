@@ -214,6 +214,12 @@ const envSchema = defineEnv({
     default: 3306,
   },
 
+  // Query-builder SQL echo (config/query-builder.ts). Ignored in production.
+  DB_VERBOSE: {
+    validation: schema.boolean(),
+    default: false,
+  },
+
   AWS_ACCOUNT_ID: {
     validation: schema.string(),
     default: '',
