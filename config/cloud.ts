@@ -56,27 +56,13 @@ export const tsCloud: TsCloudConfig = {
   //     so it can reach every server in that project. See
   //     stacksjs/ts-cloud#169.
   cloud: {
-    provider: 'hetzner',
-    attachTo: 'uptime-status',
+    provider: 'ssh',
+    attachTo: 'hq',
   },
 
-  // Resolve the API token through the config rather than leaving it to
-  // `process.env.HCLOUD_TOKEN`.
-  //
-  // `resolveHetznerApiToken` prefers this over the environment, and the two do
-  // not agree on the runner: the token in the GitHub secret is valid (verified
-  // against GET /v1/servers, 200, from the runner itself), yet the deploy gets
-  // HTTP 401 "the token you have provided is invalid" when it reads the same
-  // name out of `process.env`. Something between the step env and buddy's own
-  // process is not handing that value through intact.
-  //
-  // `env.HCLOUD_TOKEN` reads the decrypted `.env.production` through
-  // @stacksjs/env instead, which is a path that demonstrably yields the working
-  // token every time.
-  hetzner: {
-    // Coerced: `env` types a value as string | number | boolean | undefined,
-    // and this field takes string | undefined.
-    apiToken: env.HCLOUD_TOKEN ? String(env.HCLOUD_TOKEN) : undefined,
+  ssh: {
+    hosts: [{ host: '184.197.11.148', user: 'ubuntu', sudo: true }],
+    hostKey: 'accept-new',
   },
 
   /**
@@ -446,10 +432,8 @@ export const tsCloud: TsCloudConfig = {
      * DNS Configuration
      */
     dns: {
-      // loghq.org is registered + DNS-managed at Porkbun (provider auto-detected
-      // by ts-cloud from the domain's nameservers + PORKBUN_* creds above).
       domain: env.APP_DOMAIN || 'loghq.org',
-      hostedZoneId: env.AWS_HOSTED_ZONE_ID, // only used if the domain is on Route53
+      provider: 'cloudflare',
     },
 
     /**
