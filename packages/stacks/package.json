@@ -1,0 +1,49 @@
+{
+  "name": "@loghq/stacks",
+  "type": "module",
+  "version": "0.3.0",
+  "description": "loghq log streaming for Stacks applications",
+  "author": "loghq",
+  "license": "MIT",
+  "homepage": "https://loghq.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hqorgs/loghq.git",
+    "directory": "packages/stacks"
+  },
+  "bugs": {
+    "url": "https://github.com/hqorgs/loghq/issues"
+  },
+  "keywords": [
+    "loghq",
+    "logging",
+    "log-management",
+    "stacks",
+    "stx",
+    "bun"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "bun ../build.ts",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@stacksjs/logging": ">=0.72.76"
+  }
+}

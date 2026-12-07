@@ -70,7 +70,10 @@
     "bud": "./buddy",
     "stx": "./buddy",
     "typecheck:app": "bun x --bun tsc --noEmit -p tsconfig.json --pretty false",
-    "serve:validate": "bun scripts/validate-serve.ts"
+    "serve:validate": "bun scripts/validate-serve.ts",
+    "packages:build": "cd packages/stacks && bun run build",
+    "packages:test": "cd packages/stacks && bun run build && bun test",
+    "packages:typecheck": "cd packages/stacks && bun x --bun tsc --noEmit -p tsconfig.json"
   },
   "system": {
     "bun": "^1.3.0",
@@ -98,5 +101,8 @@
       }
     },
     "commit-msg": "bun x gitlint --edit .git/COMMIT_EDITMSG"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

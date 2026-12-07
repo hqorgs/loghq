@@ -53,6 +53,41 @@ jobs:
       - name: Lint
         run: bun buddy lint
 
+  # @loghq/stacks, the packages/stacks workspace. Its tests and typecheck are
+  # separate from the app's: the app tsconfig does not include packages/, and
+  # the package has to build before its consumers see it.
+  packages:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Use cached node_modules
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          # Exact key only, as in every other job here.
+          key: node-modules-v2-${{ hashFiles('**/bun.lock') }}
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build and test
+        run: bun run packages:test
+
+      - name: Typecheck
+        run: bun run packages:typecheck
+
+      # The package must load from its built output under plain Node too, not
+      # only under Bun: Node's ESM loader rejects extensionless and JSON imports.
+      - name: Load the built package under Node
+        working-directory: packages/stacks
+        run: node --input-type=module -e "const m = await import('./dist/index.js'); if (typeof m.init !== 'function') process.exit(1)"
+
   typecheck:
     runs-on: ${{ matrix.os }}
 
@@ -175,8 +210,9 @@ jobs:
   # only ever fail. It never has, purely because it is pull_request-only and this
   # repo works direct-to-main; the first PR would have hit it.
   #
-  # Publishing commit-tagged packages is framework scaffolding anyway: loghq is an
-  # application and publishes nothing. The Build step below is the part worth
+  # Publishing commit-tagged packages is framework scaffolding anyway: the app
+  # itself publishes nothing (the @loghq/stacks workspace releases on its own
+  # sdk-v* tag, sdk-release.yml). The Build step below is the part worth
   # keeping: it is the only thing that runs `buddy build` on a PR, and a build
   # break is exactly what a PR should catch.
   build:
