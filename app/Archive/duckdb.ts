@@ -177,32 +177,62 @@ export function parseResultSets(text: string): any[][] {
  * the binary itself cannot be spawned, because that is a deployment fault
  * rather than a data one.
  */
+const MAX_CONCURRENT_DUCKDB = Math.max(1, Number(process.env.ARCHIVE_DUCKDB_MAX_CONCURRENCY) || 2)
+const DUCKDB_MEMORY_LIMIT = (process.env.ARCHIVE_DUCKDB_MEMORY_LIMIT || '256MB').replace(/[^0-9A-Za-z.]/g, '') || '256MB'
+const DUCKDB_THREADS = Math.max(1, Number(process.env.ARCHIVE_DUCKDB_THREADS) || 1)
+let activeDuckDb = 0
+const duckDbWaiters: Array<() => void> = []
+
+async function acquireDuckDbSlot(): Promise<void> {
+  if (activeDuckDb < MAX_CONCURRENT_DUCKDB) {
+    activeDuckDb++
+    return
+  }
+  await new Promise<void>(resolve => duckDbWaiters.push(resolve))
+  activeDuckDb++
+}
+
+function releaseDuckDbSlot(): void {
+  activeDuckDb = Math.max(0, activeDuckDb - 1)
+  const next = duckDbWaiters.shift()
+  if (next)
+    next()
+}
+
 export async function runDuckDb(script: string, opts: { timeoutMs: number, cfg?: ArchiveConfig }): Promise<DuckDbResult> {
   const bin = duckdbBinary(opts.cfg)
+  await acquireDuckDbSlot()
 
-  const proc = Bun.spawn([bin, '-batch', '-json'], {
-    stdin: 'pipe',
-    stdout: 'pipe',
-    stderr: 'pipe',
-    // A minimal environment: nothing in the parent's env is meaningful to
-    // duckdb, and passing it wholesale would hand the child every secret the
-    // app holds for no reason.
-    env: { PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME ?? '/tmp' },
-  })
-
-  proc.stdin.write(script)
-  await proc.stdin.end()
-
-  let timedOut = false
-  const timer = setTimeout(() => {
-    timedOut = true
-    proc.kill()
-    // SIGKILL if it ignores the polite request. A duckdb stuck on a slow S3
-    // read would otherwise hold the scheduler for the whole job timeout.
-    setTimeout(() => { try { proc.kill(9) } catch {} }, 5000)
-  }, opts.timeoutMs)
-
+  let killTimer: ReturnType<typeof setTimeout> | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
+    const proc = Bun.spawn([bin, '-batch', '-json'], {
+      stdin: 'pipe',
+      stdout: 'pipe',
+      stderr: 'pipe',
+      // A minimal environment: nothing in the parent's env is meaningful to
+      // duckdb, and passing it wholesale would hand the child every secret the
+      // app holds for no reason.
+      env: { PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME ?? '/tmp' },
+    })
+
+    // Bound DuckDB's RAM and CPU per subprocess so concurrent archive reads on
+    // a shared host cannot claim DuckDB's default 80% RAM / all vCPUs.
+    const resourcePreamble = `SET memory_limit='${DUCKDB_MEMORY_LIMIT}';\nSET threads=${DUCKDB_THREADS};\nSET preserve_insertion_order=false;\n`
+    proc.stdin.write(resourcePreamble + script)
+    await proc.stdin.end()
+
+    let timedOut = false
+    timer = setTimeout(() => {
+      timedOut = true
+      proc.kill()
+      // SIGKILL if it ignores the polite request. A duckdb stuck on a slow S3
+      // read would otherwise hold the scheduler for the whole job timeout.
+      killTimer = setTimeout(() => { try { proc.kill(9) } catch {} }, 5000)
+      if (typeof killTimer === 'object' && killTimer && 'unref' in killTimer)
+        (killTimer as { unref: () => void }).unref()
+    }, opts.timeoutMs)
+
     const [stdout, stderr, code] = await Promise.all([
       new Response(proc.stdout).text(),
       new Response(proc.stderr).text(),
@@ -229,7 +259,11 @@ export async function runDuckDb(script: string, opts: { timeoutMs: number, cfg?:
     return { ok: true, rows: sets[sets.length - 1], stderr: stderr.trim(), code: 0 }
   }
   finally {
-    clearTimeout(timer)
+    if (timer)
+      clearTimeout(timer)
+    if (killTimer)
+      clearTimeout(killTimer)
+    releaseDuckDbSlot()
   }
 }
 
