@@ -799,6 +799,7 @@ export const tsCloud: TsCloudConfig = {
         ...chatAlertEnvironment,
         APP_URL: 'https://loghq.org',
         API_URL: 'http://127.0.0.1:3043',
+        RETENTION_PRUNE_ENABLED: 'true',
       },
     },
 
