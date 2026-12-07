@@ -5,7 +5,7 @@
 -- gets one row here and the row's id is what its read keys belong to
 -- (app/Models/ProjectPrincipal.ts, app/Support/project-tokens.ts).
 CREATE TABLE IF NOT EXISTS "project_principals" (
-  "id" integer PRIMARY KEY AUTOINCREMENT,
+  "id" integer PRIMARY KEY,
   "project_id" varchar(255) not null REFERENCES "projects"("id"),
   "created_at" timestamp not null default CURRENT_TIMESTAMP,
   "updated_at" timestamp

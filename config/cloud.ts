@@ -799,6 +799,11 @@ export const tsCloud: TsCloudConfig = {
         ...chatAlertEnvironment,
         APP_URL: 'https://loghq.org',
         API_URL: 'http://127.0.0.1:3043',
+        DB_CONNECTION: 'postgres',
+        DB_HOST: '127.0.0.1',
+        DB_PORT: '5432',
+        DB_DATABASE: 'loghq',
+        DB_USERNAME: 'loghq',
         RETENTION_PRUNE_ENABLED: 'true',
       },
     },
@@ -821,7 +826,15 @@ export const tsCloud: TsCloudConfig = {
       // Nothing to share. The database is symlinked by the platform, and the
       // migration snapshot belongs to `main`, which is the only site the deploy
       // runs migrations from.
-      env: { ...chatAlertEnvironment, HOST: '127.0.0.1' },
+      env: {
+        ...chatAlertEnvironment,
+        HOST: '127.0.0.1',
+        DB_CONNECTION: 'postgres',
+        DB_HOST: '127.0.0.1',
+        DB_PORT: '5432',
+        DB_DATABASE: 'loghq',
+        DB_USERNAME: 'loghq',
+      },
     },
 
     // BunPress documentation, built as static files and mounted under /docs.

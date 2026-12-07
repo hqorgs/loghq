@@ -19,7 +19,7 @@
 --
 -- Hand-written and additive, with no app/Models/*.ts behind it.
 CREATE TABLE IF NOT EXISTS jobs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   queue TEXT NOT NULL DEFAULT 'default',
   payload TEXT NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0,
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS jobs_queue_available_at_index ON jobs (queue, available_at);
 
 CREATE TABLE IF NOT EXISTS failed_jobs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   uuid TEXT NOT NULL,
   connection TEXT NOT NULL,
   queue TEXT NOT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS job_batches (
 );
 
 CREATE TABLE IF NOT EXISTS dead_letter_jobs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   uuid TEXT NOT NULL,
   connection TEXT NOT NULL,
   queue TEXT NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS dead_letter_jobs (
 );
 
 CREATE TABLE IF NOT EXISTS job_quarantine (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   job_name TEXT NOT NULL,
   payload_hash TEXT NOT NULL,
   failure_count INTEGER NOT NULL DEFAULT 0,
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS queue_circuit_state (
 );
 
 CREATE TABLE IF NOT EXISTS job_idempotency (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id INTEGER PRIMARY KEY,
   idempotency_key TEXT NOT NULL UNIQUE,
   job_name TEXT NOT NULL,
   queue TEXT NOT NULL DEFAULT 'default',

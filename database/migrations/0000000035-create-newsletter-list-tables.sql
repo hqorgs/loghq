@@ -12,7 +12,7 @@
 -- EmailListSubscriber}.ts, the same tables statushq generates.
 
 CREATE TABLE IF NOT EXISTS "email_lists" (
-  "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+  "id" INTEGER PRIMARY KEY,
   "name" TEXT not null,
   "slug" TEXT,
   "description" TEXT,
@@ -31,7 +31,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS "email_lists_slug_unique" ON "email_lists" ("s
 CREATE UNIQUE INDEX IF NOT EXISTS "email_lists_uuid_unique" ON "email_lists" ("uuid");
 
 CREATE TABLE IF NOT EXISTS "email_list_subscribers" (
-  "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+  "id" INTEGER PRIMARY KEY,
   "email_list_id" INTEGER not null REFERENCES "email_lists"("id"),
   "subscriber_id" INTEGER not null REFERENCES "subscribers"("id"),
   "status" TEXT CHECK ("status" IN ('subscribed', 'unsubscribed', 'pending', 'bounced')) not null default 'subscribed',

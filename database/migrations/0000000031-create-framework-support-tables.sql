@@ -16,7 +16,7 @@
 -- Hand-written and additive; no app/Models/*.ts. Same shape as the
 -- framework's own migrations for these tables.
 CREATE TABLE IF NOT EXISTS "payment_webhook_events" (
-  "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+  "id" INTEGER PRIMARY KEY,
   "provider" TEXT not null,
   "event_id" TEXT not null,
   "processed_at" TEXT not null,
