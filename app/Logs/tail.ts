@@ -163,7 +163,21 @@ export function tailStream(options: TailOptions): ReadableStream<Uint8Array> {
   const maxMs = options.maxMs ?? MAX_TAIL_MS
   const reauthorizeMs = options.reauthorizeMs ?? REAUTHORIZE_MS
   const now = options.now ?? Date.now
-  const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => {
+    if (closed || options.signal?.aborted) {
+      resolve()
+      return
+    }
+    const onAbort = (): void => {
+      clearTimeout(t)
+      resolve()
+    }
+    const t = setTimeout(() => {
+      options.signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    options.signal?.addEventListener('abort', onAbort, { once: true })
+  }))
   const encoder = new TextEncoder()
 
   let closed = false
@@ -260,7 +274,7 @@ export function tailStream(options: TailOptions): ReadableStream<Uint8Array> {
     cancel() {
       finish()
     },
-  // Counted in bytes, with room for a burst. The default strategy counts chunks
-  // with a mark of one, which would read as "backed up" after every event.
-  }, { highWaterMark: 1 << 20, size: chunk => chunk.byteLength })
+  // Counted in bytes, with room for a burst (64 KiB/stream instead of 1 MiB
+  // keeps worst-case live-tail buffering bounded to ~32 MB at MAX_TAILS_TOTAL).
+  }, { highWaterMark: 64 * 1024, size: chunk => chunk.byteLength })
 }

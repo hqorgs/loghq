@@ -203,12 +203,17 @@ export function sqlRetentionStore(client: SqlClient): RetentionStore {
       )
       if (!doomed.length)
         return 0
-      await client.unsafe(
-        `DELETE FROM log_entries WHERE id IN (
-           SELECT id FROM log_entries WHERE project_id = $1 AND created_at < $2 ORDER BY created_at, id LIMIT ${size}
-         )`,
-        params,
-      )
+      // Delete directly by the ids just selected in chunks (stays well under
+      // SQLite's bind-parameter ceiling and avoids repeating the ORDER BY scan).
+      const CHUNK = 500
+      for (let i = 0; i < doomed.length; i += CHUNK) {
+        const slice = doomed.slice(i, i + CHUNK).map(r => r.id)
+        const placeholders = slice.map((_, idx) => `$${idx + 1}`).join(', ')
+        await client.unsafe(
+          `DELETE FROM log_entries WHERE id IN (${placeholders}) AND created_at < $${slice.length + 1}`,
+          [...slice, cutoff],
+        )
+      }
       return doomed.length
     },
   }

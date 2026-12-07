@@ -78,14 +78,24 @@ export async function userFromRequest(request: any): Promise<any | null> {
  * sent anywhere near `Auth.getUserFromToken`: the two credentials arrive in
  * the same header and only their shape tells them apart.
  */
+let cachedCookieName = ''
+let cachedCookieRe: RegExp | null = null
+
 function bearerFrom(request: any): string {
   const authHeader = request.headers?.get?.('authorization') ?? ''
   const header = request.bearerToken?.() ?? authHeader.replace(/^Bearer\s+/i, '')
   if (header)
     return header
   const cookie = request.headers?.get?.('cookie') ?? ''
-  const name = (config.auth?.defaultTokenName || 'auth-token').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const m = cookie.match(new RegExp(`(?:^|;)\\s*${name}=([^;]+)`))
+  if (!cookie)
+    return ''
+  const rawName = config.auth?.defaultTokenName || 'auth-token'
+  if (rawName !== cachedCookieName || !cachedCookieRe) {
+    cachedCookieName = rawName
+    const escaped = rawName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    cachedCookieRe = new RegExp(`(?:^|;)\\s*${escaped}=([^;]+)`)
+  }
+  const m = cookie.match(cachedCookieRe)
   return m ? decodeURIComponent(m[1]) : ''
 }
 
@@ -127,6 +137,8 @@ export type ProjectReadAccess =
  */
 export async function projectReadAccess(request: any, projectId: string, ownsProject: (user: any, id: string) => Promise<boolean>): Promise<ProjectReadAccess> {
   const presented = bearerFrom(request)
+  if (!presented)
+    return { ok: false, status: 401, error: 'unauthorized' }
 
   const key = await projectForToken(presented, PROJECT_SCOPES.read)
   if (key) {
@@ -137,20 +149,22 @@ export async function projectReadAccess(request: any, projectId: string, ownsPro
     return { ok: true, as: 'key' }
   }
 
-  // A person's read token: whatever its owner can read right now. Membership
-  // is checked on every request, exactly as it is for a session, so leaving a
-  // project ends the token's access to it without the token changing.
-  const reader = await userFromReadToken(request)
-  if (reader) {
+  // Resolve user token once and branch by scope (read token vs full session)
+  // instead of querying personal_access_tokens and users twice per request.
+  const holder = await tokenHolder(presented)
+  if (!holder)
+    return { ok: false, status: 401, error: 'unauthorized' }
+
+  if (!isFullSession(holder.scopes)) {
+    if (!holder.scopes.includes(READ_SCOPE))
+      return { ok: false, status: 401, error: 'unauthorized' }
+    const reader = { id: Number(holder.user.id), email: String(holder.user.email ?? '') }
     if (!(await ownsProject(reader, projectId)))
       return { ok: false, status: 404, error: 'not found' }
     return { ok: true, as: 'token', user: reader }
   }
 
-  const user = await userFromRequest(request)
-  if (!user)
-    return { ok: false, status: 401, error: 'unauthorized' }
-  if (!(await ownsProject(user, projectId)))
+  if (!(await ownsProject(holder.user, projectId)))
     return { ok: false, status: 404, error: 'not found' }
-  return { ok: true, as: 'user', user }
+  return { ok: true, as: 'user', user: holder.user }
 }
