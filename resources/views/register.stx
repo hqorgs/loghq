@@ -24,7 +24,7 @@ defineClientPayload({ isInvite, invitedEmail })
 </script>
 
 <script client>
-import { connectReturn } from '../data/connect-return'
+import { connectReturn } from '@stacksjs/hq/connect-return'
 import { createHoneypot } from '../functions/honeypot'
 
 // Read for `next`, which is honoured only when it is this site's connect

@@ -1,5 +1,5 @@
 <script server>
-import { withConnectReturn } from '../../data/connect-return'
+import { withConnectReturn } from '@stacksjs/hq/connect-return'
 // Static imports, as in projects/new.stx.
 import { sessionUser } from '../../../app/Support/request-auth'
 import { describeApproval as __describeApproval } from '../../../app/Hq/service'
@@ -66,7 +66,7 @@ if (signedIn && code) {
 </script>
 
 <script client>
-import { withConnectReturn } from '../../data/connect-return'
+import { withConnectReturn } from '@stacksjs/hq/connect-return'
 
 // The connect code is read from the URL rather than handed over from the
 // server script, so no server value crosses into client code.
