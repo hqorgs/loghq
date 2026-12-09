@@ -1,13 +1,11 @@
 import type { RequestInstance } from '@stacksjs/types'
 import { createHmac } from 'node:crypto'
 import { Action } from '@stacksjs/actions'
-import { Auth, register } from '@stacksjs/auth'
+import { Auth, authCookieForBrowserSession, register, resolveBrowserSessionPolicy } from '@stacksjs/auth'
 import { config } from '@stacksjs/config'
 import { db } from '@stacksjs/database'
-import { authCookie } from '@stacksjs/auth/cookie'
 import { response } from '@stacksjs/router'
 import { GitHubProvider, GoogleProvider } from '@stacksjs/socials'
-import { sessionExpiryMinutes } from '../../Support/session-expiry'
 
 function makeDriver(provider: string): GitHubProvider | GoogleProvider | null {
   const svc = config.services as any
@@ -100,10 +98,14 @@ export default new Action({
     }
 
     // SSO has no "remember me" checkbox, so it lands on the baseline session
-    // (a week). loginUsingId stamps expires_at from expiresInMinutes and
-    // returns the matching expiresIn, which buildAuthCookie uses for Max-Age —
-    // one number drives both.
-    const result = await Auth.loginUsingId(userId, { expiresInMinutes: sessionExpiryMinutes(false) })
+    // (a week, config/auth.ts `browserSession`). loginUsingId stamps expires_at
+    // from expiresInMinutes and returns the matching expiresIn, which the
+    // framework's cookie writer uses for Max-Age: one number drives both.
+    const policy = resolveBrowserSessionPolicy(false)
+    const result = await Auth.loginUsingId(userId, {
+      expiresInMinutes: policy.expiresInMinutes,
+      withRefreshToken: policy.withRefreshToken,
+    })
     if (!result?.token)
       return fail('We could not sign you in.')
 
@@ -114,7 +116,7 @@ export default new Action({
       status: 302,
       headers: {
         'Location': '/dashboard',
-        'Set-Cookie': authCookie(result.token, result.expiresIn ? { maxAge: result.expiresIn } : undefined),
+        'Set-Cookie': authCookieForBrowserSession(result.token, result.expiresIn),
       },
     })
   },
