@@ -64,7 +64,7 @@ describe('scopes', () => {
  * generates, stores or compares one.
  */
 describe('a read token is the framework\'s token', () => {
-  const projects = read('routes/projects.ts')
+  const projects = read('app/Projects/http.ts')
 
   test('it is minted, listed and revoked through @stacksjs/auth', () => {
     expect(projects).toContain('import { createToken, revokeTokenById, tokens } from \'@stacksjs/auth\'')
@@ -137,20 +137,20 @@ describe('a read token only reads', () => {
   })
 
   test('only the project list accepts one outside projectReadAccess', () => {
-    const projects = read('routes/projects.ts')
+    const projects = read('app/Projects/http.ts')
     const uses = projects.split('\n').filter(line => line.includes('userFromReadToken(') && !line.trimStart().startsWith('//'))
     expect(uses).toHaveLength(1)
     const at = projects.indexOf(uses[0])
-    const routeStart = projects.lastIndexOf('route.', at)
-    expect(projects.slice(routeStart, at)).toContain(`route.get('/api/projects',`)
+    const fnStart = projects.lastIndexOf('async function ', at)
+    expect(projects.slice(fnStart, at)).toContain('async function listProjects(')
 
-    for (const file of ['routes/logs.ts', 'routes/analytics.ts', 'routes/auth.ts', 'routes/api.ts'])
+    for (const file of ['app/Logs/http.ts', 'app/Analytics/http.ts', 'routes/logs.ts', 'routes/analytics.ts', 'routes/auth.ts', 'routes/api.ts'])
       expect(read(file)).not.toContain('userFromReadToken(')
   })
 
   test('the routes that manage tokens ask for a session', () => {
-    const projects = read('routes/projects.ts')
-    for (const signature of [`route.get('/api/read-tokens'`, `route.post('/api/read-tokens'`, `route.delete('/api/read-tokens/{tokenId}'`]) {
+    const projects = read('app/Projects/http.ts')
+    for (const signature of ['async function listReadTokens(', 'async function createReadToken(', 'async function deleteReadToken(']) {
       const start = projects.indexOf(signature)
       expect(start).toBeGreaterThan(-1)
       const handler = projects.slice(start, start + 220)
@@ -160,8 +160,8 @@ describe('a read token only reads', () => {
   })
 
   test('revoking looks the id up in the caller\'s own read tokens', () => {
-    const projects = read('routes/projects.ts')
-    const revoke = projects.slice(projects.indexOf(`route.delete('/api/read-tokens/{tokenId}'`))
+    const projects = read('app/Projects/http.ts')
+    const revoke = projects.slice(projects.indexOf('async function deleteReadToken('))
     expect(revoke.indexOf('readTokensOf(Number(user.id))')).toBeLessThan(revoke.indexOf('revokeTokenById('))
   })
 })

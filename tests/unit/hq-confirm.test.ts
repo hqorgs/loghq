@@ -10,30 +10,32 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8')
 
 describe('where the confirmation code travels', () => {
   const routes = read('routes/hq.ts')
+  const startAction = read('app/Actions/Hq/StartConnectAction.ts')
+  const approveAction = read('app/Actions/Hq/ApproveConnectAction.ts')
   const page = read('resources/views/cli/connect.stx')
 
   test('the code is the service\'s, with no copy or check of its own here', () => {
     // `@stacksjs/hq` issues the code and checks it, so the route neither
     // derives nor compares it: there is one place it can be got wrong.
-    expect(routes).not.toContain('confirmationCode')
-    expect(routes).not.toContain('confirmationMatches')
+    expect(routes + startAction + approveAction).not.toContain('confirmationCode')
+    expect(routes + startAction + approveAction).not.toContain('confirmationMatches')
     expect(existsSync(join(ROOT, 'app/Hq/confirm.ts'))).toBe(false)
   })
 
   test('the CLI is given it when it starts a connect', () => {
     // The service's own answer, `{ code, approveUrl, confirmCode }`, unchanged.
-    const start = routes.slice(routes.indexOf('route.post(\'/api/cli/connect\','), routes.indexOf('route.get(\'/api/cli/connect/{code}\''))
-    expect(start).toContain('return hq.startConnect(hqRequest(request))')
+    expect(routes).toContain('route.post(\'/api/cli/connect\', \'Actions/Hq/StartConnectAction\')')
+    expect(startAction).toContain('return hq.startConnect(toHqRequest(request))')
   })
 
   test('the approve action hands the service what was typed, and answers a mismatch as one', () => {
-    const approve = routes.slice(routes.indexOf('route.post(\'/api/cli/connect/{code}/approve\''))
-    expect(approve).toContain('hq.approveConnect(code, { id: Number(user.id) }, request.jsonBody?.confirm)')
-    expect(approve).toContain('result.reason === \'confirmation_mismatch\'')
-    expect(approve).toContain('}, 422)')
+    expect(routes).toContain('route.post(\'/api/cli/connect/{code}/approve\', \'Actions/Hq/ApproveConnectAction\')')
+    expect(approveAction).toContain('hq.approveConnect(code, { id: Number(user.id) }, (request.jsonBody as { confirm?: unknown } | undefined)?.confirm)')
+    expect(approveAction).toContain('result.reason === \'confirmation_mismatch\'')
+    expect(approveAction).toContain('}, 422)')
     // After the session and Origin checks, and behind a per-person attempt limit.
-    expect(approve.indexOf('sameOrigin(request)')).toBeLessThan(approve.indexOf('hq.approveConnect('))
-    expect(approve.indexOf('hq-approve:')).toBeLessThan(approve.indexOf('hq.approveConnect('))
+    expect(approveAction.indexOf('sameOrigin(request)')).toBeLessThan(approveAction.indexOf('hq.approveConnect('))
+    expect(approveAction.indexOf('hq-approve:')).toBeLessThan(approveAction.indexOf('hq.approveConnect('))
   })
 
   test('the page asks for it and never renders it', () => {

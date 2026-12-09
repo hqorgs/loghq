@@ -72,7 +72,7 @@ describe('a read key is the framework\'s token', () => {
   })
 
   test('the app keeps no key column, generator or comparison', () => {
-    for (const file of ['app/Support/read-key.ts', 'app/Hq/adapter.ts', 'app/Hq/service.ts', 'app/Support/request-auth.ts', 'routes/projects.ts']) {
+    for (const file of ['app/Support/read-key.ts', 'app/Hq/adapter.ts', 'app/Hq/service.ts', 'app/Support/request-auth.ts', 'app/Projects/http.ts', 'routes/projects.ts']) {
       const source = read(file)
       expect({ file, clean: !/getRandomValues\(new Uint8Array\(32\)\)|createHash|sameKey\(|\bread_key\b(?!:)/.test(source) }).toEqual({ file, clean: true })
     }
@@ -95,8 +95,8 @@ describe('a read key is the framework\'s token', () => {
   })
 
   test('deleting a project revokes its read keys first', () => {
-    const projects = read('routes/projects.ts')
-    const handler = projects.slice(projects.indexOf('route.delete(\'/api/projects/{projectId}\', async'))
+    const projects = read('app/Projects/http.ts')
+    const handler = projects.slice(projects.indexOf('async function deleteProject'))
     expect(handler.indexOf('revokeProjectTokens(projectId, PROJECT_SCOPES.read)')).toBeLessThan(handler.indexOf('DELETE FROM projects WHERE id'))
   })
 })

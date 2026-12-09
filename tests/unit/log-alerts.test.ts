@@ -291,7 +291,7 @@ describe('wiring', () => {
   const read = (path: string) => readFileSync(join(import.meta.dir, '..', '..', path), 'utf8')
 
   test('the ingest calls it, after storing, without awaiting', () => {
-    expect(read('routes/logs.ts')).toContain('void fireLogAlerts(projectId, kept)')
+    expect(read('app/Logs/http.ts')).toContain('void fireLogAlerts(projectId, kept)')
   })
 
   test('the default path uses project routing and durable deduplication', () => {

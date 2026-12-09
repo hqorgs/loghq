@@ -188,7 +188,7 @@ describe('after a restart', () => {
   })
 
   test('the ingest primes before it admits', () => {
-    const route = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '..', '..', 'routes/logs.ts'), 'utf8')
+    const route = require('node:fs').readFileSync(require('node:path').join(import.meta.dir, '..', '..', 'app/Logs/http.ts'), 'utf8')
     expect(route.indexOf('await primeLines(usageCounter, ownerId)')).toBeGreaterThan(0)
     expect(route.indexOf('await primeLines(usageCounter, ownerId)')).toBeLessThan(route.indexOf('admitLines(usageCounter, ownerId, pro, rows.length)'))
   })
