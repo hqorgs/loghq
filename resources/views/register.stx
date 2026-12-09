@@ -1,4 +1,6 @@
 <script server>
+import { connectReturn } from '@stacksjs/hq/connect-return'
+
 // Show a provider's sign-in button only when it's actually configured, so the
 // buttons stay hidden until credentials are set (then reappear automatically —
 // no code change). See config/services.ts.
@@ -21,6 +23,13 @@ const __regQuery = new URLSearchParams(typeof __stxServeSearch !== 'undefined' ?
 const isInvite = !!__regQuery.get('invite')
 const invitedEmail = __regQuery.get('email') || ''
 defineClientPayload({ isInvite, invitedEmail })
+
+// Somebody sent here from the connect approve page who already has an account
+// is handed on to sign-in with the same return, so the approve page is still
+// where they end up. `connectReturn` answers that page and nothing else the
+// address bar names, so no other destination is ever passed on.
+const __returnTo = connectReturn(__regQuery.get('next'))
+const signInHref = __returnTo ? `/login?next=${encodeURIComponent(__returnTo)}` : '/login'
 </script>
 
 <script client>
@@ -163,7 +172,7 @@ async function onRegister(e: Event): Promise<void> {
 
     <p class="mt-6 text-center text-sm text-subtle">
       Already have an account?
-      <StxLink to="/login" class="font-medium text-accent">Sign in</StxLink>
+      <StxLink to="{{ signInHref }}" class="font-medium text-accent">Sign in</StxLink>
     </p>
   </div>
 </div>

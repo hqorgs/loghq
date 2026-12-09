@@ -1,4 +1,6 @@
 <script server>
+import { connectReturn } from '@stacksjs/hq/connect-return'
+
 // Show a provider's sign-in button only when it's actually configured, so the
 // buttons stay hidden until credentials are set (then reappear automatically —
 // no code change). See config/services.ts.
@@ -18,7 +20,15 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/login' }] })
 // provider. Read here rather than from location.search in a client block: it is
 // server-known at render time, so reading it on the client meant the message
 // could not exist until hydration.
-const oauthError = new URLSearchParams(typeof __stxServeSearch !== 'undefined' ? __stxServeSearch : '').get('error') || ''
+const __loginQuery = new URLSearchParams(typeof __stxServeSearch !== 'undefined' ? __stxServeSearch : '')
+const oauthError = __loginQuery.get('error') || ''
+
+// Somebody sent here from the connect approve page who has no account yet is
+// handed on to sign-up with the same return, so the approve page is still
+// where they end up. `connectReturn` answers that page and nothing else the
+// address bar names, so no other destination is ever passed on.
+const __returnTo = connectReturn(__loginQuery.get('next'))
+const registerHref = __returnTo ? `/register?next=${encodeURIComponent(__returnTo)}` : '/register'
 </script>
 
 <script client>
@@ -223,7 +233,7 @@ async function onVerify(e: Event): Promise<void> {
 
     <p class="mt-6 text-center text-sm text-subtle">
       No account?
-      <StxLink to="/register" class="font-medium text-accent">Create one</StxLink>
+      <StxLink to="{{ registerHref }}" class="font-medium text-accent">Create one</StxLink>
     </p>
   </div>
 </div>
