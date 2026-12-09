@@ -93,7 +93,7 @@ describe('the pages that carry it', () => {
     ] as const) {
       const view = await source(page)
       // Only what `connectReturn` answers is passed on, never the raw query.
-      expect(view).toMatch(/const __returnTo = connectReturn\(__\w+Query\.get\('next'\)\)/)
+      expect(view).toMatch(/const __returnTo = (?:__)?connectReturn\(__\w+Query\.get\('next'\)\)/)
       expect(view).toContain(`const ${link} = __returnTo ? \`${other}?next=\${encodeURIComponent(__returnTo)}\` : '${other}'`)
       expect(view).toContain(`<StxLink to="{{ ${link} }}"`)
       // No bare link to the other page is left that would forget the code.
