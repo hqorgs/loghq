@@ -628,6 +628,15 @@ onMount(() => {
   if (requested)
     useStore('session').project.set(requested)
 })
+
+// Busy state for the search form, a native GET. The handler does not cancel
+// the submit; it only locks the button once Enter or a click sends it, and
+// `pageshow` clears it so Back does not restore a spinning button.
+const searching = state(false)
+function markSearching(): void {
+  searching.set(true)
+}
+useEventListener('pageshow', () => searching.set(false))
 </script>
 {{-- Explicit layout binding — ch.3.4. See login.stx for why the implicit
     path is not relied on. --}}
@@ -794,12 +803,12 @@ onMount(() => {
     </header>
 
     {{-- Search: plain GET form, preserves level + range via hidden fields. --}}
-    <form method="get" action="/dashboard" class="flex gap-2 items-center mb-6">
+    <form method="get" action="/dashboard" @submit="markSearching" class="flex gap-2 items-center mb-6">
       @if (levelFilter !== 'all')<input type="hidden" name="level" value="{{ levelFilter }}">@endif
       @if (rangeFilter !== '24h')<input type="hidden" name="range" value="{{ rangeFilter }}">@endif
       <input type="search" name="q" aria-label="Search log messages" value="{{ search }}" placeholder="Search log messages…" autocomplete="off"
             class="flex-1 px-4 py-2.5 font-mono text-sm search-input tnum" />
-      <button type="submit" class="px-4 py-2.5 font-semibold text-accent-ink text-sm bg-accent border border-accent pill">Search</button>
+      <Button type="submit" variant="ghost" :loading="searching()" :label="searching() ? 'Searching…' : 'Search'" className="px-4 py-2.5 !text-accent-ink !text-sm bg-accent !rounded-full border border-accent pill">Search</Button>
       @if (search)
         <StxLink to="{{ pageUrl({ q: '', page: 1 }) }}" class="px-3 py-2.5 text-sm text-subtle border border-line pill">Clear</StxLink>
       @endif
