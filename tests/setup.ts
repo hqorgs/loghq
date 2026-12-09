@@ -10,6 +10,12 @@
 if (!Bun.env.STRIPE_SECRET_KEY)
   Bun.env.STRIPE_SECRET_KEY = 'sk_test_fake_key_for_testing'
 
+// The framework's two-factor sign-in signs its challenge with APP_KEY and
+// refuses to run without one. A developer machine has it in .env; CI has no
+// .env, so the suite brings a fixed test key of its own.
+if (!Bun.env.APP_KEY)
+  Bun.env.APP_KEY = 'base64:dGVzdC1rZXktZm9yLWxvZ2hxLXRlc3RzLW9ubHktMzI='
+
 import { applyRuntimeDirectoryEnv } from '@stacksjs/path'
 import { bootTestEnvironment } from '@stacksjs/testing'
 

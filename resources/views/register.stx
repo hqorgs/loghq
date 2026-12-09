@@ -1,5 +1,5 @@
 <script server>
-import { connectReturn } from '@stacksjs/hq/connect-return'
+import { connectReturn as __connectReturn } from '@stacksjs/hq/connect-return'
 
 // Show a provider's sign-in button only when it's actually configured, so the
 // buttons stay hidden until credentials are set (then reappear automatically —
@@ -28,7 +28,7 @@ defineClientPayload({ isInvite, invitedEmail })
 // is handed on to sign-in with the same return, so the approve page is still
 // where they end up. `connectReturn` answers that page and nothing else the
 // address bar names, so no other destination is ever passed on.
-const __returnTo = connectReturn(__regQuery.get('next'))
+const __returnTo = __connectReturn(__regQuery.get('next'))
 const signInHref = __returnTo ? `/login?next=${encodeURIComponent(__returnTo)}` : '/login'
 </script>
 
