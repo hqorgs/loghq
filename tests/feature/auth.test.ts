@@ -16,6 +16,7 @@ import { resetRateLimiters } from '@stacksjs/router'
 import { featureTest } from '@stacksjs/testing'
 import { refreshDatabase } from '@stacksjs/testing/database'
 import { sessionUser, userFromRequest } from '../../app/Support/request-auth'
+import { authAnswerMessage } from '../../resources/functions/auth-answer'
 
 const stamp = Date.now()
 const email = `auth-${stamp}@loghq.test`
@@ -183,8 +184,10 @@ describe('POST /api/auth/register', () => {
     const answer = await res.json() as { errors?: { password?: string[] } }
 
     expect(res.status).toBe(422)
-    // The sentence register.stx shows (resources/functions/auth-answer.ts).
+    // The sentence register.stx shows (resources/functions/auth-answer.ts),
+    // and not the "Validation failed" the body's message says.
     expect(String(answer.errors?.password?.[0] ?? '')).toContain('8')
+    expect(authAnswerMessage(answer, '')).toBe(String(answer.errors?.password?.[0]))
     expect(sessionCookie(res)).toBe('')
     expect(await userId(address)).toBe(0)
   })
@@ -213,6 +216,7 @@ describe('POST /api/auth/register', () => {
       const res = await signUp({ name, email: address, password })
 
       expect(res.status).toBe(422)
+      expect(authAnswerMessage(await res.json(), '')).toContain('link')
       expect(sessionCookie(res)).toBe('')
       expect(await userId(address)).toBe(0)
     }

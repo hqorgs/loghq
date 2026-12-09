@@ -33,6 +33,7 @@ const registerHref = __returnTo ? `/register?next=${encodeURIComponent(__returnT
 
 <script client>
 import { connectReturn } from '@stacksjs/hq/connect-return'
+import { authAnswerMessage } from '../functions/auth-answer'
 
 // Read for `next`, which is honoured only when it is this site's connect
 // approve page; `connectReturn` explains why nothing else is followed.
@@ -98,7 +99,7 @@ async function onLogin(e: Event): Promise<void> {
       navigate(connectReturn(route.query.next) || '/dashboard', { reload: true })
       return
     }
-    error.set((r.data && (r.data.message || r.data.error)) || 'Invalid email or password.')
+    error.set(authAnswerMessage(r.data, 'Incorrect email or password.'))
   }
   catch {
     error.set('Something went wrong. Please try again.')
@@ -125,7 +126,7 @@ async function onVerify(e: Event): Promise<void> {
       return
     }
     // Challenge tokens are single-use; send a failed attempt back to step one.
-    error.set((r.data && (r.data.message || r.data.error)) || 'Invalid code - please sign in again.')
+    error.set(authAnswerMessage(r.data, 'Invalid code. Please sign in again.'))
     code.set('')
     mode.set('credentials')
   }

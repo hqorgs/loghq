@@ -34,6 +34,7 @@ const signInHref = __returnTo ? `/login?next=${encodeURIComponent(__returnTo)}` 
 
 <script client>
 import { connectReturn } from '@stacksjs/hq/connect-return'
+import { authAnswerMessage } from '../functions/auth-answer'
 import { createHoneypot } from '../functions/honeypot'
 
 // Read for `next`, which is honoured only when it is this site's connect
@@ -87,7 +88,7 @@ async function onRegister(e: Event): Promise<void> {
       navigate(connectReturn(route.query.next) || (isInvite ? '/dashboard' : '/projects/new'), { reload: true })
       return
     }
-    error.set(data.message || 'Could not create the account.')
+    error.set(authAnswerMessage(data, 'Could not create the account.'))
   }
   catch {
     error.set('Something went wrong. Please try again.')
