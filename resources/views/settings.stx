@@ -803,8 +803,8 @@ async function verifyRepo(): Promise<void> {
 }
 
 async function disconnectRepo(): Promise<void> {
-  const ask = window.stxConfirm
-    ? window.stxConfirm('The stored token is deleted. Fix with AI can still analyse log entries, but it will not be able to open pull requests until a repository is connected again.', { title: 'Disconnect repository?', confirmText: 'Disconnect', cancelText: 'Cancel', type: 'warning' })
+  const ask = typeof stxConfirm === 'function'
+    ? stxConfirm('The stored token is deleted. Fix with AI can still analyse log entries, but it will not be able to open pull requests until a repository is connected again.', { title: 'Disconnect repository?', confirmText: 'Disconnect', cancelText: 'Cancel', type: 'warning' })
     : Promise.resolve(true)
   if (!(await Promise.resolve(ask)))
     return
@@ -842,8 +842,8 @@ function note(msgSig: StxSignal<string>, okSig: StxSignal<boolean>, msg: string,
 }
 
 async function rotateKey(): Promise<void> {
-  const ask = window.stxConfirm
-    ? window.stxConfirm('The current key stops working immediately, and anything still sending it will get 401 until you update it. Continue?', { title: 'Rotate ingest key?', confirmText: 'Rotate key', cancelText: 'Cancel', type: 'warning' })
+  const ask = typeof stxConfirm === 'function'
+    ? stxConfirm('The current key stops working immediately, and anything still sending it will get 401 until you update it. Continue?', { title: 'Rotate ingest key?', confirmText: 'Rotate key', cancelText: 'Cancel', type: 'warning' })
     // No window.confirm fallback. stxConfirm ships with the runtime, so the
     // branch only fired if the runtime had not loaded — in which case the
     // button that calls this is not bound either and nothing can reach here.
@@ -897,8 +897,8 @@ async function issueReadKey(): Promise<void> {
   // Replacing one is destructive in the same way rotating the ingest key is,
   // so it asks — but only when there is something to break.
   if (hasReadKey()) {
-    const ask = window.stxConfirm
-      ? window.stxConfirm('Every read key this project holds stops working immediately, the ones given to connected apps included, and anything still using one is refused until you update it. Continue?', { title: 'Replace read key?', confirmText: 'Replace key', cancelText: 'Cancel', type: 'warning' })
+    const ask = typeof stxConfirm === 'function'
+      ? stxConfirm('Every read key this project holds stops working immediately, the ones given to connected apps included, and anything still using one is refused until you update it. Continue?', { title: 'Replace read key?', confirmText: 'Replace key', cancelText: 'Cancel', type: 'warning' })
       : Promise.resolve(true)
     if (!(await Promise.resolve(ask)))
       return
@@ -923,8 +923,8 @@ async function issueReadKey(): Promise<void> {
 }
 
 async function revokeReadKey(): Promise<void> {
-  const ask = window.stxConfirm
-    ? window.stxConfirm('Anything using a read key for this project stops reading immediately. Continue?', { title: 'Revoke read keys?', confirmText: 'Revoke', cancelText: 'Cancel', type: 'warning' })
+  const ask = typeof stxConfirm === 'function'
+    ? stxConfirm('Anything using a read key for this project stops reading immediately. Continue?', { title: 'Revoke read keys?', confirmText: 'Revoke', cancelText: 'Cancel', type: 'warning' })
     : Promise.resolve(true)
   if (!(await Promise.resolve(ask)))
     return
