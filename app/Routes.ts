@@ -14,7 +14,6 @@ export type { RouteDefinition, RouteRegistry } from '@stacksjs/router'
 
 export default {
   api: 'api',
-  v1: { path: 'v1', prefix: 'v1' },
   logs: { path: 'logs', prefix: '' },
   auth: { path: 'auth', prefix: '' },
   analytics: { path: 'analytics', prefix: '' },
