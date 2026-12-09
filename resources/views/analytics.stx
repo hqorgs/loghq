@@ -1,4 +1,5 @@
 <script server>
+import { authCookieName } from '@stacksjs/auth/cookie'
 // loghq analytics: entry volume over time and level distribution per release,
 // spanning both the hot database and the Parquet archive.
 //
@@ -51,7 +52,7 @@ const rangeLabel = isCustom
 const requestedProject = query.get('project')
 const cookieProject = typeof cookies !== 'undefined' ? (cookies.loghq_project ?? '') : ''
 
-const __token = typeof cookies !== 'undefined' ? (cookies['auth-token'] ?? '') : ''
+const __token = typeof cookies !== 'undefined' ? (cookies[authCookieName()] ?? '') : ''
 let user: AuthUser | null = null
 if (__token) {
   try {

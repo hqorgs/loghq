@@ -1,4 +1,5 @@
 <script server>
+import { authCookieName } from '@stacksjs/auth/cookie'
 // Auth-aware nav, decided on the SERVER.
 //
 // This was a client signal mirroring the session store, and the auth links were
@@ -24,7 +25,7 @@
 // marketing page changes auth state in place: signing in navigates, and
 // signOut() does a declared full load, so the next render is server-truth
 // anyway.
-const navAuthed = typeof cookies !== 'undefined' && !!cookies['auth-token']
+const navAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
 </script>
 
 {{-- Do NOT write a template comment's opening marker as prose anywhere in this

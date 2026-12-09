@@ -1,4 +1,5 @@
 <script server>
+import { authCookieName } from '@stacksjs/auth/cookie'
 // Per-project settings (owner-only admin surface): the ingest key, team members,
 // Slack/Discord alerts, and deletion. Authenticates from the auth-token cookie
 // and resolves the active project from the loghq_project cookie (same browsing
@@ -83,7 +84,7 @@ const cookieProject = typeof cookies !== 'undefined' ? (cookies.loghq_project ??
 // Renaming a `__` binding to a bare one re-opens the leak silently, with no lint
 // error and no test failure.
 // ---------------------------------------------------------------------------
-const __token = typeof cookies !== 'undefined' ? (cookies['auth-token'] ?? '') : ''
+const __token = typeof cookies !== 'undefined' ? (cookies[authCookieName()] ?? '') : ''
 let user: AuthUser | null = null
 if (__token) {
   try {

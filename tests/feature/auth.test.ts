@@ -15,7 +15,7 @@ import { confirmationCode } from '@stacksjs/hq/service'
 import { resetRateLimiters } from '@stacksjs/router'
 import { featureTest } from '@stacksjs/testing'
 import { refreshDatabase } from '@stacksjs/testing/database'
-import { sessionUser } from '../../app/Support/request-auth'
+import { sessionUser, userFromRequest } from '../../app/Support/request-auth'
 
 const stamp = Date.now()
 const email = `auth-${stamp}@loghq.test`
@@ -133,6 +133,11 @@ describe('POST /api/auth/register', () => {
     // resolve the cookie with.
     const found = await sessionUser(tokenIn(registered)) as { id?: number } | null
     expect(Number(found?.id)).toBe(await userId(email))
+
+    // userFromRequest finds it in a request's Cookie header, among others.
+    const request = new Request('http://loghq.test/', { headers: { cookie: `theme=dark; ${cookiePair(registered)}; other=1` } })
+    expect(Number((await userFromRequest(request) as { id?: number } | null)?.id)).toBe(await userId(email))
+    expect(await userFromRequest(new Request('http://loghq.test/', { headers: { cookie: 'theme=dark' } }))).toBeNull()
 
     const me = await featureTest().withHeaders({ cookie: cookiePair(registered) }).get('/api/me') as Answer
     expect(me.status).toBe(200)

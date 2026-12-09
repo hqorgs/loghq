@@ -1,6 +1,7 @@
 @extends('layouts/marketing')
 
 <script server>
+import { authCookieName } from '@stacksjs/auth/cookie'
 // The real SDK snippet doubles as the hero visual. Legitimate product content,
 // not a div-based fake screenshot.
 const snippet = `// config/logging.php
@@ -48,7 +49,7 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/' }] })
 // This also settles ch.9.1. Both CTAs were plain `<a href>` carrying a `:href`
 // binding, which is a same-origin navigation done as a full document load. They
 // are `<StxLink>` now — one branch, one destination, no binding to override it.
-const pageAuthed = typeof cookies !== 'undefined' && !!cookies['auth-token']
+const pageAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
 // Highlighted on the server (app/Support/highlight.ts), so the page ships no highlighter.
 const { highlightCode } = await import('../../app/Support/highlight')
 const snippetHtml = await highlightCode(snippet, 'php')

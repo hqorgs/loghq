@@ -44,3 +44,22 @@ describe('the sign-in actions', () => {
     expect(offenders).toEqual([])
   })
 })
+
+describe('reading the session cookie back', () => {
+  test('goes through the framework\'s name for it, with no second spelling kept here', async () => {
+    const requestAuth = await Bun.file(join(root, 'app/Support/request-auth.ts')).text()
+    expect(requestAuth).toContain('return authCookieToken(request) ?? \'\'')
+    expect(requestAuth).not.toContain('defaultTokenName')
+
+    const middleware = await Bun.file(join(root, 'app/Middleware/Auth.ts')).text()
+    expect(middleware).toContain('request.cookie(authCookieName())')
+
+    const offenders: string[] = []
+    for await (const file of new Bun.Glob('{app,routes,resources}/**/*.{ts,stx}').scan({ cwd: root })) {
+      const source = await Bun.file(join(root, file)).text()
+      if (/ookies\[\s*['"`]auth-token['"`]\s*\]|defaultTokenName/.test(source))
+        offenders.push(file)
+    }
+    expect(offenders).toEqual([])
+  })
+})

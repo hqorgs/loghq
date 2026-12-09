@@ -1,4 +1,5 @@
 <script server>
+import { authCookieName } from '@stacksjs/auth/cookie'
 // loghq log stream. Authenticates the current user from the token cookie,
 // loads THEIR projects
 // owner-scoped, and renders the active one's log stream (newest first) with
@@ -136,7 +137,7 @@ const requestedPage = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 
 // render. The auth-token cookie is HttpOnly now, but this SSR read still holds
 // its raw value, so it stays `__`-prefixed and out of the bridge. See the
 // fuller note in settings.stx.
-const __token = typeof cookies !== 'undefined' ? (cookies['auth-token'] ?? '') : ''
+const __token = typeof cookies !== 'undefined' ? (cookies[authCookieName()] ?? '') : ''
 let user: AuthUser | null = null
 if (__token) {
   try {

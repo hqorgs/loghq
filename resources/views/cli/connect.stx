@@ -1,4 +1,5 @@
 <script server>
+import { authCookieName } from '@stacksjs/auth/cookie'
 import { withConnectReturn } from '@stacksjs/hq/connect-return'
 // Static imports, as in projects/new.stx.
 import { sessionUser } from '../../../app/Support/request-auth'
@@ -27,7 +28,7 @@ const code = new URLSearchParams(typeof __stxServeSearch !== 'undefined' ? __stx
 const signInHref = withConnectReturn('/login', code)
 const registerHref = withConnectReturn('/register', code)
 
-const token = (typeof cookies !== 'undefined' && cookies['auth-token']) || ''
+const token = (typeof cookies !== 'undefined' && cookies[authCookieName()]) || ''
 let user = null
 if (token) {
   try { user = await sessionUser(token) }

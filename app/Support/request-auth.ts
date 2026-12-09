@@ -9,11 +9,13 @@
  * reliably populate `request.user()` on these route handlers (see the note in
  * routes/projects.ts), so the token is read and resolved directly. Two carriers
  * are accepted: a bearer header, which is what the external API clients send,
- * and the HttpOnly `auth-token` cookie (config.auth.defaultTokenName), which is
- * what the dashboard has after signing in.
+ * and the HttpOnly session cookie the framework's sign-in writes, which is
+ * what the dashboard has after signing in. The cookie is read with the
+ * framework's own `authCookieToken`, under the name `authCookieName()` answers
+ * (config.auth.cookie.name, `auth-token`), so this reader and the writer
+ * cannot disagree about it.
  */
-import { Auth, findToken } from '@stacksjs/auth'
-import { config } from '@stacksjs/config'
+import { Auth, authCookieToken, findToken } from '@stacksjs/auth'
 import { PROJECT_SCOPES, projectForToken } from './project-tokens'
 import { READ_SCOPE } from './read-token'
 
@@ -78,25 +80,14 @@ export async function userFromRequest(request: any): Promise<any | null> {
  * sent anywhere near `Auth.getUserFromToken`: the two credentials arrive in
  * the same header and only their shape tells them apart.
  */
-let cachedCookieName = ''
-let cachedCookieRe: RegExp | null = null
-
 function bearerFrom(request: any): string {
   const authHeader = request.headers?.get?.('authorization') ?? ''
   const header = request.bearerToken?.() ?? authHeader.replace(/^Bearer\s+/i, '')
   if (header)
     return header
-  const cookie = request.headers?.get?.('cookie') ?? ''
-  if (!cookie)
+  if (typeof request.headers?.get !== 'function')
     return ''
-  const rawName = config.auth?.defaultTokenName || 'auth-token'
-  if (rawName !== cachedCookieName || !cachedCookieRe) {
-    cachedCookieName = rawName
-    const escaped = rawName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    cachedCookieRe = new RegExp(`(?:^|;)\\s*${escaped}=([^;]+)`)
-  }
-  const m = cookie.match(cachedCookieRe)
-  return m ? decodeURIComponent(m[1]) : ''
+  return authCookieToken(request) ?? ''
 }
 
 /**
