@@ -128,13 +128,13 @@ export default {
   failed: {
     driver: failedDriver as 'database' | 'redis',
     table: 'failed_jobs',
-    prefix: String(env.QUEUE_FAILED_PREFIX || 'loghq:failed'),
+    prefix: 'loghq:failed',
   },
 
   // Batching configuration
   batching: {
     driver: 'redis',
-    prefix: String(env.QUEUE_BATCH_PREFIX || 'loghq:batches'),
+    prefix: 'loghq:batches',
   },
 
   // Worker configuration
