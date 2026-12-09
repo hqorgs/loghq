@@ -170,6 +170,18 @@ const action = async ({ form, cookies: reqCookies }: { form: Record<string, stri
 }
 </script>
 
+<script client>
+// Busy state for the native POST below. The handler does not cancel the
+// submit, so the form still works with JavaScript off; this only locks the
+// button once Enter or a click sends it. `pageshow` clears it, so Back from
+// the result page does not restore a spinning button from the bfcache.
+const sending = state(false)
+function markSending(): void {
+  sending.set(true)
+}
+useEventListener('pageshow', () => sending.set(false))
+</script>
+
 @extends('layouts/default')
 
 @section('content')
@@ -307,11 +319,9 @@ const action = async ({ form, cookies: reqCookies }: { form: Record<string, stri
     @endif
 
     @if (canAnalyze)
-      <form action="/fix" method="POST">
+      <form action="/fix" method="POST" @submit="markSending">
         <input type="hidden" name="log" value="{{ entry.id }}">
-        <button type="submit" class="px-4 py-2.5 font-semibold text-sm btn-solid">
-          {{ analysis ? 'Re-analyze' : 'Analyze this entry' }}
-        </button>
+        <Button type="submit" variant="ghost" :loading="sending()" label="{{ analysis ? 'Re-analyze' : 'Analyze this entry' }}" className="px-4 py-2.5 text-sm btn-solid">{{ analysis ? 'Re-analyze' : 'Analyze this entry' }}</Button>
         @if (!analysis)
           <p class="mt-2.5 text-subtle text-xs">
             Sends this entry, its context and the lines around it to {{ run?.provider || 'the configured model provider' }}. Takes a few seconds.
