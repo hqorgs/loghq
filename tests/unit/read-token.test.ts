@@ -93,10 +93,10 @@ describe('a read token only reads', () => {
   const requestAuth = read('app/Support/request-auth.ts')
 
   test('nothing else resolves a token through the framework directly', () => {
+    // Sign-up used to be here too, reading back the user for the token it had
+    // just issued. Registering is the framework's action now.
     const allowed = new Set([
       'app/Support/request-auth.ts',
-      // Reads back the user for the token it has just issued at sign-up.
-      'app/Actions/Auth/RegisterAction.ts',
     ])
     const offenders: string[] = []
     for (const file of [...sources('app'), ...sources('routes'), ...sources('resources')]) {

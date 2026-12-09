@@ -9,7 +9,7 @@
  * THERE IS NO CLIENT TOKEN
  *
  * The session is a single HttpOnly `auth-token` cookie the server sets at
- * sign-in (see app/Actions/Auth/authCookie.ts). It is invisible to JavaScript
+ * sign-in (the framework's auth actions, config/auth.ts). It is invisible to JavaScript
  * by design, so the client cannot read it, cannot attach a bearer and cannot
  * clear it — the browser sends it automatically on every same-origin request,
  * and only the server LogoutAction can remove it. Every authenticated data call

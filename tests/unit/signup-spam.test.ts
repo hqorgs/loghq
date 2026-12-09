@@ -3,7 +3,7 @@
 // email delivered the link. These pin the layers that stop it here.
 import { describe, expect, it } from 'bun:test'
 import { join } from 'node:path'
-import { nameContainsLink } from '@stacksjs/forms/spam'
+import { displayNameProblem } from '@stacksjs/auth'
 import { createHoneypot } from '../../resources/functions/honeypot'
 
 const root = join(import.meta.dir, '../..')
@@ -17,9 +17,13 @@ const spamNames = [
 const realNames = ['Ada Lovelace', 'J.R.R. Tolkien', 'Mary-Jane O\'Neil', 'Zoë Saldaña', 'Glenn Michael Torregosa']
 
 describe('signup spam', () => {
+  // The framework's rule, which `register()` applies to every caller. The
+  // app's own copy of it (app/Support/signup-guard.ts) is gone.
   it('spots a link in a name and leaves real names alone', () => {
-    for (const name of spamNames) expect(nameContainsLink(name)).toBe(true)
-    for (const name of realNames) expect(nameContainsLink(name)).toBe(false)
+    for (const name of spamNames) expect(displayNameProblem(name)).not.toBeNull()
+    for (const name of ['Free bonus at www.example-casino.ru', 'claim example.ru/bonus', 'see https://bit.ly/4gqgm1l'])
+      expect(displayNameProblem(name)).toBe('link')
+    for (const name of realNames) expect(displayNameProblem(name)).toBeNull()
   })
 
   it('reports the trap value and time-on-form the honeypot middleware reads', () => {
@@ -38,10 +42,11 @@ describe('signup spam', () => {
     expect(await read('app/Middleware.ts')).toContain('\'honeypot\': \'Honeypot\'')
   })
 
-  it('checks the name before registering, so no welcome email goes out', async () => {
-    const action = await read('app/Actions/Auth/RegisterAction.ts')
-    expect(action.indexOf('nameContainsLink(name)')).toBeGreaterThan(-1)
-    expect(action.indexOf('nameContainsLink(name)')).toBeLessThan(action.indexOf('await register('))
+  // That a link in the name is refused before anything is written, through
+  // the router, is in tests/feature/auth.test.ts.
+  it('leaves the name rule to the framework, with no copy of it in the app', async () => {
+    expect(await Bun.file(join(root, 'app/Support/signup-guard.ts')).exists()).toBe(false)
+    expect(await Bun.file(join(root, 'app/Actions/Auth/RegisterAction.ts')).exists()).toBe(false)
   })
 
   it('sends the trap and timing fields from the signup page', async () => {

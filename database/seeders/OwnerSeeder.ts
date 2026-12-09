@@ -19,9 +19,9 @@
  *
  * LogHQ has no teams. A `teams` table exists from the framework's own
  * migrations, but it is empty and nothing reads it: there is no Team model,
- * no `team_members` table to join through, and app/Actions/Auth/
- * RegisterAction.ts says so in as many words -- "no teams model, so there is
- * no personal-team creation here". Tenancy is a `project` with an `owner_id`.
+ * no `team_members` table to join through, and registering (the framework's
+ * RegisterAction) creates an account and its session and nothing else: no
+ * personal team. Tenancy is a `project` with an `owner_id`.
  * So the seeder makes a user and one project owned by it, which is what the
  * dashboard needs to render something other than an empty state.
  *

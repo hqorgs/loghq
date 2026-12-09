@@ -3,6 +3,16 @@ import { route } from '@stacksjs/router'
 /**
  * Auth, two-factor enrollment, password reset, social sign-in, and Stripe billing.
  * Mounted at the root in `app/Routes.ts`.
+ *
+ * Login, register, the two-factor step and logout are the framework's own
+ * actions: nothing under app/Actions/Auth carries those names, so each string
+ * resolves to the default in @stacksjs/defaults. They issue and clear the
+ * session cookie that config/auth.ts describes (`browserSession`, `cookie`).
+ *
+ * What is this app's own stays on the route: the paths, the per-minute limits
+ * and the `honeypot:strict` trap in front of register. `skipCsrf()` stays on
+ * every route: the pages send no CSRF token, and the cookie is SameSite=Lax,
+ * which is what keeps a cross-site post from riding a session.
  */
 route.post('/api/auth/login', 'Actions/Auth/LoginAction').skipCsrf().rateLimit(5, 'minute')
 route.post('/api/auth/register', 'Actions/Auth/RegisterAction').middleware('honeypot:strict').skipCsrf().rateLimit(5, 'minute')

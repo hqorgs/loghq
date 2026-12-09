@@ -87,6 +87,13 @@ export default {
     // framework default (true), every sign-in would put a 30 day refresh token
     // in the response body for a session the 7 day baseline was meant to end.
     withRefreshToken: false,
+
+    // Where a plain form post to /logout lands: a full-page navigation that
+    // was answered with JSON would show the raw body. Only a request that
+    // prefers HTML is redirected. The session store signs out with a fetch
+    // (resources/stores/session.ts), which still gets JSON and moves the page
+    // itself.
+    logoutRedirect: '/login',
   },
 
   /**
