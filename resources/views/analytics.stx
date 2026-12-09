@@ -188,6 +188,11 @@ const bars = series.map(p => ({
   archivePct: maxTotal ? Math.max(p.archive ? 2 : 0, (p.archive / maxTotal) * 100) : 0,
   label: p.bucket,
 }))
+// The axis ends are computed here, not in the template: stx's safe evaluator
+// renders `bars[bars.length - 1]` as an empty string (stacksjs/stx#2337), so the
+// right-hand date never showed.
+const firstBarLabel = bars.length ? bars[0].label : ''
+const lastBarLabel = bars.length ? bars[bars.length - 1].label : ''
 
 const releaseRows = releases.slice(0, 12).map(r => ({
   release: r.release,
@@ -383,8 +388,8 @@ onMounted(() => {
             @endforeach
           </div>
           <div class="flex justify-between mt-2.5 font-mono text-subtle text-xs tnum">
-            <span>{{ bars[0].label }}</span>
-            <span>{{ bars[bars.length - 1].label }}</span>
+            <span>{{ firstBarLabel }}</span>
+            <span>{{ lastBarLabel }}</span>
           </div>
         </div>
       @else
