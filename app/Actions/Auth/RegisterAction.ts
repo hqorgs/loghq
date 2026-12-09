@@ -1,10 +1,12 @@
 import type { RequestInstance } from '@stacksjs/types'
 import { Action } from '@stacksjs/actions'
 import { Auth, register } from '@stacksjs/auth'
+import { authCookie } from '@stacksjs/auth/cookie'
+import { nameContainsLink } from '@stacksjs/forms/spam'
 import { response } from '@stacksjs/router'
 import { schema } from '@stacksjs/validation'
-import { buildAuthCookie } from '../../Support/authCookie'
-import { LINK_IN_NAME_MESSAGE, nameContainsLink } from '../../Support/signup-guard'
+
+const LINK_IN_NAME_MESSAGE = 'A name can’t contain a link. Please enter just your name.'
 
 /**
  * Account creation, registered at POST /api/auth/register (routes/auth.ts).
@@ -78,7 +80,7 @@ export default new Action({
           name: user?.name,
         },
       },
-      { status: 200, headers: { 'Set-Cookie': buildAuthCookie(result.token, result.expiresIn) } },
+      { status: 200, headers: { 'Set-Cookie': authCookie(result.token, result.expiresIn ? { maxAge: result.expiresIn } : undefined) } },
     )
   },
 })

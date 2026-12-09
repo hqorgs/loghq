@@ -25,7 +25,7 @@ describe('where the confirmation code travels', () => {
   test('the CLI is given it when it starts a connect', () => {
     // The service's own answer, `{ code, approveUrl, confirmCode }`, unchanged.
     expect(routes).toContain('route.post(\'/api/cli/connect\', \'Actions/Hq/StartConnectAction\')')
-    expect(startAction).toContain('return hq.startConnect(toHqRequest(request))')
+    expect(startAction).toContain('return hq.startConnect(request as unknown as HqRequest)')
   })
 
   test('the approve action hands the service what was typed, and answers a mismatch as one', () => {

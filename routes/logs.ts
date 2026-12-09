@@ -14,5 +14,4 @@ route.get('/api/projects/{projectId}/logs', logAction('list', 'GET'))
 route.get('/api/projects/{projectId}/logs/tail', logAction('tail', 'GET'))
 route.get('/api/logs/{logId}', logAction('show', 'GET'))
 
-route.get('/health', 'Actions/HealthAction')
-route.get('/api/health', 'Actions/HealthAction')
+route.health({ app: 'loghq', aliasPaths: ['/health'] })

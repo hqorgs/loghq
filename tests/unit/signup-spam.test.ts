@@ -3,7 +3,7 @@
 // email delivered the link. These pin the layers that stop it here.
 import { describe, expect, it } from 'bun:test'
 import { join } from 'node:path'
-import { nameContainsLink } from '../../app/Support/signup-guard'
+import { nameContainsLink } from '@stacksjs/forms/spam'
 import { createHoneypot } from '../../resources/functions/honeypot'
 
 const root = join(import.meta.dir, '../..')

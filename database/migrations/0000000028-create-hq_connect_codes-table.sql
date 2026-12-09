@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS "hq_connect_codes" (
   "status" TEXT not null,
   "sealed_grant" TEXT,
   "claim" TEXT,
+  "failed_attempts" INTEGER not null default 0,
   "expires_at" BIGINT not null,
   "created_at" timestamp not null default CURRENT_TIMESTAMP,
   "updated_at" timestamp
