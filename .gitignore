@@ -101,3 +101,6 @@ storage/framework/cache/
 # Root-anchored: a bare `logs/` also matches app/Logs/, which is real source
 # (the filesystem here is case-insensitive).
 /logs/
+
+# Local performance measurements
+/storage/benchmarks/
