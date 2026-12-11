@@ -1,9 +1,25 @@
+import type { LocalDiscoverySnapshot } from './desktop-sync'
+import {
+  deleteLocalProject,
+  fetchLocalDiscoverySnapshot,
+  notifyOtherWindows,
+  openNativeSettingsWindow,
+  postSaveLocalProject,
+  postSelectLocalProject,
+  readCraftStorage,
+  saveDesktopDiscoverySettings,
+  writeCraftStorage,
+} from './desktop-sync'
+
 export interface LogProfile {
   id: string
   name: string
   url: string
   project: string
   readKey: string
+  source?: 'saved' | 'stacks' | 'env'
+  localPath?: string
+  envFile?: string
   createdAt: string
 }
 
@@ -42,29 +58,11 @@ function craftHandle(): any {
 }
 
 function readRawStorage(key: string): string | null {
-  try {
-    const craft = craftHandle()
-    if (craft?.storage?.get) {
-      const val = craft.storage.get(key)
-      if (typeof val === 'string' && val.length > 0)
-        return val
-    }
-    if (typeof localStorage !== 'undefined')
-      return localStorage.getItem(key)
-  }
-  catch {}
-  return null
+  return readCraftStorage(key)
 }
 
 function writeRawStorage(key: string, value: string): void {
-  try {
-    const craft = craftHandle()
-    if (craft?.storage?.set)
-      craft.storage.set(key, value)
-    if (typeof localStorage !== 'undefined')
-      localStorage.setItem(key, value)
-  }
-  catch {}
+  writeCraftStorage(key, value)
 }
 
 export function normalizeLogHost(raw: string | undefined | null): string {
@@ -119,8 +117,11 @@ export function upsertProfile(input: { url: string, project: string, readKey: st
   if (existing) {
     existing.readKey = readKey
     existing.name = name
+    existing.source = 'saved'
     store.activeId = existing.id
     saveProfiles(store)
+    void postSaveLocalProject({ url, project, readKey, name })
+    notifyOtherWindows({ type: 'hq:sync', reason: 'saved' })
     return existing
   }
   const created: LogProfile = {
@@ -129,11 +130,14 @@ export function upsertProfile(input: { url: string, project: string, readKey: st
     url,
     project,
     readKey,
+    source: 'saved',
     createdAt: new Date().toISOString(),
   }
   store.profiles.push(created)
   store.activeId = created.id
   saveProfiles(store)
+  void postSaveLocalProject({ url, project, readKey, name })
+  notifyOtherWindows({ type: 'hq:sync', reason: 'saved' })
   return created
 }
 
@@ -144,6 +148,8 @@ export function selectProfile(id: string): LogProfile | null {
     return null
   store.activeId = target.id
   saveProfiles(store)
+  void postSelectLocalProject(target.id)
+  notifyOtherWindows({ type: 'hq:sync', reason: 'selected' })
   return target
 }
 
@@ -153,6 +159,79 @@ export function removeProfile(id?: string): void {
   store.profiles = store.profiles.filter(p => p.id !== targetId)
   store.activeId = store.profiles[0]?.id ?? ''
   saveProfiles(store)
+  if (targetId)
+    void deleteLocalProject(targetId)
+  notifyOtherWindows({ type: 'hq:sync', reason: 'removed' })
+}
+
+function mergeDiscoveredProfiles(snapshot: LocalDiscoverySnapshot): StoredProfiles {
+  const existing = loadProfiles()
+  const manualOnly = existing.profiles.filter(p => !p.source || p.source === 'saved')
+  const merged: LogProfile[] = []
+  const seen = new Set<string>()
+
+  for (const raw of snapshot.profiles) {
+    if (!raw.url || !raw.readKey || !raw.project)
+      continue
+    const key = `${raw.url}|${raw.project}`
+    if (seen.has(key))
+      continue
+    seen.add(key)
+    merged.push({
+      id: raw.id,
+      name: raw.name,
+      url: raw.url,
+      project: raw.project,
+      readKey: raw.readKey,
+      source: raw.source ?? 'env',
+      localPath: raw.localPath,
+      envFile: raw.envFile,
+      createdAt: raw.updatedAt || raw.createdAt || new Date().toISOString(),
+    })
+  }
+  for (const p of manualOnly) {
+    const key = `${p.url}|${p.project}`
+    if (seen.has(key))
+      continue
+    seen.add(key)
+    merged.push({ ...p, source: 'saved' })
+  }
+
+  const preferredId = existing.activeId && merged.some(p => p.id === existing.activeId)
+    ? existing.activeId
+    : (snapshot.activeProfileId && merged.some(p => p.id === snapshot.activeProfileId)
+        ? snapshot.activeProfileId
+        : (merged[0]?.id ?? ''))
+
+  const next: StoredProfiles = { activeId: preferredId, profiles: merged }
+  saveProfiles(next)
+  return next
+}
+
+export async function syncLocalLogProjects(forceRescan = false): Promise<{
+  store: StoredProfiles
+  snapshot: LocalDiscoverySnapshot
+}> {
+  const snapshot = await fetchLocalDiscoverySnapshot(forceRescan)
+  if (!snapshot.agentAvailable)
+    return { store: loadProfiles(), snapshot }
+  return { store: mergeDiscoveredProfiles(snapshot), snapshot }
+}
+
+export async function updateLogDiscoverySettings(input: {
+  autoScan?: boolean
+  scanRoots?: string[]
+  refreshIntervalSec?: number
+  resetRoots?: boolean
+}): Promise<{ store: StoredProfiles, snapshot: LocalDiscoverySnapshot }> {
+  const snapshot = await saveDesktopDiscoverySettings(input)
+  const store = snapshot.agentAvailable ? mergeDiscoveredProfiles(snapshot) : loadProfiles()
+  notifyOtherWindows({ type: 'hq:sync', reason: 'settings' })
+  return { store, snapshot }
+}
+
+export function openLogSettings(pane?: string): boolean {
+  return openNativeSettingsWindow('LogHQ', pane)
 }
 
 export function triggerHaptic(kind: 'selection' | 'success' | 'error' = 'selection'): void {
