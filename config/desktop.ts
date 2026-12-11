@@ -1,0 +1,79 @@
+import type { DesktopConfig } from '@stacksjs/types'
+import process from 'node:process'
+
+const envVars = typeof Bun !== 'undefined' ? Bun.env : process.env
+
+const config: DesktopConfig = {
+  macos: {
+    appName: 'LogHQ',
+    bundleId: 'org.loghq.app',
+    teamId: envVars.APPLE_TEAM_ID || '3JJRNQW6B7',
+    version: envVars.MACOS_APP_VERSION || '1.0.0',
+    buildNumber: envVars.APPLE_BUILD_NUMBER || '1',
+    minimumSystemVersion: '13.0',
+    category: 'public.app-category.developer-tools',
+    url: envVars.LOGHQ_URL || 'https://loghq.org',
+    nativeScreens: ['Main'],
+    nativeScreensDir: 'resources/native/desktop',
+    initialScreen: 'Main',
+    urlSchemes: ['loghq'],
+    window: { width: 1180, height: 760, minWidth: 840, minHeight: 540 },
+    icon: 'resources/desktop/icon.png',
+    sandbox: true,
+    privacy: {
+      tracking: false,
+      collectedDataTypes: [],
+      accessedApiTypes: [
+        {
+          type: 'NSPrivacyAccessedAPICategoryUserDefaults',
+          reasons: ['CA92.1'],
+        },
+      ],
+    },
+  },
+  webview: {
+    appName: 'LogHQ',
+    appId: 'org.loghq.desktop',
+    version: '1.0.2',
+    description: 'Native structured log explorer, live tail, and ingestion telemetry dashboard for LogHQ.',
+    homepage: 'https://loghq.org',
+    icon: 'resources/desktop/icon.png',
+    window: {
+      title: 'LogHQ',
+      width: 1320,
+      height: 840,
+      titlebarHidden: true,
+      arguments: [
+        '--frame-autosave', 'loghq-main',
+        '--persistent-storage',
+        '--no-web-chrome-controls',
+        '--web-sidebar-material',
+        '--web-sidebar-width', '224',
+      ],
+    },
+    agent: {
+      entry: 'app/Desktop/Agent.ts',
+      views: 'resources/desktop',
+    },
+    urlSchemes: ['loghq'],
+    updates: {
+      feedUrl: 'https://loghq.org/api/updates',
+      publicKeys: {
+        main: 'ed25519-public:MCowBQYDK2VwAyEA6uORTrryuC7tkaAXjTuFoycyKxPa_5rfDlKFPHKR94Q',
+      },
+      channel: 'stable',
+      disk: 'local',
+      checkEveryHours: 12,
+    },
+    macos: {
+      bundleId: 'org.loghq.desktop',
+      minimumSystemVersion: '15.0',
+      category: 'public.app-category.developer-tools',
+    },
+    linux: {
+      categories: ['Development', 'System'],
+    },
+  },
+}
+
+export default config

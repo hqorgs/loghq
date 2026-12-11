@@ -1,0 +1,324 @@
+export interface LogProfile {
+  id: string
+  name: string
+  url: string
+  project: string
+  readKey: string
+  createdAt: string
+}
+
+export interface LogEntry {
+  id: string
+  level: string
+  message: string
+  channel: string
+  environment: string
+  host: string
+  timestamp: string
+}
+
+export interface LogUsageMeter {
+  label: string
+  used: number
+  limit: number | null
+}
+
+export interface LogConnectSession {
+  host: string
+  code: string
+  approveUrl: string
+}
+
+export const DEFAULT_LOG_URL = 'https://loghq.org'
+const STORAGE_KEY = 'loghq.native.profiles.v1'
+
+interface StoredProfiles {
+  activeId: string
+  profiles: LogProfile[]
+}
+
+function craftHandle(): any {
+  return (globalThis as Record<string, any>).craft ?? null
+}
+
+function readRawStorage(key: string): string | null {
+  try {
+    const craft = craftHandle()
+    if (craft?.storage?.get) {
+      const val = craft.storage.get(key)
+      if (typeof val === 'string' && val.length > 0)
+        return val
+    }
+    if (typeof localStorage !== 'undefined')
+      return localStorage.getItem(key)
+  }
+  catch {}
+  return null
+}
+
+function writeRawStorage(key: string, value: string): void {
+  try {
+    const craft = craftHandle()
+    if (craft?.storage?.set)
+      craft.storage.set(key, value)
+    if (typeof localStorage !== 'undefined')
+      localStorage.setItem(key, value)
+  }
+  catch {}
+}
+
+export function normalizeLogHost(raw: string | undefined | null): string {
+  const trimmed = String(raw ?? '').trim() || DEFAULT_LOG_URL
+  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  const parsed = new URL(withProto)
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')
+    throw new Error('URL must start with https:// or http://')
+  return parsed.origin
+}
+
+export function maskLogKey(key: string): string {
+  const k = key.trim()
+  if (k.length <= 12)
+    return k ? `${k.slice(0, 4)}...` : ''
+  return `${k.slice(0, 10)}...${k.slice(-4)}`
+}
+
+export function loadProfiles(): StoredProfiles {
+  const raw = readRawStorage(STORAGE_KEY)
+  if (!raw)
+    return { activeId: '', profiles: [] }
+  try {
+    const parsed = JSON.parse(raw) as Partial<StoredProfiles>
+    const profiles = Array.isArray(parsed.profiles) ? parsed.profiles.filter(p => p && p.id && p.url && p.readKey) : []
+    const activeId = parsed.activeId && profiles.some(p => p.id === parsed.activeId)
+      ? parsed.activeId
+      : (profiles[0]?.id ?? '')
+    return { activeId, profiles }
+  }
+  catch {
+    return { activeId: '', profiles: [] }
+  }
+}
+
+export function saveProfiles(store: StoredProfiles): void {
+  writeRawStorage(STORAGE_KEY, JSON.stringify(store))
+}
+
+export function activeProfile(): LogProfile | null {
+  const store = loadProfiles()
+  return store.profiles.find(p => p.id === store.activeId) ?? store.profiles[0] ?? null
+}
+
+export function upsertProfile(input: { url: string, project: string, readKey: string, name?: string }): LogProfile {
+  const url = normalizeLogHost(input.url)
+  const project = input.project.trim()
+  const readKey = input.readKey.trim()
+  const name = (input.name ?? '').trim() || project || new URL(url).hostname
+  const store = loadProfiles()
+  const existing = store.profiles.find(p => p.url === url && p.project === project)
+  if (existing) {
+    existing.readKey = readKey
+    existing.name = name
+    store.activeId = existing.id
+    saveProfiles(store)
+    return existing
+  }
+  const created: LogProfile = {
+    id: `lhq-${Date.now().toString(36)}`,
+    name,
+    url,
+    project,
+    readKey,
+    createdAt: new Date().toISOString(),
+  }
+  store.profiles.push(created)
+  store.activeId = created.id
+  saveProfiles(store)
+  return created
+}
+
+export function selectProfile(id: string): LogProfile | null {
+  const store = loadProfiles()
+  const target = store.profiles.find(p => p.id === id)
+  if (!target)
+    return null
+  store.activeId = target.id
+  saveProfiles(store)
+  return target
+}
+
+export function removeProfile(id?: string): void {
+  const store = loadProfiles()
+  const targetId = id || store.activeId
+  store.profiles = store.profiles.filter(p => p.id !== targetId)
+  store.activeId = store.profiles[0]?.id ?? ''
+  saveProfiles(store)
+}
+
+export function triggerHaptic(kind: 'selection' | 'success' | 'error' = 'selection'): void {
+  try {
+    const haptics = craftHandle()?.haptics
+    if (!haptics)
+      return
+    if (kind === 'selection' && haptics.selection)
+      haptics.selection()
+    else if (kind === 'success' && haptics.notification)
+      haptics.notification('success')
+    else if (kind === 'error' && haptics.notification)
+      haptics.notification('error')
+  }
+  catch {}
+}
+
+export function openExternalUrl(url: string): void {
+  try {
+    const craft = craftHandle()
+    if (craft?.browser?.open) {
+      craft.browser.open(url)
+      return
+    }
+    if (craft?.shell?.openExternal) {
+      craft.shell.openExternal(url)
+      return
+    }
+    if (typeof window !== 'undefined' && window.open)
+      window.open(url, '_blank')
+  }
+  catch {}
+}
+
+export function readEventText(e: unknown): string {
+  if (typeof e === 'string')
+    return e
+  const obj = e as { value?: string, text?: string, target?: { value?: string } } | null
+  return String(obj?.value ?? obj?.text ?? obj?.target?.value ?? '')
+}
+
+async function apiGet(host: string, path: string, readKey: string, fetcher: typeof fetch = globalThis.fetch): Promise<{ ok: boolean, status: number, body: any }> {
+  const res = await fetcher(`${host}${path}`, {
+    headers: { Authorization: `Bearer ${readKey}`, Accept: 'application/json' },
+  })
+  const body = await res.json().catch(() => null)
+  return { ok: res.ok, status: res.status, body }
+}
+
+export function normalizeLog(raw: Record<string, unknown>): LogEntry {
+  return {
+    id: String(raw.id ?? ''),
+    level: String(raw.level ?? 'info').toLowerCase(),
+    message: String(raw.message ?? ''),
+    channel: String(raw.channel ?? 'app'),
+    environment: String(raw.environment ?? 'production'),
+    host: String(raw.host ?? ''),
+    timestamp: String(raw.timestamp ?? raw.created_at ?? ''),
+  }
+}
+
+export function parseUsageMeters(payload: any): LogUsageMeter[] {
+  const list = Array.isArray(payload?.meters) ? payload.meters : (Array.isArray(payload?.usage) ? payload.usage : null)
+  if (!list)
+    return []
+  return list.map((m: any) => ({
+    label: String(m.label ?? m.name ?? m.key ?? 'Meter'),
+    used: Number(m.used ?? m.current ?? 0) || 0,
+    limit: m.limit != null ? Number(m.limit) : null,
+  }))
+}
+
+export async function verifyAndSaveKey(
+  urlInput: string,
+  project: string,
+  readKey: string,
+  name?: string,
+  fetcher: typeof fetch = globalThis.fetch,
+): Promise<{ profile: LogProfile }> {
+  const host = normalizeLogHost(urlInput)
+  const proj = project.trim()
+  const key = readKey.trim()
+  if (!proj)
+    throw new Error('Project slug is required.')
+  if (!key)
+    throw new Error('LogHQ read key is required.')
+  const check = await apiGet(host, `/api/projects/${encodeURIComponent(proj)}/logs?limit=1`, key, fetcher)
+  if (!check.ok) {
+    if (check.status === 401)
+      throw new Error('LogHQ rejected that read key.')
+    throw new Error(check.body?.error || `Could not reach LogHQ (HTTP ${check.status}).`)
+  }
+  return { profile: upsertProfile({ url: host, project: proj, readKey: key, name }) }
+}
+
+export async function startBrowserConnect(
+  urlInput: string,
+  appLabel = 'LogHQ Native',
+  fetcher: typeof fetch = globalThis.fetch,
+): Promise<LogConnectSession> {
+  const host = normalizeLogHost(urlInput)
+  const res = await fetcher(`${host}/api/cli/connect`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ app: appLabel }),
+  })
+  const body = await res.json().catch(() => null) as any
+  if (!res.ok || !body?.code)
+    throw new Error(body?.error || `Connect request failed (HTTP ${res.status}).`)
+  const code = String(body.code)
+  return { host, code, approveUrl: String(body.approveUrl || `${host}/connect/${code}`) }
+}
+
+export async function pollBrowserConnect(
+  session: LogConnectSession,
+  fetcher: typeof fetch = globalThis.fetch,
+): Promise<{ status: 'pending' | 'approved' | 'expired', profile?: LogProfile }> {
+  const res = await fetcher(`${session.host}/api/cli/connect/${encodeURIComponent(session.code)}`, {
+    headers: { Accept: 'application/json' },
+  })
+  const body = await res.json().catch(() => null) as any
+  if (!res.ok)
+    return { status: res.status === 404 || res.status === 410 ? 'expired' : 'pending' }
+  const readKey = String(body?.readKey || body?.read_key || body?.token || '').trim()
+  if (readKey) {
+    const project = String(body?.project || body?.projectSlug || 'default')
+    const profile = upsertProfile({
+      url: session.host,
+      project,
+      readKey,
+      name: body?.projectName || body?.teamName || project,
+    })
+    return { status: 'approved', profile }
+  }
+  return { status: body?.status === 'expired' ? 'expired' : 'pending' }
+}
+
+export async function fetchLogDashboard(
+  profile: LogProfile,
+  level = 'all',
+  fetcher: typeof fetch = globalThis.fetch,
+): Promise<{ logs: LogEntry[], usage: LogUsageMeter[], counts: { total: number, error: number, warn: number, info: number }, fetchedAt: string }> {
+  const qs = level !== 'all' ? `?limit=80&level=${encodeURIComponent(level)}` : '?limit=80'
+  const [logsRes, usageRes] = await Promise.all([
+    apiGet(profile.url, `/api/projects/${encodeURIComponent(profile.project)}/logs${qs}`, profile.readKey, fetcher),
+    apiGet(profile.url, '/api/v1/usage', profile.readKey, fetcher).catch(() => ({ ok: false, status: 0, body: null })),
+  ])
+  if (!logsRes.ok)
+    throw new Error(logsRes.body?.error || `LogHQ returned HTTP ${logsRes.status}.`)
+  const rawList = Array.isArray(logsRes.body) ? logsRes.body : (Array.isArray(logsRes.body?.logs) ? logsRes.body.logs : [])
+  const logs: LogEntry[] = rawList.map((item: any) => normalizeLog(item))
+  const error = logs.filter(l => ['error', 'fatal', 'critical'].includes(l.level)).length
+  const warn = logs.filter(l => ['warn', 'warning'].includes(l.level)).length
+  const info = logs.length - error - warn
+  return {
+    logs,
+    usage: usageRes.ok ? parseUsageMeters(usageRes.body) : [],
+    counts: { total: logs.length, error, warn, info },
+    fetchedAt: new Date().toLocaleTimeString(),
+  }
+}
+
+export function formatCount(n: number): string {
+  if (n >= 1_000_000)
+    return `${(n / 1_000_000).toFixed(1)}M`
+  if (n >= 1_000)
+    return `${(n / 1_000).toFixed(1)}k`
+  return String(n)
+}
