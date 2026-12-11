@@ -315,6 +315,43 @@ export async function fetchLogDashboard(
   }
 }
 
+export async function fetchLogDetail(
+  profile: LogProfile,
+  logId: string,
+  fetcher: typeof fetch = globalThis.fetch,
+): Promise<{ entry: LogEntry | null, contextJson: string }> {
+  const res = await apiGet(profile.url, `/api/logs/${encodeURIComponent(logId)}`, profile.readKey, fetcher)
+  if (!res.ok)
+    throw new Error(res.body?.error || `Could not load log detail (HTTP ${res.status}).`)
+  const raw = res.body?.log ?? res.body ?? null
+  const entry = raw ? normalizeLog(raw) : null
+  const ctx = raw?.context ?? raw?.metadata ?? raw?.extra ?? raw?.payload ?? null
+  let contextJson = ''
+  if (typeof ctx === 'string')
+    contextJson = ctx
+  else if (ctx && typeof ctx === 'object')
+    contextJson = JSON.stringify(ctx, null, 2)
+  return { entry, contextJson }
+}
+
+export function formatRelativeTime(iso: string | null | undefined): string {
+  if (!iso)
+    return 'just now'
+  const ts = Date.parse(iso)
+  if (Number.isNaN(ts))
+    return iso
+  const sec = Math.max(0, Math.round((Date.now() - ts) / 1000))
+  if (sec < 60)
+    return `${sec}s ago`
+  const min = Math.round(sec / 60)
+  if (min < 60)
+    return `${min}m ago`
+  const hr = Math.round(min / 60)
+  if (hr < 24)
+    return `${hr}h ago`
+  return `${Math.round(hr / 24)}d ago`
+}
+
 export function formatCount(n: number): string {
   if (n >= 1_000_000)
     return `${(n / 1_000_000).toFixed(1)}M`
