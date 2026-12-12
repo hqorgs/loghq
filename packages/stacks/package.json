@@ -44,6 +44,6 @@
     "test": "bun test"
   },
   "devDependencies": {
-    "@stacksjs/logging": ">=0.72.76"
+    "@stacksjs/logging": ">=0.75.829"
   }
 }
