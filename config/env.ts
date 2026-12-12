@@ -30,6 +30,16 @@ const envSchema = defineEnv({
     default: 'base64:1234567890',
   },
 
+  ALERTS_DISCORD_WEBHOOK_URL: {
+    validation: schema.string(),
+    default: '',
+  },
+
+  ALERTS_EMAIL: {
+    validation: schema.string(),
+    default: '',
+  },
+
   PORT: {
     validation: schema.number(),
     default: 3000,
