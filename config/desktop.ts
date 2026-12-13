@@ -9,7 +9,7 @@ const config: DesktopConfig = {
     bundleId: 'org.loghq.app',
     teamId: envVars.APPLE_TEAM_ID || '3JJRNQW6B7',
     version: envVars.MACOS_APP_VERSION || '1.0.0',
-    buildNumber: envVars.APPLE_BUILD_NUMBER || '1',
+    buildNumber: envVars.APPLE_BUILD_NUMBER || '2',
     minimumSystemVersion: '13.0',
     category: 'public.app-category.developer-tools',
     url: envVars.LOGHQ_URL || 'https://loghq.org',
@@ -26,6 +26,15 @@ const config: DesktopConfig = {
           },
         }),
     urlSchemes: ['loghq'],
+    updates: {
+      feedUrl: 'https://loghq.org/api/updates',
+      publicKeys: {
+        main: 'ed25519-public:MCowBQYDK2VwAyEA6uORTrryuC7tkaAXjTuFoycyKxPa_5rfDlKFPHKR94Q',
+      },
+      channel: 'stable',
+      disk: 'local',
+      checkEveryHours: 12,
+    },
     window: { width: 1220, height: 780, minWidth: 920, minHeight: 580, titlebarStyle: 'transparent', trafficLights: [16, 16] },
     icon: 'resources/desktop/icon.png',
     sandbox: true,
@@ -43,7 +52,7 @@ const config: DesktopConfig = {
   webview: {
     appName: 'LogHQ',
     appId: 'org.loghq.desktop',
-    version: '1.0.2',
+    version: '1.0.0',
     description: 'Native structured log explorer, live tail, and ingestion telemetry dashboard for LogHQ.',
     homepage: 'https://loghq.org',
     icon: 'resources/desktop/icon.png',

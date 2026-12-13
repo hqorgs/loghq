@@ -28,7 +28,28 @@ import {
 
 type Section = 'overview' | 'stream' | 'channels' | 'quotas' | 'settings'
 
+interface SectionTheme {
+  canvasFrom: string
+  canvasVia: string
+  canvasTo: string
+  accent: string
+  badgeText: string
+}
+
+const SECTION_THEMES: Record<Section, SectionTheme> = {
+  overview: { canvasFrom: '#b45309', canvasVia: '#6c2f07', canvasTo: '#301404', accent: '#d97706', badgeText: '#6c2f07' },
+  stream: { canvasFrom: '#1d4ed8', canvasVia: '#1e3a8a', canvasTo: '#0c1a4b', accent: '#2563eb', badgeText: '#1e3a8a' },
+  channels: { canvasFrom: '#6d28d9', canvasVia: '#4c1d95', canvasTo: '#220d4a', accent: '#7c3aed', badgeText: '#4c1d95' },
+  quotas: { canvasFrom: '#047857', canvasVia: '#064e3b', canvasTo: '#02261d', accent: '#059669', badgeText: '#064e3b' },
+  settings: { canvasFrom: '#be123c', canvasVia: '#881337', canvasTo: '#3b0718', accent: '#e11d48', badgeText: '#881337' },
+}
+
 const activeSection = state<Section>('overview')
+const activeTheme = derived(() => SECTION_THEMES[activeSection()])
+const rootCanvasStyle = derived(() => {
+  const t = activeTheme()
+  return `gradient-direction: to-br; gradient-from: ${t.canvasFrom}; gradient-via: ${t.canvasVia}; gradient-to: ${t.canvasTo}`
+})
 const profile = state<LogProfile | null>(activeProfile())
 const profiles = state<LogProfile[]>(loadProfiles().profiles)
 const loading = state(false)
@@ -373,11 +394,12 @@ onMount(() => {
 })
 </script>
 
-<View class="flex-1 flex-row bg-gradient-to-br from-[#b45309] via-[#6c2f07] to-[#301404]" testID="loghq-main">
-  <!-- SystemCleaner-style Single-Color Warm Amber Sidebar -->
+<View class="flex-1 flex-row" :style="rootCanvasStyle()" testID="loghq-main">
+  <!-- Multi-Color Sidebar (each page has its own distinct accent & backdrop color) -->
   <View class="w-[220px] shrink-0 flex-col justify-between pt-[48px] pb-[14px] px-[12px]">
     <View class="flex-col">
       <Pressable
+        testID="nav-overview"
         class="flex-row items-center gap-[10px] h-[40px] px-[10px] rounded-[10px]"
         :style="activeSection() === 'overview' ? 'background-color: #ffffff2e' : 'background-color: transparent'"
         @click="activeSection.set('overview')"
@@ -392,36 +414,39 @@ onMount(() => {
 
       <View class="flex-col gap-[3px]">
         <Pressable
+          testID="nav-stream"
           class="flex-row items-center gap-[10px] h-[40px] px-[10px] rounded-[10px]"
           :style="activeSection() === 'stream' ? 'background-color: #ffffff2e' : 'background-color: transparent'"
           @click="activeSection.set('stream')"
         >
-          <View class="w-[28px] h-[28px] rounded-[8px] items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] shadow-sm">
+          <View class="w-[28px] h-[28px] rounded-[8px] items-center justify-center bg-gradient-to-br from-[#60a5fa] to-[#2563eb] shadow-sm">
             <Icon symbol="terminal.fill" class="w-[14px] h-[14px]" style="color: #ffffff" />
           </View>
           <Text class="flex-1 text-[13px] font-medium" style="color: #ffffff" :text="'Live Stream'" />
-          <View :if="counts().error > 0" class="px-[6px] h-[18px] rounded-full items-center justify-center" style="background-color: #ffffff">
-            <Text class="text-[10px] font-bold" style="color: #6c2f07" :text="formatCount(counts().error)" />
+          <View :if="counts().error > 0" class="min-w-[20px] h-[20px] px-[6px] rounded-full items-center justify-center" style="background-color: #ffffff">
+            <Text class="text-[11px] font-bold text-center" :style="'color: ' + activeTheme().badgeText" :text="formatCount(counts().error)" />
           </View>
         </Pressable>
 
         <Pressable
+          testID="nav-channels"
           class="flex-row items-center gap-[10px] h-[40px] px-[10px] rounded-[10px]"
           :style="activeSection() === 'channels' ? 'background-color: #ffffff2e' : 'background-color: transparent'"
           @click="activeSection.set('channels')"
         >
-          <View class="w-[28px] h-[28px] rounded-[8px] items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] shadow-sm">
+          <View class="w-[28px] h-[28px] rounded-[8px] items-center justify-center bg-gradient-to-br from-[#a78bfa] to-[#7c3aed] shadow-sm">
             <Icon symbol="square.stack.3d.up.fill" class="w-[14px] h-[14px]" style="color: #ffffff" />
           </View>
           <Text class="flex-1 text-[13px] font-medium" style="color: #ffffff" :text="'Channels'" />
         </Pressable>
 
         <Pressable
+          testID="nav-quotas"
           class="flex-row items-center gap-[10px] h-[40px] px-[10px] rounded-[10px]"
           :style="activeSection() === 'quotas' ? 'background-color: #ffffff2e' : 'background-color: transparent'"
           @click="activeSection.set('quotas')"
         >
-          <View class="w-[28px] h-[28px] rounded-[8px] items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] shadow-sm">
+          <View class="w-[28px] h-[28px] rounded-[8px] items-center justify-center bg-gradient-to-br from-[#34d399] to-[#059669] shadow-sm">
             <Icon symbol="gauge.with.dots.needle.67percent" class="w-[14px] h-[14px]" style="color: #ffffff" />
           </View>
           <Text class="flex-1 text-[13px] font-medium" style="color: #ffffff" :text="'Quotas'" />
@@ -572,7 +597,7 @@ onMount(() => {
             <Pressable class="flex-1 flex-col justify-between p-[18px] rounded-[18px] border" style="background-color: #ffffff12; border-color: #ffffff22" @click="activeSection.set('stream')">
               <View class="flex-row items-center justify-between">
                 <Text class="text-[13px] font-semibold" style="color: #ffffff" :text="'Live Tail Stream'" />
-                <View class="w-[36px] h-[36px] rounded-full items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706]">
+                <View class="w-[36px] h-[36px] rounded-full items-center justify-center bg-gradient-to-br from-[#60a5fa] to-[#2563eb]">
                   <Icon symbol="terminal.fill" class="w-[16px] h-[16px]" style="color: #ffffff" />
                 </View>
               </View>
@@ -582,7 +607,7 @@ onMount(() => {
             <Pressable class="flex-1 flex-col justify-between p-[18px] rounded-[18px] border" style="background-color: #ffffff12; border-color: #ffffff22" @click="activeSection.set('channels')">
               <View class="flex-row items-center justify-between">
                 <Text class="text-[13px] font-semibold" style="color: #ffffff" :text="'Channels & Hosts'" />
-                <View class="w-[36px] h-[36px] rounded-full items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706]">
+                <View class="w-[36px] h-[36px] rounded-full items-center justify-center bg-gradient-to-br from-[#a78bfa] to-[#7c3aed]">
                   <Icon symbol="square.stack.3d.up.fill" class="w-[16px] h-[16px]" style="color: #ffffff" />
                 </View>
               </View>
@@ -592,7 +617,7 @@ onMount(() => {
             <Pressable class="flex-1 flex-col justify-between p-[18px] rounded-[18px] border" style="background-color: #ffffff12; border-color: #ffffff22" @click="activeSection.set('quotas')">
               <View class="flex-row items-center justify-between">
                 <Text class="text-[13px] font-semibold" style="color: #ffffff" :text="'Retention & Quotas'" />
-                <View class="w-[36px] h-[36px] rounded-full items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706]">
+                <View class="w-[36px] h-[36px] rounded-full items-center justify-center bg-gradient-to-br from-[#34d399] to-[#059669]">
                   <Icon symbol="gauge.with.dots.needle.67percent" class="w-[16px] h-[16px]" style="color: #ffffff" />
                 </View>
               </View>
@@ -604,35 +629,35 @@ onMount(() => {
         <!-- Connected Overview Hub -->
         <View :if="profile()" class="flex-col gap-[24px]">
           <View class="flex-row items-center gap-[28px] pt-[6px]">
-            <View class="w-[132px] h-[132px] rounded-full items-center justify-center border-[10px]" style="background-color: #00000028; border-color: #ffffff44">
-              <Text class="text-[32px] font-bold" style="color: #ffffff" :text="healthScore() + '%'" />
-              <Text class="text-[9px] font-bold" style="color: #ffffffc8" :text="healthLabel()" />
+            <View class="w-[132px] h-[132px] rounded-full items-center justify-center gap-[2px] border-[10px]" style="background-color: #00000028; border-color: #ffffff44">
+              <Text class="text-[32px] font-bold text-center" style="color: #ffffff" :text="healthScore() + '%'" />
+              <Text class="text-[9px] font-bold text-center" style="color: #ffffffc8" :text="healthLabel()" />
             </View>
             <View class="flex-1 flex-col gap-[10px]">
               <Text class="text-[28px] font-bold" style="color: #ffffff" :text="counts().error === 0 ? 'Log stream is clean' : (formatCount(counts().error) + ' errors in recent stream')" />
               <Text class="text-[13px]" style="color: #ffffffcc" :text="'Structured logs, channel distribution, and live tail synced from ' + profileHost() + '.'" />
               <View class="flex-row items-center gap-[8px] pt-[2px]">
-                <View class="flex-row items-center gap-[6px] px-[10px] py-[5px] rounded-full" style="background-color: #ffffff1c">
+                <View class="h-[26px] flex-row items-center justify-center gap-[6px] px-[10px] rounded-full" style="background-color: #ffffff1c">
                   <Icon symbol="terminal.fill" class="w-[11px] h-[11px]" style="color: #ffffff" />
-                  <Text class="text-[11px] font-medium" style="color: #ffffff" :text="formatCount(counts().total) + ' entries'" />
+                  <Text class="text-[11px] font-medium text-center" style="color: #ffffff" :text="formatCount(counts().total) + ' entries'" />
                 </View>
-                <View class="flex-row items-center gap-[6px] px-[10px] py-[5px] rounded-full" style="background-color: #ffffff1c">
+                <View class="h-[26px] flex-row items-center justify-center gap-[6px] px-[10px] rounded-full" style="background-color: #ffffff1c">
                   <Icon symbol="exclamationmark.triangle.fill" class="w-[11px] h-[11px]" style="color: #ffffff" />
-                  <Text class="text-[11px] font-medium" style="color: #ffffff" :text="formatCount(counts().warn) + ' warnings'" />
+                  <Text class="text-[11px] font-medium text-center" style="color: #ffffff" :text="formatCount(counts().warn) + ' warnings'" />
                 </View>
-                <View class="flex-row items-center gap-[6px] px-[10px] py-[5px] rounded-full" style="background-color: #ffffff1c">
+                <View class="h-[26px] flex-row items-center justify-center gap-[6px] px-[10px] rounded-full" style="background-color: #ffffff1c">
                   <Icon symbol="square.stack.3d.up.fill" class="w-[11px] h-[11px]" style="color: #ffffff" />
-                  <Text class="text-[11px] font-medium" style="color: #ffffff" :text="channelBreakdown().length + ' channels'" />
+                  <Text class="text-[11px] font-medium text-center" style="color: #ffffff" :text="channelBreakdown().length + ' channels'" />
                 </View>
               </View>
               <View class="flex-row items-center gap-[10px] pt-[4px]">
-                <Pressable class="flex-row items-center gap-[6px] h-[34px] px-[16px] rounded-full" style="background-color: #ffffff" @click="activeSection.set('stream')">
+                <Pressable class="flex-row items-center justify-center gap-[6px] h-[34px] px-[16px] rounded-full" style="background-color: #ffffff" @click="activeSection.set('stream')">
                   <Icon symbol="terminal.fill" class="w-[13px] h-[13px]" style="color: #6c2f07" />
-                  <Text class="text-[12px] font-bold" style="color: #6c2f07" :text="'Open Live Stream'" />
+                  <Text class="text-[12px] font-bold text-center" style="color: #6c2f07" :text="'Open Live Stream'" />
                 </Pressable>
-                <Pressable class="flex-row items-center gap-[6px] h-[34px] px-[14px] rounded-full border" style="background-color: #ffffff14; border-color: #ffffff30" @click="openExternalUrl(profileDashboardUrl())">
+                <Pressable class="flex-row items-center justify-center gap-[6px] h-[34px] px-[14px] rounded-full border" style="background-color: #ffffff14; border-color: #ffffff30" @click="openExternalUrl(profileDashboardUrl())">
                   <Icon symbol="safari" class="w-[13px] h-[13px]" style="color: #ffffff" />
-                  <Text class="text-[12px] font-semibold" style="color: #ffffff" :text="'Open Web Dashboard'" />
+                  <Text class="text-[12px] font-semibold text-center" style="color: #ffffff" :text="'Open Web Dashboard'" />
                 </Pressable>
               </View>
             </View>
@@ -643,12 +668,12 @@ onMount(() => {
               <Pressable class="flex-1 flex-col justify-between p-[18px] rounded-[18px] border" style="background-color: #ffffff14; border-color: #ffffff24" @click="levelFilter.set('error'); activeSection.set('stream')">
                 <View class="flex-row items-center justify-between">
                   <View class="flex-row items-center gap-[8px]">
-                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706]">
+                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#fb7185] to-[#e11d48]">
                       <Icon symbol="xmark.octagon.fill" class="w-[12px] h-[12px]" style="color: #ffffff" />
                     </View>
                     <Text class="text-[13px] font-semibold" style="color: #ffffff" :text="'Errors'" />
                   </View>
-                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] shadow-md">
+                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#fb7185] to-[#e11d48] shadow-md">
                     <Icon symbol="exclamationmark.octagon.fill" class="w-[20px] h-[20px]" style="color: #ffffff" />
                   </View>
                 </View>
@@ -657,8 +682,8 @@ onMount(() => {
                     <Text class="text-[26px] font-bold" style="color: #ffffff" :text="formatCount(counts().error)" />
                     <Text class="text-[12px]" style="color: #ffffffb8" :text="'error & fatal logs'" />
                   </View>
-                  <View class="px-[12px] py-[5px] rounded-full" style="background-color: #ffffff22">
-                    <Text class="text-[11px] font-semibold" style="color: #ffffff" :text="'Filter'" />
+                  <View class="h-[24px] px-[12px] rounded-full items-center justify-center" style="background-color: #ffffff22">
+                    <Text class="text-[11px] font-semibold text-center" style="color: #ffffff" :text="'Filter'" />
                   </View>
                 </View>
               </Pressable>
@@ -666,12 +691,12 @@ onMount(() => {
               <Pressable class="flex-1 flex-col justify-between p-[18px] rounded-[18px] border" style="background-color: #ffffff14; border-color: #ffffff24" @click="levelFilter.set('warn'); activeSection.set('stream')">
                 <View class="flex-row items-center justify-between">
                   <View class="flex-row items-center gap-[8px]">
-                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706]">
+                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#60a5fa] to-[#2563eb]">
                       <Icon symbol="exclamationmark.triangle.fill" class="w-[12px] h-[12px]" style="color: #ffffff" />
                     </View>
                     <Text class="text-[13px] font-semibold" style="color: #ffffff" :text="'Warnings'" />
                   </View>
-                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] shadow-md">
+                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#60a5fa] to-[#2563eb] shadow-md">
                     <Icon symbol="exclamationmark.triangle.fill" class="w-[20px] h-[20px]" style="color: #ffffff" />
                   </View>
                 </View>
@@ -680,8 +705,8 @@ onMount(() => {
                     <Text class="text-[26px] font-bold" style="color: #ffffff" :text="formatCount(counts().warn)" />
                     <Text class="text-[12px]" style="color: #ffffffb8" :text="formatCount(counts().info) + ' info entries'" />
                   </View>
-                  <View class="px-[12px] py-[5px] rounded-full" style="background-color: #ffffff22">
-                    <Text class="text-[11px] font-semibold" style="color: #ffffff" :text="'Review'" />
+                  <View class="h-[24px] px-[12px] rounded-full items-center justify-center" style="background-color: #ffffff22">
+                    <Text class="text-[11px] font-semibold text-center" style="color: #ffffff" :text="'Review'" />
                   </View>
                 </View>
               </Pressable>
@@ -691,12 +716,12 @@ onMount(() => {
               <Pressable class="flex-1 flex-col justify-between p-[18px] rounded-[18px] border" style="background-color: #ffffff14; border-color: #ffffff24" @click="activeSection.set('channels')">
                 <View class="flex-row items-center justify-between">
                   <View class="flex-row items-center gap-[8px]">
-                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706]">
+                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#a78bfa] to-[#7c3aed]">
                       <Icon symbol="square.stack.3d.up.fill" class="w-[12px] h-[12px]" style="color: #ffffff" />
                     </View>
                     <Text class="text-[13px] font-semibold" style="color: #ffffff" :text="'Channels'" />
                   </View>
-                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] shadow-md">
+                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#a78bfa] to-[#7c3aed] shadow-md">
                     <Icon symbol="line.3.horizontal.decrease.circle.fill" class="w-[20px] h-[20px]" style="color: #ffffff" />
                   </View>
                 </View>
@@ -705,8 +730,8 @@ onMount(() => {
                     <Text class="text-[26px] font-bold" style="color: #ffffff" :text="String(channelBreakdown().length)" />
                     <Text class="text-[12px]" style="color: #ffffffb8" :text="channelBreakdown()[0] ? ('Top: ' + channelBreakdown()[0].name) : 'active log channels'" />
                   </View>
-                  <View class="px-[12px] py-[5px] rounded-full" style="background-color: #ffffff22">
-                    <Text class="text-[11px] font-semibold" style="color: #ffffff" :text="'Explore'" />
+                  <View class="h-[24px] px-[12px] rounded-full items-center justify-center" style="background-color: #ffffff22">
+                    <Text class="text-[11px] font-semibold text-center" style="color: #ffffff" :text="'Explore'" />
                   </View>
                 </View>
               </Pressable>
@@ -714,12 +739,12 @@ onMount(() => {
               <Pressable class="flex-1 flex-col justify-between p-[18px] rounded-[18px] border" style="background-color: #ffffff14; border-color: #ffffff24" @click="activeSection.set('quotas')">
                 <View class="flex-row items-center justify-between">
                   <View class="flex-row items-center gap-[8px]">
-                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706]">
+                    <View class="w-[24px] h-[24px] rounded-[7px] items-center justify-center bg-gradient-to-br from-[#34d399] to-[#059669]">
                       <Icon symbol="gauge.with.dots.needle.67percent" class="w-[12px] h-[12px]" style="color: #ffffff" />
                     </View>
                     <Text class="text-[13px] font-semibold" style="color: #ffffff" :text="'Plan Quotas'" />
                   </View>
-                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#fbbf24] to-[#d97706] shadow-md">
+                  <View class="w-[44px] h-[44px] rounded-full items-center justify-center bg-gradient-to-br from-[#34d399] to-[#059669] shadow-md">
                     <Icon symbol="chart.bar.fill" class="w-[20px] h-[20px]" style="color: #ffffff" />
                   </View>
                 </View>
@@ -728,8 +753,8 @@ onMount(() => {
                     <Text class="text-[26px] font-bold" style="color: #ffffff" :text="primaryQuota().value" />
                     <Text class="text-[12px]" style="color: #ffffffb8" :text="primaryQuota().label" />
                   </View>
-                  <View class="px-[12px] py-[5px] rounded-full" style="background-color: #ffffff22">
-                    <Text class="text-[11px] font-semibold" style="color: #ffffff" :text="'Meters'" />
+                  <View class="h-[24px] px-[12px] rounded-full items-center justify-center" style="background-color: #ffffff22">
+                    <Text class="text-[11px] font-semibold text-center" style="color: #ffffff" :text="'Meters'" />
                   </View>
                 </View>
               </Pressable>
@@ -739,8 +764,8 @@ onMount(() => {
           <View class="flex-col gap-[8px] p-[18px] rounded-[18px] border" style="background-color: #ffffff12; border-color: #ffffff22">
             <View class="flex-row items-center justify-between pb-[4px]">
               <Text class="text-[14px] font-semibold" style="color: #ffffff" :text="'Latest Log Lines'" />
-              <Pressable class="px-[10px] py-[4px] rounded-full" style="background-color: #ffffff18" @click="activeSection.set('stream')">
-                <Text class="text-[11px] font-semibold" style="color: #ffffff" :text="'Open Stream'" />
+              <Pressable class="h-[24px] px-[12px] rounded-full items-center justify-center" style="background-color: #ffffff18" @click="activeSection.set('stream')">
+                <Text class="text-[11px] font-semibold text-center" style="color: #ffffff" :text="'Open Stream'" />
               </Pressable>
             </View>
             <Text :if="logs().length === 0" class="text-[13px] py-[12px]" style="color: #ffffffa8" :text="'No log entries recorded yet.'" />
@@ -771,49 +796,49 @@ onMount(() => {
         <Text class="text-[13px] font-semibold" style="color: label" :text="sectionTitle()" />
       </View>
       <View class="flex-row items-center gap-[8px]">
-        <Pressable :if="profile() && activeSection() === 'stream'" class="flex-row items-center gap-[6px] h-[28px] px-[12px] rounded-full" :style="liveTail() ? 'background-color: #d97706' : 'background-color: controlBackground'" @click="toggleTail()">
-          <Icon symbol="dot.radiowaves.left.and.right" class="w-[12px] h-[12px]" :style="liveTail() ? 'color: #ffffff' : 'color: #d97706'" />
-          <Text class="text-[11px] font-semibold" :style="liveTail() ? 'color: #ffffff' : 'color: label'" :text="liveTail() ? 'Live Tail On' : 'Live Tail'" />
+        <Pressable :if="profile() && activeSection() === 'stream'" class="flex-row items-center justify-center gap-[6px] h-[28px] px-[12px] rounded-full border" :style="liveTail() ? 'background-color: #2563eb; border-color: #2563eb' : 'background-color: #80808012; border-color: separator'" @click="toggleTail()">
+          <Icon symbol="dot.radiowaves.left.and.right" class="w-[12px] h-[12px]" :style="liveTail() ? 'color: #ffffff' : 'color: #2563eb'" />
+          <Text class="text-[11px] font-semibold text-center" :style="liveTail() ? 'color: #ffffff' : 'color: label'" :text="liveTail() ? 'Live Tail On' : 'Live Tail'" />
         </Pressable>
-        <Pressable :if="profile()" class="flex-row items-center gap-[6px] h-[28px] px-[12px] rounded-[8px] border" style="border-color: separator" @click="refresh()">
-          <Icon symbol="arrow.clockwise" class="w-[12px] h-[12px]" style="color: #d97706" />
-          <Text class="text-[12px] font-medium" style="color: label" :text="loading() ? 'Syncing...' : 'Refresh'" />
+        <Pressable :if="profile()" class="flex-row items-center justify-center gap-[6px] h-[28px] px-[12px] rounded-[8px] border" style="border-color: separator" @click="refresh()">
+          <Icon symbol="arrow.clockwise" class="w-[12px] h-[12px]" :style="'color: ' + activeTheme().accent" />
+          <Text class="text-[12px] font-medium text-center" style="color: label" :text="loading() ? 'Syncing...' : 'Refresh'" />
         </Pressable>
       </View>
     </View>
 
-    <!-- STREAM SECTION (Master-Detail) -->
+    <!-- STREAM SECTION (Cobalt Blue Accent — Master-Detail) -->
     <View :if="activeSection() === 'stream'" class="flex-1 flex-col min-h-0">
       <View class="px-[20px] py-[12px] flex-row items-center justify-between gap-[12px] border-b shrink-0" style="border-color: separator">
         <View class="flex-row items-center gap-[6px]">
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center" :style="levelFilter() === 'all' ? 'background-color: #d97706' : 'background-color: controlBackground'" @click="levelFilter.set('all')">
-            <Text class="text-[12px] font-semibold" :style="levelFilter() === 'all' ? 'color: #ffffff' : 'color: label'" :text="'All (' + counts().total + ')'" />
+          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'all' ? 'background-color: #2563eb; border-color: #2563eb' : 'background-color: #80808012; border-color: separator'" @click="levelFilter.set('all')">
+            <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'all' ? 'color: #ffffff' : 'color: label'" :text="'All (' + counts().total + ')'" />
           </Pressable>
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center" :style="levelFilter() === 'error' ? 'background-color: #d97706' : 'background-color: controlBackground'" @click="levelFilter.set('error')">
-            <Text class="text-[12px] font-semibold" :style="levelFilter() === 'error' ? 'color: #ffffff' : 'color: label'" :text="'Error (' + counts().error + ')'" />
+          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'error' ? 'background-color: #2563eb; border-color: #2563eb' : 'background-color: #80808012; border-color: separator'" @click="levelFilter.set('error')">
+            <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'error' ? 'color: #ffffff' : 'color: label'" :text="'Error (' + counts().error + ')'" />
           </Pressable>
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center" :style="levelFilter() === 'warn' ? 'background-color: #d97706' : 'background-color: controlBackground'" @click="levelFilter.set('warn')">
-            <Text class="text-[12px] font-semibold" :style="levelFilter() === 'warn' ? 'color: #ffffff' : 'color: label'" :text="'Warn (' + counts().warn + ')'" />
+          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'warn' ? 'background-color: #2563eb; border-color: #2563eb' : 'background-color: #80808012; border-color: separator'" @click="levelFilter.set('warn')">
+            <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'warn' ? 'color: #ffffff' : 'color: label'" :text="'Warn (' + counts().warn + ')'" />
           </Pressable>
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center" :style="levelFilter() === 'info' ? 'background-color: #d97706' : 'background-color: controlBackground'" @click="levelFilter.set('info')">
-            <Text class="text-[12px] font-semibold" :style="levelFilter() === 'info' ? 'color: #ffffff' : 'color: label'" :text="'Info'" />
+          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'info' ? 'background-color: #2563eb; border-color: #2563eb' : 'background-color: #80808012; border-color: separator'" @click="levelFilter.set('info')">
+            <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'info' ? 'color: #ffffff' : 'color: label'" :text="'Info'" />
           </Pressable>
         </View>
-        <TextInput class="w-[240px] h-[30px] px-[10px] rounded-[8px] text-[12px]" placeholder="Search message, channel, host..." :value="searchQuery()" @input="searchQuery.set(readEventText($event))" />
+        <TextInput class="w-[240px] h-[30px] px-[10px] rounded-[8px] border text-[12px]" style="border-color: separator; background-color: controlBackground" placeholder="Search message, channel, host..." :value="searchQuery()" @input="searchQuery.set(readEventText($event))" />
       </View>
 
       <View class="flex-1 flex-row min-h-0">
         <ScrollView class="flex-1">
           <View class="flex-col p-[12px] gap-[4px]">
             <View :if="filteredLogs().length === 0" class="items-center justify-center py-[48px] gap-[6px]">
-              <Icon symbol="terminal.fill" class="w-[28px] h-[28px]" style="color: #d97706" />
-              <Text class="text-[14px] font-semibold" style="color: label" :text="profile() ? 'No matching logs' : 'Connect LogHQ in Settings'" />
+              <Icon symbol="terminal.fill" class="w-[28px] h-[28px]" style="color: #2563eb" />
+              <Text class="text-[14px] font-semibold text-center" style="color: label" :text="profile() ? 'No matching logs' : 'Connect LogHQ in Settings'" />
             </View>
             <Pressable
               :for="entry in filteredLogs()"
               :key="entry.id"
               class="flex-row items-center justify-between px-[12px] py-[10px] rounded-[10px]"
-              :style="selectedLog()?.id === entry.id ? 'background-color: #d977061c' : 'background-color: transparent'"
+              :style="selectedLog()?.id === entry.id ? 'background-color: #2563eb1c' : 'background-color: transparent'"
               @click="inspectLog(entry)"
             >
               <View class="flex-row items-center gap-[10px] flex-1 min-w-0 pr-[12px]">
@@ -824,7 +849,7 @@ onMount(() => {
                 </View>
               </View>
               <View class="flex-col items-end shrink-0 gap-[2px]">
-                <Text class="text-[10px] font-bold" style="color: #d97706" :text="entry.level.toUpperCase()" />
+                <Text class="text-[10px] font-bold" style="color: #2563eb" :text="entry.level.toUpperCase()" />
                 <Text class="text-[10px]" style="color: secondaryLabel" :text="formatRelativeTime(entry.timestamp)" />
               </View>
             </Pressable>
@@ -835,15 +860,15 @@ onMount(() => {
         <View class="w-[380px] shrink-0 flex-col border-l" style="border-color: separator; background-color: controlBackground">
           <View :if="!selectedLog()" class="flex-1 items-center justify-center p-[24px] gap-[8px]">
             <Icon symbol="doc.plaintext" class="w-[26px] h-[26px]" style="color: secondaryLabel" />
-            <Text class="text-[13px] font-semibold" style="color: label" :text="'Select a log line to inspect'" />
+            <Text class="text-[13px] font-semibold text-center" style="color: label" :text="'Select a log line to inspect'" />
             <Text class="text-[12px] text-center" style="color: secondaryLabel" :text="'Inspect full message, host, channel, and structured JSON context.'" />
           </View>
 
           <ScrollView :if="selectedLog()" class="flex-1">
             <View class="flex-col gap-[12px] p-[18px]">
               <View class="flex-row items-center justify-between">
-                <View class="px-[8px] py-[3px] rounded-full" style="background-color: #d977061e">
-                  <Text class="text-[11px] font-bold" style="color: #d97706" :text="selectedLevel()" />
+                <View class="h-[22px] px-[9px] rounded-full items-center justify-center" style="background-color: #2563eb1e">
+                  <Text class="text-[11px] font-bold text-center" style="color: #2563eb" :text="selectedLevel()" />
                 </View>
                 <Pressable @click="selectedLog.set(null)">
                   <Icon symbol="xmark" class="w-[12px] h-[12px]" style="color: secondaryLabel" />
@@ -884,7 +909,7 @@ onMount(() => {
       </View>
     </View>
 
-    <!-- CHANNELS SECTION -->
+    <!-- CHANNELS SECTION (Violet Accent) -->
     <ScrollView :if="activeSection() === 'channels'" class="flex-1">
       <View class="flex-col gap-[16px] p-[24px]">
         <View class="flex-row gap-[16px]">
@@ -894,10 +919,10 @@ onMount(() => {
             <Pressable :for="row in channelBreakdown()" :key="row.name" class="flex-col gap-[5px] py-[6px]" @click="filterByChannel(row.name)">
               <View class="flex-row items-center justify-between">
                 <Text class="text-[13px] font-medium" style="color: label" :text="row.name" />
-                <Text class="text-[12px] font-semibold" style="color: #d97706" :text="row.total + ' logs (' + row.errors + ' err)'" />
+                <Text class="text-[12px] font-semibold" style="color: #7c3aed" :text="row.total + ' logs (' + row.errors + ' err)'" />
               </View>
               <View class="h-[6px] rounded-full overflow-hidden" style="background-color: windowBackground">
-                <View class="h-[6px] rounded-full" :style="'background-color: #d97706; width: ' + row.pct + '%'" />
+                <View class="h-[6px] rounded-full" :style="'background-color: #7c3aed; width: ' + row.pct + '%'" />
               </View>
             </Pressable>
           </View>
@@ -908,10 +933,10 @@ onMount(() => {
             <Pressable :for="row in envBreakdown()" :key="row.name" class="flex-col gap-[5px] py-[6px]" @click="filterByChannel(row.name)">
               <View class="flex-row items-center justify-between">
                 <Text class="text-[13px] font-medium" style="color: label" :text="row.name" />
-                <Text class="text-[12px] font-semibold" style="color: #d97706" :text="row.total + ' logs'" />
+                <Text class="text-[12px] font-semibold" style="color: #7c3aed" :text="row.total + ' logs'" />
               </View>
               <View class="h-[6px] rounded-full overflow-hidden" style="background-color: windowBackground">
-                <View class="h-[6px] rounded-full" :style="'background-color: #d97706; width: ' + row.pct + '%'" />
+                <View class="h-[6px] rounded-full" :style="'background-color: #7c3aed; width: ' + row.pct + '%'" />
               </View>
             </Pressable>
           </View>
@@ -919,26 +944,26 @@ onMount(() => {
       </View>
     </ScrollView>
 
-    <!-- QUOTAS SECTION -->
+    <!-- QUOTAS SECTION (Emerald Accent) -->
     <ScrollView :if="activeSection() === 'quotas'" class="flex-1">
       <View class="flex-col gap-[14px] p-[24px]">
         <View class="flex-col gap-[12px] p-[18px] rounded-[12px] border" style="background-color: controlBackground; border-color: separator">
           <Text class="text-[15px] font-semibold" style="color: label" :text="'Project Quotas & Retention'" />
-          <Text :if="usage().length === 0" class="text-[13px]" style="color: secondaryLabel" :text="'Connect a LogHQ project to view usage meters.'" />
+          <Text :if="usage().length === 0" class="text-[13px]" style="color: secondaryLabel" :text="profile() ? 'No plan quota limits reported for this workspace yet. All ' + formatCount(counts().total) + ' recent log entries are within allowance.' : 'Connect a LogHQ project to view usage meters.'" />
           <View :for="m in usage()" :key="m.label" class="flex-col gap-[6px] py-[8px] border-t" style="border-color: separator">
             <View class="flex-row items-center justify-between">
               <Text class="text-[13px] font-semibold" style="color: label" :text="m.label" />
-              <Text class="text-[12px] font-semibold" style="color: #d97706" :text="m.limit !== null ? (formatCount(m.used) + ' / ' + formatCount(m.limit)) : formatCount(m.used)" />
+              <Text class="text-[12px] font-semibold" style="color: #059669" :text="m.limit !== null ? (formatCount(m.used) + ' / ' + formatCount(m.limit)) : formatCount(m.used)" />
             </View>
             <View class="h-[7px] rounded-full overflow-hidden" style="background-color: windowBackground">
-              <View class="h-[7px] rounded-full" :style="'background-color: #d97706; width: ' + (m.limit ? Math.min(100, Math.max(4, Math.round((m.used / m.limit) * 100))) : 20) + '%'" />
+              <View class="h-[7px] rounded-full" :style="'background-color: #059669; width: ' + (m.limit ? Math.min(100, Math.max(4, Math.round((m.used / m.limit) * 100))) : 20) + '%'" />
             </View>
           </View>
         </View>
       </View>
     </ScrollView>
 
-    <!-- SETTINGS SECTION -->
+    <!-- SETTINGS SECTION (Crimson Rose Accent) -->
     <ScrollView :if="activeSection() === 'settings'" class="flex-1">
       <View class="flex-col gap-[16px] p-[24px] max-w-[740px]">
         <View class="flex-row items-center justify-between p-[18px] rounded-[12px] border" style="background-color: controlBackground; border-color: separator">
@@ -946,9 +971,9 @@ onMount(() => {
             <Text class="text-[14px] font-semibold" style="color: label" :text="'Browser Sign-In'" />
             <Text class="text-[12px]" style="color: secondaryLabel" :text="'Approve LogHQ Desktop in your browser with one click, no keys to copy.'" />
           </View>
-          <Pressable class="flex-row items-center gap-[6px] h-[34px] px-[16px] rounded-full" style="background-color: #d97706" @click="beginConnect()">
+          <Pressable class="flex-row items-center justify-center gap-[6px] h-[34px] px-[16px] rounded-full" style="background-color: #e11d48" @click="beginConnect()">
             <Icon symbol="safari.fill" class="w-[13px] h-[13px]" style="color: #ffffff" />
-            <Text class="text-[12px] font-semibold" style="color: #ffffff" :text="connectCode() ? ('Code: ' + connectCode()) : 'Sign In with Browser'" />
+            <Text class="text-[12px] font-semibold text-center" style="color: #ffffff" :text="connectCode() ? ('Code: ' + connectCode()) : 'Sign In with Browser'" />
           </Pressable>
         </View>
 
