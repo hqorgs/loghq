@@ -1,4 +1,5 @@
 <script client>
+import { useInterval } from '@stacksjs/stx/composables/use-timer'
 import type { LogEntry, LogProfile, LogUsageMeter } from '../log-client'
 import {
   activeProfile,
@@ -76,8 +77,8 @@ const formName = state('')
 const formNotice = state('')
 const showQuickKey = state(false)
 const connectCode = state('')
-let pollTimer: ReturnType<typeof setInterval> | null = null
-let tailTimer: ReturnType<typeof setInterval> | null = null
+let pollTimer: ReturnType<typeof useInterval> | null = null
+let tailTimer: ReturnType<typeof useInterval> | null = null
 
 const profileName = derived(() => profile()?.name || 'LogHQ Project')
 const profileProject = derived(() => profile()?.project || 'Connect')
@@ -200,7 +201,7 @@ function sectionTitle(): string {
 
 function stopPolling(): void {
   if (pollTimer) {
-    clearInterval(pollTimer)
+    pollTimer.pause()
     pollTimer = null
   }
   connectCode.set('')
@@ -208,7 +209,7 @@ function stopPolling(): void {
 
 function stopTail(): void {
   if (tailTimer) {
-    clearInterval(tailTimer)
+    tailTimer.pause()
     tailTimer = null
   }
   liveTail.set(false)
@@ -221,7 +222,7 @@ function toggleTail(): void {
   }
   liveTail.set(true)
   void refresh()
-  tailTimer = setInterval(() => {
+  tailTimer = useInterval(() => {
     if (profile() && !loading())
       void refresh()
   }, 4000)
@@ -303,7 +304,7 @@ async function beginConnect(): Promise<void> {
     connectCode.set(session.code)
     openExternalUrl(session.approveUrl)
     formNotice.set(`Approve code ${session.code} in your browser to finish signing in.`)
-    pollTimer = setInterval(async () => {
+    pollTimer = useInterval(async () => {
       const res = await pollBrowserConnect(session)
       if (res.status === 'approved' && res.profile) {
         stopPolling()
@@ -324,7 +325,7 @@ async function beginConnect(): Promise<void> {
   }
 }
 
-let autoRefreshTimer: ReturnType<typeof setInterval> | null = null
+let autoRefreshTimer: ReturnType<typeof useInterval> | null = null
 
 function openSettings(pane = 'workspaces'): void {
   if (!openLogSettings(pane))
@@ -333,12 +334,12 @@ function openSettings(pane = 'workspaces'): void {
 
 function resetAutoRefreshTimer(): void {
   if (autoRefreshTimer) {
-    clearInterval(autoRefreshTimer)
+    autoRefreshTimer.pause()
     autoRefreshTimer = null
   }
   const sec = getRefreshIntervalSec()
   if (sec > 0) {
-    autoRefreshTimer = setInterval(() => {
+    autoRefreshTimer = useInterval(() => {
       if (profile() && !loading())
         void refresh()
     }, sec * 1000)
@@ -466,7 +467,7 @@ onMount(() => {
     stopCommands()
     stopMessages()
     if (autoRefreshTimer)
-      clearInterval(autoRefreshTimer)
+      autoRefreshTimer.pause()
   }
 })
 </script>
@@ -571,7 +572,7 @@ onMount(() => {
           <View :if="counts().error > 0" class="min-w-[20px] h-[20px] px-[6px] rounded-full items-center justify-center" style="background-color: #ffffff">
             <Text class="text-[11px] font-bold text-center" :style="'color: ' + activeTheme().badgeText" :text="formatCount(counts().error)" />
           </View>
-          <Text :if="counts().error === 0" class="text-[10px] font-medium" style="color: #ffffff66" :text="\'⌘2\'" />
+          <Text :if="counts().error === 0" class="text-[10px] font-medium" style="color: #ffffff66" :text="'⌘2'" />
         </Pressable>
 
         <Pressable
@@ -584,7 +585,7 @@ onMount(() => {
             <Icon symbol="square.stack.3d.up.fill" class="w-[14px] h-[14px]" style="color: #ffffff" />
           </View>
           <Text class="flex-1 text-[13px] font-medium" style="color: #ffffff" :text="'Channels'" />
-          <Text class="text-[10px] font-medium" style="color: #ffffff66" :text="\'⌘3\'" />
+          <Text class="text-[10px] font-medium" style="color: #ffffff66" :text="'⌘3'" />
         </Pressable>
 
         <Pressable
@@ -928,7 +929,7 @@ onMount(() => {
       </View>
     </View>
 
-    <!-- STREAM SECTION (Cobalt Blue Accent — Master-Detail) -->
+    <!-- STREAM SECTION (Cobalt Blue Accent - Master-Detail) -->
     <View :if="activeSection() === 'stream'" class="flex-1 flex-col min-h-0">
       <View class="px-[20px] py-[12px] flex-row items-center justify-between gap-[12px] border-b shrink-0" style="border-color: separator">
         <View class="flex-row items-center gap-[6px]">

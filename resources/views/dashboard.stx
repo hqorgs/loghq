@@ -384,13 +384,13 @@ async function loadArchive(): Promise<void> {
 //
 // A server-block timer, deliberately not useTimeout: reactive APIs are inert
 // stubs in this scope, so the composable would silently never fire.
-let __queryTimer: ReturnType<typeof setTimeout> | undefined
+let __queryTimer: ReturnType<typeof useTimeout> | undefined
 try {
   if (projectId) {
     await Promise.race([
       loadData(),
       new Promise((_resolve, reject) => {
-        __queryTimer = setTimeout(() => reject(new Error('timeout')), 5000)
+        __queryTimer = useTimeout(() => reject(new Error('timeout')), 5000)
       }),
     ])
   }
@@ -400,7 +400,7 @@ catch {
 }
 finally {
   if (__queryTimer)
-    clearTimeout(__queryTimer)
+    __queryTimer.stop()
 }
 
 // Severity drives the one accent-adjacent semantic color on the list rail.
@@ -502,6 +502,7 @@ useSeoMeta({
 </script>
 
 <script client>
+import { useTimeout } from '@stacksjs/stx/composables/use-timer'
 // Dashboard chrome: theme toggle, plan badge, logout, and the invite banner.
 //
 // The logout and Upgrade controls used to be built in JS and mounted on the
@@ -660,21 +661,18 @@ useEventListener('pageshow', () => searching.set(false))
     fixed-position chrome below is inside the wrapper and still inherits it;
     the grain overlay sits outside and needs no accent. --}}
 <div class="px-5 py-10 md:px-10 min-h-[100dvh] page-dashboard">
-  {{-- Fixed-position chrome. Inside the page container, not document.body, so an
-      SPA view swap takes it with the rest of the page. Position is fixed, so
-      where it sits in the DOM does not affect layout. --}}
-  {{-- The whole chrome belongs to a signed-in viewer. Ungated, a signed-out
-      visitor got a "Log out" button that logs nobody out and an "Upgrade" call
-      to action, floating over the "You're signed out" panel below. `user` is
-      resolved server-side from the auth-token cookie, so this is decided before
-      paint and there is no flash of the wrong chrome. --}}
-  @if (user)
-    <StxLink class="chrome-upgrade" to="/pricing" :show="!pro()">Upgrade</StxLink>
-    <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
-    <button class="chrome-logout" @click="signOut">Log out</button>
-  @endif
-
   <div class="mx-auto max-w-5xl">
+    @if (user)
+      <nav class="flex flex-wrap gap-2 items-center justify-end mb-6 dashboard-accountbar" aria-label="Account">
+        <StxLink class="chrome-upgrade" to="/pricing" :show="!pro()">Upgrade</StxLink>
+        <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
+        <StxLink to="/account" class="chrome-logout" aria-label="Account settings" title="{{ user.email || 'Account settings' }}">
+          <span class="inline-flex items-center justify-center shrink-0 h-7 w-7 font-semibold text-xs text-accent bg-accent-soft rounded-full" aria-hidden="true">{{ (user.email || 'A').slice(0, 1).toUpperCase() }}</span>
+          Account
+        </StxLink>
+        <button type="button" class="chrome-logout" @click="signOut">Log out</button>
+      </nav>
+    @endif
 
     {{-- Signed-out gate. An stx GET server block cannot 302, so instead of a
         client pre-paint bounce (deleted with AuthGuard) the server renders a
@@ -726,7 +724,7 @@ useEventListener('pageshow', () => searching.set(false))
           this div was the single outermost element whose right edge crossed the
           viewport. The outer header already wrapped, which is what hid it. --}}
       <div class="flex flex-wrap gap-3 items-center">
-        <StxLink to="/projects" class="wordmark-link"><h1 class="font-sans leading-none text-2xl md:text-[28px] wordmark">loghq</h1></StxLink>
+        <StxLink to="/projects" class="wordmark-link"><h1 class="font-sans leading-none text-2xl md:text-[28px] wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</h1></StxLink>
         @if (projects.length > 1)
           <select @change="switchProject" aria-label="Switch project" class="px-3 py-1.5 font-mono text-muted text-sm app-panel tnum">
             @foreach (projects as p)
@@ -938,7 +936,7 @@ useEventListener('pageshow', () => searching.set(false))
     </section>
     @else
       <div class="py-20 text-center">
-        <StxLink to="/projects" class="wordmark-link"><h1 class="mb-3 font-sans text-2xl wordmark">loghq</h1></StxLink>
+        <StxLink to="/projects" class="wordmark-link"><h1 class="mb-3 font-sans text-2xl wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</h1></StxLink>
         <p class="text-sm text-subtle">Accept an invitation above to get started, or <StxLink to="/projects/new" class="text-accent">create your own app</StxLink>.</p>
       </div>
     @endif

@@ -368,7 +368,7 @@ function installGuide(platform: string | null | undefined, key: string): { label
         + `process.on('uncaughtException', (e) => {\n`
         + `  loghq(e?.message ?? String(e), 'critical', { stack: e?.stack })\n`
         + `    .finally(() => process.exit(1))\n`
-        + `  setTimeout(() => process.exit(1), 2000) // never let a slow ingest hold the crash open\n`
+        + `  useTimeout(() => process.exit(1), 2000) // never let a slow ingest hold the crash open\n`
         + `})\n`
         + `process.on('unhandledRejection', r => loghq(String(r), 'error'))\n\n`
         + `loghq('service started', 'info', { pid: process.pid })`,
@@ -574,6 +574,7 @@ useSeoMeta({
 </script>
 
 <script client>
+import { useTimeout } from '@stacksjs/stx/composables/use-timer'
 // Settings page. Replaces ~295 lines of imperative DOM work: element lookups,
 // delegated listeners doing className sniffing, manual button-label swaps, and
 // row.remove() calls. Every one of those is now state plus a binding.
@@ -1325,7 +1326,7 @@ onMount(() => {
   <div class="mx-auto max-w-2xl">
 
     <header class="flex gap-4 items-center justify-between mb-7">
-      <StxLink to="/projects" class="wordmark-link"><h1 class="leading-none text-2xl wordmark">loghq</h1></StxLink>
+      <StxLink to="/projects" class="wordmark-link"><h1 class="leading-none text-2xl wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</h1></StxLink>
       <div class="flex gap-2 items-center">
         <button @click="toggleTheme" class="icon-btn theme-btn" x-tooltip="Toggle theme" aria-label="Toggle theme">
           <Icon name="lucide:sun" size="17" class="h-[17px] w-[17px] ic-sun" />

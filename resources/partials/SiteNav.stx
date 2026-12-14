@@ -38,9 +38,9 @@ const navAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
 
 <nav class="nav">
   <div class="nav-inner shell">
-    <StxLink class="brand" to="/" aria-label="loghq home">
-      <span class="brand-mark">l</span>
-      <span class="brand-name">loghq</span>
+    <StxLink class="brand" to="/" aria-label="LogHQ home">
+      <img src="/brand-mark.svg" width="32" height="32" alt="" class="shrink-0">
+      <span class="brand-name">LogHQ</span>
     </StxLink>
 
     <div class="nav-links" aria-label="Primary navigation">

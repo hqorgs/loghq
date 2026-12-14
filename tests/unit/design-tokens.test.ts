@@ -81,8 +81,9 @@ describe('the claim that kept them out of the config', () => {
     expect(TOKENS).not.toBe('')
     expect(CHROME).not.toBe('')
     expect(MARKETING).not.toBe('')
-    // Those three, the syntax-highlighting colours, the date picker and the select caret.
-    expect(ENTRIES).toHaveLength(6)
+    // Those three, syntax highlighting, date picker, select caret, the error shell, and scoped desktop views.
+    expect(ENTRIES).toHaveLength(8)
+    expect(ENTRIES.some(css => css.includes('.hq-error-page'))).toBe(true)
   })
 })
 

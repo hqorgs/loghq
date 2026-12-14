@@ -84,7 +84,7 @@ async function upgrade(): Promise<void> {
 <div class="px-5 py-14 md:px-10 min-h-[100dvh]">
   <div class="mx-auto max-w-3xl">
     <header class="mb-10 text-center">
-      <StxLink to="/" class="text-2xl wordmark">loghq</StxLink>
+      <StxLink to="/" class="text-2xl wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
       {{-- Deliberately not the `wordmark` shortcut: that carries
           tracking-[-0.03em], and this heading wants -0.035em. Two tracking
           utilities of equal specificity are decided by their order in the

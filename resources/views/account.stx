@@ -356,7 +356,7 @@ onMount(() => {
     with the content beneath it. --}}
 <div class="min-h-[100dvh]">
   <header class="flex items-center justify-between mx-auto px-5 md:px-6 h-16 max-w-2xl">
-    <StxLink to="/" class="text-lg wordmark">loghq</StxLink>
+    <StxLink to="/" class="text-lg wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
     <div class="flex gap-2.5 items-center">
       {{-- This page has no server auth block: the viewer arrives from /api/me
           after paint, so these are bound rather than branched. Ungated, a
