@@ -97,7 +97,7 @@ async function subscribe() {
 @section('content')
 <div class="shell">
   <section class="hero">
-    <div class="reveal">
+    <div>
       <h1 class="hero-title">Your logs, finally worth reading.</h1>
       <p class="hero-sub">Stream every log line from your app into a fast, searchable UI. Filter by level, search messages, and inspect structured context instead of tailing a file.</p>
       <div class="hero-actions">
@@ -115,7 +115,7 @@ async function subscribe() {
       </div>
     </div>
 
-    <div class="overflow-hidden bg-[var(--code-bg)] border border-line rounded-[var(--r)] [animation-delay:0.08s] hero-code reveal">
+    <div class="overflow-hidden bg-[var(--code-bg)] border border-line rounded-[var(--r)] hero-code">
       {{-- marketing.css also defines .code-bar, with a wider gap and less
           vertical padding. This element used to beat it with a
           `.hero-code .code-bar` descendant rule; the utilities beat it on
