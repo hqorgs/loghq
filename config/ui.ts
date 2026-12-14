@@ -29,6 +29,10 @@ import { tsAnalyticsStxConfig } from '@ts-analytics/tracking/stx'
  * transit and would read as configured behaviour while doing nothing.
  */
 export default {
+  // Paint the server-rendered page without waiting for hydration bundles.
+  deferScripts: true,
+  inlineGeneratedCssBytes: 64 * 1024,
+
   // Page views to analyticshq. stx injects the script on every render, so this
   // is the whole integration - no tag in a layout, and SPA route changes are
   // counted without router wiring.
@@ -233,9 +237,7 @@ export default {
       // this list, because the generated sheet is injected by the renderer.
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap' },
+        { rel: 'preload', href: '/fonts/space-grotesk-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
       ],
     },
   },

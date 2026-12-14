@@ -997,7 +997,7 @@ a.cell.tint:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surf
 .cell.feature { background: radial-gradient(120% 140% at 100% 0%, var(--accent-soft), transparent 58%), var(--surface); }
 a.cell.feature:hover { background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), var(--surface-2); }
 .cell.feature h3 { color: var(--accent); }
-.cell-more { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); transition: color 0.16s ease, gap 0.16s ease; }
+.cell-more { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1rem; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); transition: color 0.16s ease, gap 0.16s ease; }
 .cell-more::after { content: "\\2192"; }
 a.cell:hover .cell-more { color: var(--accent); gap: 0.55rem; }
 
@@ -1608,6 +1608,22 @@ const DESKTOP_VIEWS_CSS = `
 
 export default {
   preflights: [
+    { getCSS: () => `
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+` },
     // In the order the three stylesheets they came from were linked:
     // tokens, then the app chrome that reads them, then page CSS.
     { getCSS: () => TOKENS },

@@ -81,9 +81,10 @@ describe('the claim that kept them out of the config', () => {
     expect(TOKENS).not.toBe('')
     expect(CHROME).not.toBe('')
     expect(MARKETING).not.toBe('')
-    // Those three, syntax highlighting, date picker, select caret, the error shell, and scoped desktop views.
-    expect(ENTRIES).toHaveLength(8)
+    // Those three, highlighting, date picker, select caret, errors, desktop views, and fonts.
+    expect(ENTRIES).toHaveLength(9)
     expect(ENTRIES.some(css => css.includes('.hq-error-page'))).toBe(true)
+    expect(ENTRIES.some(css => css.includes('@font-face') && css.includes('/fonts/space-grotesk-latin.woff2'))).toBe(true)
   })
 })
 
