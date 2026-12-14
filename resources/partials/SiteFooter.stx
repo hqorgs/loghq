@@ -87,9 +87,9 @@ const footerYear = new Date().getFullYear()
   </div>
 
   <div class="footer-bottom">
-    <StxLink class="brand" to="/" aria-label="loghq home">
-      <span class="brand-mark">l</span>
-      <span class="brand-name">loghq</span>
+    <StxLink class="brand" to="/" aria-label="LogHQ home">
+      <img src="/brand-mark.svg" width="32" height="32" alt="" class="shrink-0">
+      <span class="brand-name">LogHQ</span>
     </StxLink>
     <span>Open source log streaming, built on Stacks and Postgres.</span>
     <span class="footer-copy">&copy; {{ footerYear }} loghq &middot; <a href="mailto:hello@loghq.org">hello@loghq.org</a></span>

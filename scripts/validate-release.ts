@@ -40,7 +40,7 @@ const CONTRACTS: Record<string, AppContract> = {
     minPages: 30,
     routes: {
       '/': ['Your logs, finally worth reading.', 'From scattered log files to one live stream.'],
-      '/login': ['loghq'],
+      '/login': ['LogHQ'],
       '/compare/sentry': ['loghq', 'Sentry'],
     },
   },

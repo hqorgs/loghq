@@ -129,7 +129,7 @@ function logout(): void {
           <p class="mt-2 text-sm text-subtle">Pick an app to track, or create a new one.</p>
         </div>
       @else
-        <StxLink to="/" class="text-xl wordmark">loghq</StxLink>
+        <StxLink to="/" class="text-xl wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
       @endif
       <div class="flex gap-2.5 items-center">
         <button class="inline-flex items-center justify-center h-9 w-9 text-subtle hover:text-ink bg-panel border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] cursor-pointer [transition:color_0.15s_ease,border-color_0.15s_ease] theme-btn" @click="toggleTheme" x-tooltip="Toggle theme" aria-label="Toggle theme">
