@@ -139,7 +139,11 @@ describe('one declaration site', () => {
      * the four token blocks, the `html` background rule, and `*`, which
      * matched html itself and so becomes `P, P *`.
      */
-    const prefixes = [...MARKETING.matchAll(/html:has\(meta/g)].length
+    const nav = readFileSync(join(ROOT, 'resources/partials/SiteNav.stx'), 'utf8')
+    expect(nav).toContain('data-marketing="true"')
+    const prefixes = [...MARKETING.matchAll(/html:has\(/g)].length
+    expect(prefixes).toBeGreaterThan(0)
+    expect(MARKETING.split('html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"])')).toHaveLength(prefixes + 1)
     const braces = [...MARKETING.matchAll(/\{/g)].length
     expect({ prefixes: prefixes <= 10, rules: braces > 150 }).toEqual({ prefixes: true, rules: true })
     expect(MARKETING).toMatch(/\[content="marketing"\]\), html:has\([^)]*\) \* \{ box-sizing: border-box; \}/)
@@ -174,13 +178,44 @@ describe('one declaration site', () => {
     for (const selector of [':root {', '@media (prefers-color-scheme: dark)', ':root[data-theme=\'dark\']', ':root[data-theme=\'light\']'])
       expect({ selector, emitted: css.includes(selector) }).toEqual({ selector, emitted: true })
     // One value per block, so an empty block would not pass.
-    expect(css).toContain('--bg: #fbfbfd')
-    expect(css).toContain('--bg: #090b11')
+    expect(css).toContain('--bg: #f8f7f3')
+    expect(css).toContain('--bg: #131a27')
     // And the chrome that reads them.
     for (const rule of ['@keyframes loghq-pulse', '.skeleton-pulse', '--slack: #611f69', '.chrome-logout', '.dz-overlay'])
       expect({ rule, emitted: css.includes(rule) }).toEqual({ rule, emitted: true })
     // An explicit choice still has to beat the OS preference.
     expect(css.indexOf(':root[data-theme=\'dark\']')).toBeGreaterThan(css.indexOf('prefers-color-scheme'))
+  })
+
+  test('Moon haze keeps labels and primary actions legible in every theme block', () => {
+    const desktop = ENTRIES.find(css => css.includes('content="desktop-index"')) ?? ''
+    expect(desktop).toContain('.hq-accent-btn { background: var(--accent); color: var(--accent-ink);')
+    const desktopPalettes = desktop.match(/\[data-hq-theme\](?:\.dark)?\s*\{[^}]*\}/g) ?? []
+    expect(desktopPalettes).toHaveLength(2)
+    const palettes = TOKENS.match(/:root[^{]*\{[^}]*--accent-ink:[^}]*\}/g) ?? []
+    expect(palettes).toHaveLength(4)
+    for (const palette of [...palettes, ...desktopPalettes]) {
+      const luminance = (token: string) => {
+        const hex = palette.match(new RegExp('--' + token + ': #([a-f0-9]{6});', 'i'))?.[1]
+        if (!hex) throw new Error('Missing palette value for ' + token)
+        return [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
+          const channel = Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16) / 255
+          return sum + weight * (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+        }, 0)
+      }
+      const contrast = (fg: string, bg: string) => {
+        const a = luminance(fg)
+        const b = luminance(bg)
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      }
+      expect(contrast('accent-ink', 'accent')).toBeGreaterThanOrEqual(4.5)
+      if (desktopPalettes.includes(palette))
+        continue
+      for (const ink of ['text', 'text-2', 'text-3', 'accent']) {
+        expect(contrast(ink, 'bg')).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(ink, 'panel')).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 
   test('the font stacks are not rewritten on the way through', async () => {

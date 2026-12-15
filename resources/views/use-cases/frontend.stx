@@ -51,7 +51,7 @@ const codeHtml = await highlightCode(code, 'typescript')
   <p>Browser code fails on devices you will never touch, in a minified bundle you cannot read. loghq captures the throw, resolves it back to your original file with a source map, and folds every occurrence into one issue.</p>
   <div class="hero-actions">
     <StxLink class="btn primary" to="/register">Get started</StxLink>
-    <StxLink class="btn ghost" to="/features/stack-traces">Stack traces</StxLink>
+    <StxLink class="btn ghost" to="/features/stack-traces">Structured context</StxLink>
   </div>
 </section>
 
@@ -114,16 +114,16 @@ const codeHtml = await highlightCode(code, 'typescript')
   </div>
   <div class="related">
     <StxLink to="/features/stack-traces">
-      <div class="r-name">Readable stack traces</div>
-      <div class="r-desc">Turn minified browser frames back into your source.</div>
+      <div class="r-name">Structured context</div>
+      <div class="r-desc">Inspect the JSON attached to a log entry.</div>
     </StxLink>
     <StxLink to="/features/grouping">
-      <div class="r-name">Fingerprint grouping</div>
-      <div class="r-desc">One issue per bug, across every browser and device.</div>
+      <div class="r-name">Severity filters</div>
+      <div class="r-desc">Show warnings, errors and higher levels.</div>
     </StxLink>
     <StxLink to="/features/releases">
       <div class="r-name">Releases and environments</div>
-      <div class="r-desc">Tie a browser spike to the build that caused it.</div>
+      <div class="r-desc">See which build and environment produced a log.</div>
     </StxLink>
   </div>
 </section>

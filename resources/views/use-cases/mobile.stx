@@ -33,7 +33,7 @@ const crumbs = [
   <p>A mobile release reaches thousands of devices at once and you cannot attach a debugger to any of them. loghq collects the crash, groups it by build and release, and tells you how many users a version affected.</p>
   <div class="hero-actions">
     <StxLink class="btn primary" to="/register">Get started</StxLink>
-    <StxLink class="btn ghost" to="/features/releases">Releases</StxLink>
+    <StxLink class="btn ghost" to="/features/releases">Releases and environments</StxLink>
   </div>
 </section>
 
@@ -116,15 +116,15 @@ const crumbs = [
   <div class="related">
     <StxLink to="/features/releases">
       <div class="r-name">Releases and environments</div>
-      <div class="r-desc">Break crashes down by build and staged rollout.</div>
+      <div class="r-desc">See which build and environment produced a log.</div>
     </StxLink>
     <StxLink to="/features/grouping">
-      <div class="r-name">Fingerprint grouping</div>
-      <div class="r-desc">One issue per crash, with an affected-user tally.</div>
+      <div class="r-name">Severity filters</div>
+      <div class="r-desc">Show warnings, errors and higher levels.</div>
     </StxLink>
     <StxLink to="/features/alerts">
-      <div class="r-name">Alerts and triage</div>
-      <div class="r-desc">Get told the moment crash-free sessions drop.</div>
+      <div class="r-name">Message search</div>
+      <div class="r-desc">Find matching messages across a time range.</div>
     </StxLink>
   </div>
 </section>

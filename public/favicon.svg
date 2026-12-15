@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#b45309"/><g transform="translate(8 8)" color="white"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 17s6-4.419 6-6s-6-6-6-6m8 14h8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="sky" x2=".25" y2="1">
+      <stop stop-color="#59667e"/>
+      <stop offset=".55" stop-color="#344158"/>
+      <stop offset="1" stop-color="#192235"/>
+    </linearGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#fffdf6"/>
+      <stop offset=".56" stop-color="#f9ead1"/>
+      <stop offset="1" stop-color="#b3bece"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#sky)"/>
+  <rect x=".6" y=".6" width="62.8" height="62.8" rx="15.4" fill="none" stroke="#f7edd9" stroke-opacity=".22"/>
+  <path fill="url(#moon)" d="M14 30a18 18 0 0 1 36 0H14Zm-2 4h40a2.5 2.5 0 0 1 0 5H12a2.5 2.5 0 0 1 0-5Zm9 8h24a2.5 2.5 0 0 1 0 5H21a2.5 2.5 0 0 1 0-5Zm6 8h10a2 2 0 0 1 0 4H27a2 2 0 0 1 0-4Z"/>
+</svg>

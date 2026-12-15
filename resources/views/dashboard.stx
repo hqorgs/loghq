@@ -641,12 +641,6 @@ useEventListener('pageshow', () => searching.set(false))
 {{-- Ambient grain overlay: barely-there texture so surfaces aren't sterile-flat. --}}
 <div class="grain" aria-hidden="true"></div>
 
-{{-- page-dashboard carries this page's indigo --accent and --rail, which
-    used to be a :root block in a page <style> tag and was scoped only by
-    which page happened to carry that tag. It is public/app-chrome.css now,
-    hung off this wrapper so it cannot repaint the rest of the app. The
-    fixed-position chrome below is inside the wrapper and still inherits it;
-    the grain overlay sits outside and needs no accent. --}}
 <div class="px-5 py-10 md:px-10 min-h-[100dvh] page-dashboard">
   <div class="mx-auto max-w-5xl">
     @if (user)
@@ -654,7 +648,7 @@ useEventListener('pageshow', () => searching.set(false))
         <StxLink class="chrome-upgrade" to="/pricing" :show="!pro()">Upgrade</StxLink>
         <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
         <StxLink to="/account" class="chrome-logout" aria-label="Account settings" title="{{ user.email || 'Account settings' }}">
-          <span class="inline-flex items-center justify-center shrink-0 h-7 w-7 font-semibold text-xs text-accent bg-accent-soft rounded-full" aria-hidden="true">{{ (user.email || 'A').slice(0, 1).toUpperCase() }}</span>
+          <span class="inline-flex items-center justify-center shrink-0 h-7 w-7 font-semibold text-accent text-xs bg-accent-soft rounded-full" aria-hidden="true">{{ (user.email || 'A').slice(0, 1).toUpperCase() }}</span>
           Account
         </StxLink>
         <button type="button" class="chrome-logout" @click="signOut">Log out</button>
@@ -764,7 +758,9 @@ useEventListener('pageshow', () => searching.set(false))
           </StxLink>
         </span>
       </div>
-      <nav class="flex flex-wrap gap-1.5 items-center">
+      {{-- The router clears aria-current when pagination changes the URL. Keep
+          each selected filter in its accessible name across all pages. --}}
+      <nav class="flex flex-wrap gap-1.5 items-center" aria-label="Log filters">
         {{-- `to` is interpolated raw here, and only here. Inside a loop the value
             is escaped once by the loop and again when the component emits its
             href, so `to="{{ … }}"` yields &amp;amp; and the browser sees a
@@ -776,12 +772,14 @@ useEventListener('pageshow', () => searching.set(false))
         @foreach (levelTabs as f)
           <StxLink to="{!! f.href !!}"
             class="px-3.5 py-1.5 font-medium text-sm border pill {{ f.key === levelFilter ? 'pill-on' : 'pill-off' }}"
+            aria-label="{{ f.label }}{{ f.key === levelFilter ? ', selected' : '' }}"
             aria-current="{{ f.key === levelFilter ? 'page' : 'false' }}">{{ f.label }}</StxLink>
         @endforeach
         <span class="shrink-0 mx-1.5 h-4 w-px bg-line" aria-hidden="true"></span>
         @foreach (rangeTabs as r)
           <StxLink to="{!! r.href !!}"
             class="px-3 py-1.5 font-medium text-xs border font-mono tnum pill {{ r.key === rangeFilter ? 'pill-on-soft' : 'pill-off-soft' }}"
+            aria-label="{{ r.label }}{{ r.key === rangeFilter ? ', selected' : '' }}"
             aria-current="{{ r.key === rangeFilter ? 'page' : 'false' }}">{{ r.label }}</StxLink>
         @endforeach
       </nav>

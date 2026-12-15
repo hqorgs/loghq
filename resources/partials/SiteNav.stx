@@ -36,7 +36,7 @@ const navAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
     server says so plainly — it reports one script opened and none closed —
     which is the fastest way to spot it. Describe the syntax; never quote it. --}}
 
-<nav class="nav">
+<nav class="nav" data-marketing="true">
   <div class="nav-inner shell">
     <StxLink class="brand" to="/" aria-label="LogHQ home">
       <img src="/brand-mark.svg" width="32" height="32" alt="" class="shrink-0">
@@ -47,12 +47,12 @@ const navAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
       <div class="mega">
         <StxLink class="mega-trigger" to="/#features" aria-haspopup="true">Features</StxLink>
         <div class="mega-panel" role="menu" aria-label="Features">
-          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/capture"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Automatic capture</span><span class="leading-[1.4] text-[0.8rem] text-subtle">One init call captures every uncaught error with full context.</span></StxLink>
-          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/stack-traces"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Readable stack traces</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Source maps turn minified frames back into your code.</span></StxLink>
-          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/grouping"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Fingerprint grouping</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Identical errors fold into one issue with a live count.</span></StxLink>
-          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/alerts"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Alerts and triage</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Told when an issue is new or spiking, quiet for the rest.</span></StxLink>
-          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/releases"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Releases and environments</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Tag every event so a regression names its own deploy.</span></StxLink>
-          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/self-host"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Self-hosting</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Open source, on your own Postgres. Data stays with you.</span></StxLink>
+          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/capture"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Log capture</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Send individual entries or batches over HTTP.</span></StxLink>
+          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/stack-traces"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Structured context</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Inspect the JSON attached to a log entry.</span></StxLink>
+          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/grouping"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Severity filters</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Show warnings, errors and higher levels.</span></StxLink>
+          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/alerts"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Message search</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Find matching messages across a time range.</span></StxLink>
+          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/releases"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Releases and environments</span><span class="leading-[1.4] text-[0.8rem] text-subtle">See which build and environment produced a log.</span></StxLink>
+          <StxLink class="flex flex-col gap-[0.2rem] px-[0.72rem] py-[0.62rem] hover:bg-[var(--surface-2)] rounded-[var(--r-sm)]" role="menuitem" to="/features/self-host"><span class="font-semibold text-[0.9rem] text-ink tracking-[-0.01em]">Self-hosting</span><span class="leading-[1.4] text-[0.8rem] text-subtle">Run LogHQ with your own Postgres database.</span></StxLink>
         </div>
       </div>
 
@@ -70,7 +70,7 @@ const navAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
 
       <StxLink to="/pricing">Pricing</StxLink>
       <StxLink to="/docs">Docs</StxLink>
-      <a href="https://github.com/stacksjs/loghq">GitHub</a>
+      <a href="https://github.com/hqorgs/loghq">GitHub</a>
     </div>
 
     {{-- Server-decided, so exactly one branch is in the response and neither is
@@ -87,10 +87,10 @@ const navAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
       <summary aria-label="Open menu"><span class="burger" aria-hidden="true"></span></summary>
       <div class="nav-menu-panel">
         <span class="pb-[0.2rem] pt-[0.55rem] px-[0.7rem] font-mono text-[0.68rem] text-subtle tracking-[0.12em] uppercase nav-menu-group">Features</span>
-        <StxLink to="/features/capture">Automatic capture</StxLink>
-        <StxLink to="/features/stack-traces">Readable stack traces</StxLink>
-        <StxLink to="/features/grouping">Fingerprint grouping</StxLink>
-        <StxLink to="/features/alerts">Alerts and triage</StxLink>
+        <StxLink to="/features/capture">Log capture</StxLink>
+        <StxLink to="/features/stack-traces">Structured context</StxLink>
+        <StxLink to="/features/grouping">Severity filters</StxLink>
+        <StxLink to="/features/alerts">Message search</StxLink>
         <StxLink to="/features/releases">Releases and environments</StxLink>
         <StxLink to="/features/self-host">Self-hosting</StxLink>
 
@@ -105,7 +105,7 @@ const navAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
         <span class="pb-[0.2rem] pt-[0.55rem] px-[0.7rem] font-mono text-[0.68rem] text-subtle tracking-[0.12em] uppercase nav-menu-group">More</span>
         <StxLink to="/pricing">Pricing</StxLink>
         <StxLink to="/docs">Docs</StxLink>
-        <a href="https://github.com/stacksjs/loghq">GitHub</a>
+        <a href="https://github.com/hqorgs/loghq">GitHub</a>
         @if (navAuthed)
           <StxLink to="/dashboard">Dashboard</StxLink>
         @else

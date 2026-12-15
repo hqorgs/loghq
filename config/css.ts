@@ -97,7 +97,7 @@ const TOKENS = `
    * control backgrounds, the spellcheck underline, the caret — is painted by the
    * browser from \`color-scheme\`, not from our custom properties. Undeclared it
    * defaults to \`light\`, so on a dark loghq the project dropdown opened as a
-   * white popup on a #090b11 page and the scrollbars stayed light. No amount of
+   * white popup on a #131a27 page and the scrollbars stayed light. No amount of
    * token work reaches those pixels; this is the only thing that does.
    *
    * It is declared on all four blocks below and not once on \`:root\` with both
@@ -106,53 +106,15 @@ const TOKENS = `
    * attribute blocks have to be able to override the media query, exactly like
    * every colour here. */
   color-scheme: light;
-  --bg: #fbfbfd;
+  --bg: #f8f7f3;
   --panel: #ffffff;
   --border: rgba(15, 23, 42, 0.09);
-  --text: #0b0f19;
-  --text-2: #4b5565;
-  /* --text-3 was #97a1b2, which measured 2.52:1 against --bg and 2.61:1
-   * against --panel. WCAG AA wants 4.5:1 for body text, so every "subtle"
-   * label in the app failed it — 73 elements in light and 82 in dark, measured
-   * in a real browser across seven pages. It is the same token in both themes
-   * and it failed in both (dark was #667085, 3.73:1 on --panel).
-   *
-   * #6b7280 gives 4.83:1 on --panel and 4.68:1 on --bg; the dark #79839a gives
-   * 4.88:1 and 5.18:1. Both are the smallest step that clears AA on the worse
-   * of the two surfaces, so "subtle" still reads as subtle. */
-  --text-3: #6b7280;
-  /* Emerald, not the rose this shipped with.
-   *
-   * The old --accent was #e11d48, which is byte-for-byte --sev-error below. In
-   * a product whose whole surface is log severity, the brand colour WAS the
-   * error colour: every button, link and focus ring carried the one hue the
-   * severity scale reserves for something being wrong.
-   *
-   * Green collides with --ok instead, which is the milder trade. --ok is a UI
-   * success state, not a severity: nothing in the sev-* scale is green, so the
-   * severity reading stays unambiguous. Brand-as-healthy misleads nobody;
-   * brand-as-error did.
-   *
-   * #047857 rather than the more obvious #059669: emerald-600 measures 3.65:1
-   * on --bg, under the 4.5 floor this file holds everything else to. This one
-   * measures 5.31:1 on --bg and 5.48:1 on --panel, which is also an improvement
-   * on the rose it replaces (4.54:1, passing by 0.04). */
-  --accent: #047857;
-  --accent-soft: rgba(4, 120, 87, 0.08);
-  /* Ink for text sitting ON a saturated fill — the accent, --warn, and the
-   * Slack/Discord brand colours.
-   *
-   * It cannot be a hardcoded #fff, which is what the app markup and
-   * app-chrome.css assumed. In dark mode the fills get LIGHTER, not darker:
-   * --accent is #34d399 and the dashboard's indigo is #818cf8, where white
-   * measures 1.92:1 and 2.98:1. The dark value here measures 9.83:1 and 6.34:1
-   * on those same fills, and 6.83:1 on the dark --warn.
-   *
-   * marketing.css has had this token, correctly themed, since the marketing
-   * pages were built; it just never reached the app surface, because that
-   * sheet only loads on marketing routes. Declared here it covers both, and
-   * marketing.css no longer declares its own copy — see the .reveal note there
-   * for what two copies of one token cost. */
+  --text: #1d2636;
+  --text-2: #4b566a;
+  --text-3: #636b7a;
+  /* Moon haze. Keep the brand distinct from status and severity labels. */
+  --accent: #394965;
+  --accent-soft: rgba(57, 73, 101, 0.08);
   --accent-ink: #ffffff;
   --ok: #16a34a;
   --warn: #b91c1c;
@@ -165,7 +127,7 @@ const TOKENS = `
    *
    * They were also a single set used on BOTH themes. The dark values below are
    * exactly what shipped before, so dark is unchanged; light gets darker,
-   * higher-contrast variants, because #fb7185 on a #fbfbfd background is not a
+   * higher-contrast variants, because #fb7185 on a #f8f7f3 background is not a
    * readable label. */
   --sev-critical: #be123c;
   --sev-error: #e11d48;
@@ -178,15 +140,15 @@ const TOKENS = `
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #090b11;
-    --panel: #10131c;
+    --bg: #131a27;
+    --panel: #1d2636;
     --border: rgba(148, 163, 184, 0.12);
-    --text: #f3f5f9;
-    --text-2: #b3bccb;
-    --text-3: #79839a;
-    --accent: #34d399;
-    --accent-soft: rgba(52, 211, 153, 0.1);
-    --accent-ink: #04140d;
+    --text: #faf4e8;
+    --text-2: #c4cbd7;
+    --text-3: #99a6bb;
+    --accent: #f4dfbc;
+    --accent-soft: rgba(244, 223, 188, 0.1);
+    --accent-ink: #192337;
     --ok: #4ade80;
     --warn: #f87171;
   --sev-critical: #f43f5e;
@@ -200,15 +162,15 @@ const TOKENS = `
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #090b11;
-  --panel: #10131c;
+  --bg: #131a27;
+  --panel: #1d2636;
   --border: rgba(148, 163, 184, 0.12);
-  --text: #f3f5f9;
-  --text-2: #b3bccb;
-  --text-3: #79839a;
-  --accent: #34d399;
-  --accent-soft: rgba(52, 211, 153, 0.1);
-  --accent-ink: #04140d;
+  --text: #faf4e8;
+  --text-2: #c4cbd7;
+  --text-3: #99a6bb;
+  --accent: #f4dfbc;
+  --accent-soft: rgba(244, 223, 188, 0.1);
+  --accent-ink: #192337;
   --ok: #4ade80;
   --warn: #f87171;
   --sev-critical: #f43f5e;
@@ -221,14 +183,14 @@ const TOKENS = `
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #fbfbfd;
+  --bg: #f8f7f3;
   --panel: #ffffff;
   --border: rgba(15, 23, 42, 0.09);
-  --text: #0b0f19;
-  --text-2: #4b5565;
-  --text-3: #6b7280;
-  --accent: #047857;
-  --accent-soft: rgba(4, 120, 87, 0.08);
+  --text: #1d2636;
+  --text-2: #4b566a;
+  --text-3: #636b7a;
+  --accent: #394965;
+  --accent-soft: rgba(57, 73, 101, 0.08);
   --accent-ink: #ffffff;
   --ok: #16a34a;
   --warn: #b91c1c;
@@ -245,6 +207,15 @@ body {
   color: var(--text);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Unlayered text utilities outrank tc-base. Override only the small
+ * controls on mobile and coarse pointers, including landscape phones. */
+@media (max-width: 64rem), (pointer: coarse) {
+  input:is(.field, .text-sm, .text-xs), select.text-sm, textarea.text-sm {
+    font-size: max(1rem, 16px) !important;
+  }
+  .search-input { min-width: 0; }
 }
 
 /* Skeleton shimmer, from account.stx's <style> block. Utilities cannot declare
@@ -366,37 +337,8 @@ body {
  * element of 11 served pages, before against after.
  */
 const APP_CHROME = `
-/* ---------------------------------------------------------------------------
- * Page-scoped tokens
- *
- * dashboard is the one surface with its own accent: indigo, so navigation
- * never reads as a severity colour (see 20f40ed). It used to be a \`:root\`
- * block inside dashboard.stx's <style>, scoped only by the accident of which
- * page carried the tag. Declared globally that would repaint the whole app, so
- * it hangs off a wrapper class on the dashboard's root element and cascades to
- * its descendants — including the fixed-position chrome, which is inside the
- * wrapper.
- * ------------------------------------------------------------------------ */
 .page-dashboard {
-  --accent: #4f46e5;
-  --rail: rgba(79, 70, 229, 0.14);
-}
-
-@media (prefers-color-scheme: dark) {
-  .page-dashboard {
-    --accent: #818cf8;
-    --rail: rgba(129, 140, 248, 0.16);
-  }
-}
-
-:root[data-theme='dark'] .page-dashboard {
-  --accent: #818cf8;
-  --rail: rgba(129, 140, 248, 0.16);
-}
-
-:root[data-theme='light'] .page-dashboard {
-  --accent: #4f46e5;
-  --rail: rgba(79, 70, 229, 0.14);
+  --rail: var(--accent-soft);
 }
 
 /* Channel brand colours. Only settings uses them, but they are declared here
@@ -740,8 +682,8 @@ summary:focus-visible { outline-offset: -2px; }
  * unscoped preflight the way TOKENS and APP_CHROME could: a preflight reaches
  * every page. It carries the layout group instead, which stx emits into <head>
  * from the layout's filename and stx-router keeps fresh across navigations.
- * Measured on the served app: marketing pages report `marketing`, and every
- * other route including /login reports `default`.
+ * The standalone SSR builder omits layout metadata. SiteNav carries a
+ * second marker so the same rules apply there without leaking into the app.
  *
  * WHAT WAS DROPPED, AND WHY IT IS SAFE
  *
@@ -778,54 +720,51 @@ summary:focus-visible { outline-offset: -2px; }
  * -- are two marketing classes, not a marketing class and a utility.
  */
 const MARKETING = `
-html:has(meta[name="stx-layout-group"][content="marketing"]) {
+html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"]) {
   --surface: #ffffff;
-  --surface-2: #f4f5f8;
+  --surface-2: #eeeee9;
   --border-strong: rgba(15, 23, 42, 0.16);
-  --accent-line: rgba(4, 120, 87, 0.34);
-  --code-bg: #0b0f19;
+  --accent-line: rgba(57, 73, 101, 0.34);
+  --code-bg: #1d2636;
   --code-ink: #d6deeb;
-  /* Caption ink for the code surface. Not --text-3: the code block is dark;
-   * in BOTH themes, so the light --text-3 (#6b7280) lands on it at 3.96:1 —
-   * the one WCAG AA failure left after the token pass. This clears 6.37:1 on
-   * the light --code-bg and 6.70:1 on the dark one, so it needs no variant. */
-  --code-cap: #8b95ab;
+  /* Code captions stay on a dark background in both themes. */
+  --code-cap: #a8b4c8;
   --r: 14px;
   --r-sm: 9px;
   --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
-  html:has(meta[name="stx-layout-group"][content="marketing"]) {
-    --surface: #10131c; --surface-2: #161a24;
+  html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"]) {
+    --surface: #1d2636; --surface-2: #273144;
     --border-strong: rgba(148, 163, 184, 0.2);
-    --accent-line: rgba(52, 211, 153, 0.32);
-    --code-bg: #05070c;
+    --accent-line: rgba(244, 223, 188, 0.32);
+    --code-bg: #101723;
   }
 }
-html:has(meta[name="stx-layout-group"][content="marketing"])[data-theme="dark"] {
-  --surface: #10131c; --surface-2: #161a24;
+html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"])[data-theme="dark"] {
+  --surface: #1d2636; --surface-2: #273144;
   --border-strong: rgba(148, 163, 184, 0.2);
-  --accent-line: rgba(52, 211, 153, 0.32);
-  --code-bg: #05070c;
+  --accent-line: rgba(244, 223, 188, 0.32);
+  --code-bg: #101723;
 }
-html:has(meta[name="stx-layout-group"][content="marketing"])[data-theme="light"] {
-  --surface: #ffffff; --surface-2: #f4f5f8;
+html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"])[data-theme="light"] {
+  --surface: #ffffff; --surface-2: #eeeee9;
   --border-strong: rgba(15, 23, 42, 0.16);
-  --accent-line: rgba(4, 120, 87, 0.34);
-  --code-bg: #0b0f19;
+  --accent-line: rgba(57, 73, 101, 0.34);
+  --code-bg: #1d2636;
 }
 
-html:has(meta[name="stx-layout-group"][content="marketing"]), html:has(meta[name="stx-layout-group"][content="marketing"]) * { box-sizing: border-box; }
-html:has(meta[name="stx-layout-group"][content="marketing"]) { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-html:has(meta[name="stx-layout-group"][content="marketing"]) body {
+html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"]), html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"]) * { box-sizing: border-box; }
+html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"]) { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"]) body {
   margin: 0; min-height: 100vh; overflow-x: hidden;
   color: var(--text); background: var(--bg);
   font-family: var(--sans); font-size: 16px; line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-html:has(meta[name="stx-layout-group"][content="marketing"]) {
+html:has(nav[data-marketing], meta[name="stx-layout-group"][content="marketing"]) {
 a { color: inherit; text-decoration: none; }
 
 .shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
@@ -841,14 +780,6 @@ a { color: inherit; text-decoration: none; }
 }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; }
-.brand-mark {
-  /* Mono for the glyph: Space Grotesk draws lowercase "l" as a bare vertical
-     stroke, which reads as a capital "I" at 30px. */
-  font-family: var(--mono);
-  display: grid; place-items: center; width: 30px; height: 30px;
-  border: 1px solid var(--accent-line); border-radius: var(--r-sm);
-  color: var(--accent); font-weight: 700; font-size: 1rem; line-height: 1;
-}
 .brand-name { font-weight: 700; font-size: 1.12rem; letter-spacing: -0.02em; }
 .nav-links { display: flex; align-items: center; gap: 1.6rem; margin-left: auto; color: var(--text-2); font-size: 0.9rem; }
 .nav-links a { transition: color 0.16s ease; }
@@ -906,11 +837,78 @@ a { color: inherit; text-decoration: none; }
 .textlink { color: var(--accent); font-weight: 500; }
 .textlink:hover { text-decoration: underline; }
 
-/* hero */
-.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3.5rem; align-items: center; padding: 3.5rem 0 4rem; }
-.hero-title { margin: 0; font-weight: 700; font-size: clamp(2.3rem, 5.4vw, 3.4rem); letter-spacing: -0.035em; line-height: 1.04; }
-.hero-sub { margin: 1.25rem 0 0; color: var(--text-2); font-size: 1.08rem; line-height: 1.6; max-width: 54ch; }
+/* The lake is decorative. An opaque base keeps the text readable if the art fails. */
+.moon-hero {
+  position: relative; isolation: isolate; color: #fffaf0; background-color: #1b2435;
+  overflow: hidden;
+}
+.moon-landscape { position: absolute; inset: 0; z-index: -2; }
+.moon-landscape img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%;
+}
+.moon-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/grain.webp') repeat; opacity: .085;
+}
+.moon-copy { padding: clamp(5rem, 8.6vw, 9rem) 0; max-width: 52%; }
+.moon-title { margin: 0; font-size: clamp(3rem, 5.35vw, 4.85rem); font-weight: 600; letter-spacing: -.058em; line-height: 1.025; text-wrap: balance; }
+.moon-sub { margin: 1.45rem 0 0; max-width: 42ch; text-wrap: pretty; color: #ebedf3; font-size: 1.1rem; line-height: 1.6; }
+.moon-hero .btn.primary { color: #192337; background: #faecd3; border-color: #faecd3; gap: .8rem; }
+.moon-hero .btn.primary:hover { background: #fffaf0; }
+.moon-hero .btn.ghost { background: #263145; border-color: #697386; color: #f7f8fc; }
+.moon-hero .btn.ghost:hover { background: #354158; }
+.moon-hero .btn svg { width: 17px; height: 17px; }
+.install-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 1.5rem; }
+.install-grid > * { min-width: 0; }
+#features .section-head { max-width: none; text-wrap: balance; }
+#features .cell { display: flex; flex-direction: column; align-items: flex-start; padding: 1.75rem; }
+#features .cell p { margin-bottom: 1.2rem; }
+#features .cell-more { margin-top: auto; }
+#features .cell.tint { background: color-mix(in srgb, var(--surface) 95%, var(--accent)); }
+#features a.cell:hover { background: var(--surface-2); }
+.feature-glyph { display: inline-block; width: 25px; height: 25px; margin-bottom: 1rem; color: var(--accent); }
+@media (min-width: 1800px) {
+  .moon-copy { padding-block: 9vw; }
+}
+@media (max-width: 980px) {
+  .install-grid { grid-template-columns: 1fr; }
+  .moon-copy { max-width: 55%; padding: 4.5rem 0; }
+  .moon-title { font-size: 5.5vw; }
+  .moon-sub { font-size: 1rem; }
+}
+/* The bright part of the lake sits behind the last words at tablet widths. */
+@media (740px < width <= 980px) {
+  .moon-landscape::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 18%, rgba(20, 28, 43, .56) 53%, transparent 70%);
+  }
+}
+@media (max-width: 740px) {
+  .moon-landscape { top: auto; height: 340px; }
+  .moon-landscape img { object-position: 88% 100%; }
+  .moon-landscape::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(#1b2435 3%, transparent 43%);
+  }
+  .moon-copy { max-width: 100%; padding: 3rem 0 16.5rem; }
+  .moon-title { font-size: clamp(2rem, 9.3vw, 3.55rem); }
+  .moon-sub { margin-top: 1.125rem; }
+  .moon-hero .hero-actions { margin-top: 1.45rem; gap: .6rem; }
+  .moon-hero .btn { padding-inline: .85rem; }
+}
+
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+
+/* Keep feature examples and instructions on the same reading line. */
+.feature-guide { max-width: 720px; }
+.feature-guide .feat-hero { max-width: none; }
+.feature-guide .section { padding-block: 1.6rem; }
+.feature-guide .code-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feature-guide .flow-step { grid-template-columns: auto minmax(0, 1fr); }
+.feature-guide .flow-step p { overflow-wrap: anywhere; }
+.feature-guide .feat-hero h1 { text-wrap: balance; }
+.feature-guide .feat-hero p { text-wrap: pretty; }
+.subnav ol { flex-wrap: wrap; }
 
 /* single-column feature/use-case hero */
 .feat-hero { padding: 2.5rem 0 1.5rem; max-width: 62ch; }
@@ -1035,6 +1033,9 @@ a.cell:hover .cell-more { color: var(--accent); gap: 0.55rem; }
   a stack under 30rem rather than squeezing a 40-character field. */
 .sub-form { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin: 1.5rem auto 0; max-width: 27rem; }
 .sub-field { flex: 1 1 15rem; min-width: 0; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--border-strong, var(--border)); border-radius: calc(var(--r) - 4px); background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem; transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+@media (max-width: 64rem), (pointer: coarse) {
+  .sub-field { font-size: max(1rem, 16px); }
+}
 .sub-field::placeholder { color: var(--text-3); }
 .sub-field:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 /* Defined here rather than assumed from the utility layer: this stylesheet is
@@ -1076,7 +1077,6 @@ a.cell:hover .cell-more { color: var(--accent); gap: 0.55rem; }
 /* responsive */
 @media (max-width: 900px) {
   body:has(.nav-menu[open]) { overflow: hidden; }
-  .hero { grid-template-columns: 1fr; gap: 2rem; padding-top: 2.5rem; }
   .bento, .related, .cmp { grid-template-columns: 1fr; }
   .metrics { grid-template-columns: 1fr 1fr; }
   .chips, .usecases { grid-template-columns: 1fr; }
@@ -1389,7 +1389,7 @@ const SYNTAX = [
 // Shared error layout, scoped to its body class. HTTP fallback HTML is standalone.
 const ERROR_PAGE_CSS = `
 /* Standalone error shell, shared by STX pages and the HTTP error fallback. */
-.hq-error-page { box-sizing: border-box; min-height: 100dvh; margin: 0; padding: 32px 24px; background: #fafbfc; color: #17202e; font: 16px/1.6 ui-sans-serif, system-ui, sans-serif; }
+.hq-error-page { box-sizing: border-box; min-height: 100dvh; margin: 0; padding: 32px 24px; background: #f8f7f3; color: #17202e; font: 16px/1.6 ui-sans-serif, system-ui, sans-serif; }
 .hq-error-page * { box-sizing: border-box; }
 .hq-error-page .error-shell { max-width: 1040px; margin: 0 auto; }
 .hq-error-page .error-brand { display: inline-flex; gap: 12px; align-items: center; color: inherit; font-size: 20px; font-weight: 700; text-decoration: none; }
@@ -1400,22 +1400,22 @@ const ERROR_PAGE_CSS = `
 .hq-error-page .error-message { max-width: 52ch; margin: 0 0 32px; color: #526074; }
 .hq-error-page .error-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .hq-error-page .error-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid #ccd3de; border-radius: 9px; color: inherit; font-size: 14px; font-weight: 600; text-decoration: none; }
-.hq-error-page .error-actions .error-primary { border-color: #b45309; background: #b45309; color: #fff; }
+.hq-error-page .error-actions .error-primary { border-color: #394965; background: #394965; color: #fff; }
 .hq-error-page a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.hq-error-page a:focus-visible { outline: 3px solid #b45309; outline-offset: 4px; }
+.hq-error-page a:focus-visible { outline: 3px solid #394965; outline-offset: 4px; }
 .hq-error-page footer { padding-top: 24px; border-top: 1px solid #dce1e8; color: #526074; font-size: 14px; }
 .hq-error-page footer a { color: inherit; text-underline-offset: 4px; }
 @media (prefers-color-scheme: dark) {
-  .hq-error-page { background: #10141c; color: #f1f5f9; }
+  .hq-error-page { background: #131a27; color: #faf4e8; }
   .hq-error-page .error-message, .hq-error-page footer { color: #aebbd0; }
   .hq-error-page .error-code, .hq-error-page .error-actions a, .hq-error-page footer { border-color: #394455; }
   .hq-error-page a:focus-visible { outline-color: #cbd5e1; }
 }
 
-:root:is([data-theme="dark"], [data-color-mode="dark"], .dark) .hq-error-page { background: #10141c; color: #f1f5f9; }
+:root:is([data-theme="dark"], [data-color-mode="dark"], .dark) .hq-error-page { background: #131a27; color: #faf4e8; }
 :root:is([data-theme="dark"], [data-color-mode="dark"], .dark) .hq-error-page :is(.error-message, footer) { color: #aebbd0; }
 :root:is([data-theme="dark"], [data-color-mode="dark"], .dark) .hq-error-page :is(.error-code, .error-actions a, footer) { border-color: #394455; }
-:root:is([data-theme="light"], [data-color-mode="light"]) .hq-error-page { background: #fafbfc; color: #17202e; }
+:root:is([data-theme="light"], [data-color-mode="light"]) .hq-error-page { background: #f8f7f3; color: #17202e; }
 :root:is([data-theme="light"], [data-color-mode="light"]) .hq-error-page :is(.error-message, footer) { color: #526074; }
 :root:is([data-theme="light"], [data-color-mode="light"]) .hq-error-page :is(.error-code, .error-actions a, footer) { border-color: #ccd3de; }
 `
@@ -1452,7 +1452,7 @@ const DESKTOP_VIEWS_CSS = `
         width: 36px;
         height: 36px;
         border-radius: 9999px;
-        background: linear-gradient(145deg, #f59e0b, #d97706);
+        background: linear-gradient(145deg, #59667e, #263147);
         color: #ffffff;
         font-size: 16px;
         flex: none;
@@ -1510,8 +1510,8 @@ const DESKTOP_VIEWS_CSS = `
 :root:has(meta[name="stx-layout-group"][content="desktop-index"]) {
 [data-hq-theme] {
         color-scheme: light;
-        --bg: #faf9f7;
-        --sidebar: rgba(244, 241, 236, 0.72);
+        --bg: #f8f7f3;
+        --sidebar: rgba(233, 235, 240, 0.8);
         --surface: #ffffff;
         --surface-2: #f4f1ec;
         --line: rgba(28, 25, 23, 0.09);
@@ -1519,9 +1519,10 @@ const DESKTOP_VIEWS_CSS = `
         --fg: #1c1917;
         --fg-2: #57534e;
         --fg-3: #78716c;
-        --accent: #d97706;
-        --accent-soft: rgba(217, 119, 6, 0.12);
-        --accent-fg: #b45309;
+        --accent: #394965;
+        --accent-ink: #fffdf6;
+        --accent-soft: rgba(57, 73, 101, 0.12);
+        --accent-fg: #35425c;
         --ok: #059669;
         --ok-soft: rgba(5, 150, 105, 0.12);
         --warn: #d97706;
@@ -1539,18 +1540,19 @@ const DESKTOP_VIEWS_CSS = `
       }
       [data-hq-theme].dark {
         color-scheme: dark;
-        --bg: #11100e;
-        --sidebar: rgba(22, 20, 17, 0.72);
-        --surface: #1b1915;
-        --surface-2: #24211b;
+        --bg: #131a27;
+        --sidebar: rgba(22, 30, 43, 0.8);
+        --surface: #1d2636;
+        --surface-2: #273144;
         --line: rgba(255, 255, 255, 0.08);
         --line-strong: rgba(255, 255, 255, 0.18);
         --fg: #f5f5f4;
         --fg-2: #a8a29e;
         --fg-3: #78716c;
-        --accent: #f59e0b;
-        --accent-soft: rgba(245, 158, 11, 0.16);
-        --accent-fg: #fbbf24;
+        --accent: #f4dfbc;
+        --accent-ink: #192337;
+        --accent-soft: rgba(244, 223, 188, 0.16);
+        --accent-fg: #f4dfbc;
         --ok: #34d399;
         --ok-soft: rgba(52, 211, 153, 0.14);
         --warn: #fbbf24;
@@ -1579,7 +1581,7 @@ const DESKTOP_VIEWS_CSS = `
       .hq-line { border-color: var(--line); }
       .hq-fg-2 { color: var(--fg-2); }
       .hq-fg-3 { color: var(--fg-3); }
-      .hq-accent-btn { background: var(--accent); color: #1c1917; font-weight: 600; }
+      .hq-accent-btn { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
       .hq-accent-btn:hover:not(:disabled) { filter: brightness(1.06); }
       .hq-ghost-btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
       .hq-ghost-btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
@@ -1672,12 +1674,7 @@ export default {
         // so the compare tables can mark their loghq column with a class
         // instead of a `:nth-child(3n+2)` rule in a per-page <style> block.
         'accent-soft': 'var(--accent-soft)',
-        // Ink for text sitting ON a saturated fill. `text-white` was hardcoded
-        // at 19 sites, which is only correct in light mode — dark makes the
-        // fills lighter (--accent #fb7185, the dashboard's indigo #818cf8),
-        // where white measures 2.69:1 and 2.98:1 against a 4.5:1 requirement.
-        // This token is #fff in light and near-black in dark, so one class is
-        // right in both. See public/tokens.css.
+        // Use dark text on ivory accents and white text on slate.
         'accent-ink': 'var(--accent-ink)',
 
         // Complete component roles follow the app palette, not stock library
@@ -1797,8 +1794,6 @@ export default {
    */
   shortcuts: {
     'wordmark': 'font-bold tracking-[-0.03em]',
-    // The logo on the signed-out pages: the marketing nav's outlined tile and
-    // letter (.brand-mark there), sized up to sit above the wordmark.
     'auth-mark': 'flex items-center justify-center w-11 h-11 rounded-[12px] border border-[color-mix(in_srgb,var(--accent)_36%,transparent)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] text-[var(--accent)] text-[24px] font-mono font-bold leading-none select-none',
 
     'field': 'bg-canvas border border-line rounded-[10px] text-ink '

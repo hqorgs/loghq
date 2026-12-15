@@ -19,3 +19,13 @@
  * being ambient.
  */
 declare const crumbs: { label: string, href?: string, url?: string }[]
+
+/** Server data passed from the six feature pages to partials/LogFeature.stx. */
+declare const logGuide: {
+  headline: string
+  intro: string
+  signedIn: boolean
+  exampleLabel: string
+  exampleHtml: string
+  guideSteps: { title: string, body: string }[]
+}

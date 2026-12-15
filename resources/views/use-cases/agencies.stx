@@ -85,15 +85,15 @@ const crumbs = [
   <div class="related">
     <StxLink to="/features/self-host">
       <div class="r-name">Self-hosting</div>
-      <div class="r-desc">Keep every client's stack data inside your own boundary.</div>
+      <div class="r-desc">Run LogHQ with your own Postgres database.</div>
     </StxLink>
     <StxLink to="/features/grouping">
-      <div class="r-name">Fingerprint grouping</div>
-      <div class="r-desc">One issue per bug, isolated to the client it belongs to.</div>
+      <div class="r-name">Severity filters</div>
+      <div class="r-desc">Show warnings, errors and higher levels.</div>
     </StxLink>
     <StxLink to="/features/releases">
       <div class="r-name">Releases and environments</div>
-      <div class="r-desc">Name the exact build on the exact site that regressed.</div>
+      <div class="r-desc">See which build and environment produced a log.</div>
     </StxLink>
   </div>
 </section>

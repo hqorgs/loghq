@@ -1,21 +1,37 @@
 @extends('layouts/marketing')
 
 <script server>
+import { authCookieName } from '@stacksjs/auth/cookie'
+
+const featureName = 'Message search'
+const headline = 'Search log messages.'
+const intro = 'Enter part of a message to find matching entries in the current project. The search ignores case and works with the severity and time filters.'
+const signedIn = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
+const exampleLabel = 'Example search · payment'
+const { highlightCode } = await import('../../../app/Support/highlight')
+const exampleHtml = await highlightCode(`[
+  { "level": "warning", "message": "Payment retry scheduled" },
+  { "level": "info", "message": "Received payment" }
+]`, 'json')
+const guideSteps = [
+  { title: 'Choose a window', body: 'Start with the last 24 hours or narrow the window to the last hour for a recent event.' },
+  { title: 'Search for a phrase', body: 'Type “payment” and press Enter. Both example messages match, even though one starts with a capital letter.' },
+  { title: 'Refine the results', body: 'Choose Warn+ to keep just the retry in this example. Select Clear to remove the search term and retain your filters.' },
+]
+
+const logGuide = { headline, intro, signedIn, exampleLabel, exampleHtml, guideSteps }
+
 useSeoMeta({
-  title: 'Alerts and triage - loghq',
-  description: 'Get alerted when an issue is new or spiking, and stay quiet for the known and handled. Tune the threshold, not the noise.',
+  title: featureName + ' - LogHQ',
+  description: intro,
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/features/alerts' }] })
 
-// Breadcrumb trail. One array drives two consumers — the rendered list in
-// the Breadcrumbs partial and the BreadcrumbList JSON-LD below — so the
-// markup and the structured data cannot disagree. The last crumb has no
-// href or url: it is this page.
 const crumbs = [
   { label: 'Home', href: '/', url: 'https://loghq.org/' },
   { label: 'Features', href: '/#features', url: 'https://loghq.org/#features' },
-  { label: 'Alerts and triage' },
+  { label: featureName },
 ]
 </script>
 
@@ -24,118 +40,6 @@ const crumbs = [
   '@type': 'BreadcrumbList',
   itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: c.url })),
 })
-
 @include('Breadcrumbs')
-
-<section class="feat-hero shell">
-  <span class="kicker">Alerts</span>
-  <h1>Get told when it matters, not for everything.</h1>
-  <p>A brand new issue or a sudden spike reaches you where you already work. A known, quiet error stays quiet. You tune the threshold instead of muting the whole feed.</p>
-  <div class="hero-actions">
-    <StxLink class="btn primary" to="/register">Get started</StxLink>
-    <StxLink class="btn ghost" to="/docs">Read the docs</StxLink>
-  </div>
-</section>
-
-<section class="reveal section shell" aria-label="Alerts and triage preview">
-  <div class="max-w-[640px] panel">
-    <div class="panel-head"><span class="chart-cap">This week, by alert reason</span><span class="panel-tag">Sample data</span></div>
-    <div class="bar-row">
-      <span class="bar-label">New issue</span>
-      <span class="bar-track"><span class="w-[22%] bar-fill"></span></span>
-      <span class="bar-value">9</span>
-    </div>
-    <div class="bar-row">
-      <span class="bar-label">Spike over baseline</span>
-      <span class="bar-track"><span class="w-[12%] bar-fill"></span></span>
-      <span class="bar-value">5</span>
-    </div>
-    <div class="bar-row">
-      <span class="bar-label">Regression after deploy</span>
-      <span class="bar-track"><span class="w-[7%] bar-fill"></span></span>
-      <span class="bar-value">3</span>
-    </div>
-    <div class="bar-row">
-      <span class="bar-label">Muted and known</span>
-      <span class="bar-track"><span class="w-[100%] bar-fill"></span></span>
-      <span class="bar-value">41</span>
-    </div>
-  </div>
-</section>
-
-<section class="reveal section shell" aria-labelledby="how-heading">
-  <div class="section-head">
-    <h2 id="how-heading" class="section-title">How it works</h2>
-  </div>
-  <div class="flow">
-    <div class="flow-step">
-      <span class="flow-num">01</span>
-      <div>
-        <h3>Watch for what is new</h3>
-        <p>A first-seen issue triggers an alert, because a new failure mode is the thing worth interrupting for.</p>
-      </div>
-    </div>
-    <div class="flow-step">
-      <span class="flow-num">02</span>
-      <div>
-        <h3>Catch sudden spikes</h3>
-        <p>When an existing issue jumps well above its baseline, that counts as news even if it is not new.</p>
-      </div>
-    </div>
-    <div class="flow-step">
-      <span class="flow-num">03</span>
-      <div>
-        <h3>Reach your channel</h3>
-        <p>Alerts land where your team already looks, so nobody has to camp on a dashboard.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="reveal section shell" aria-label="What you get">
-  <div class="metrics">
-    <div class="metric">
-      <div class="m-value">New-issue alerts</div>
-      <div class="m-label">Interrupt for a genuinely new failure, not a familiar one.</div>
-    </div>
-    <div class="metric">
-      <div class="m-value">Spike detection</div>
-      <div class="m-label">A jump above baseline is treated as news.</div>
-    </div>
-    <div class="metric">
-      <div class="m-value">Your channel</div>
-      <div class="m-label">Delivered where the team already works.</div>
-    </div>
-  </div>
-</section>
-
-<section class="reveal section shell" aria-labelledby="related-heading">
-  <div class="section-head">
-    <h2 id="related-heading" class="section-title">Pairs well with</h2>
-  </div>
-  <div class="related">
-    <StxLink to="/features/grouping">
-      <div class="r-name">Fingerprint grouping</div>
-      <div class="r-desc">Alerts fire on issues, not raw noise.</div>
-    </StxLink>
-    <StxLink to="/features/releases">
-      <div class="r-name">Releases and environments</div>
-      <div class="r-desc">Alert when a specific deploy regresses.</div>
-    </StxLink>
-    <StxLink to="/features/capture">
-      <div class="r-name">Automatic capture</div>
-      <div class="r-desc">The stream alerts are drawn from.</div>
-    </StxLink>
-  </div>
-</section>
-
-<section class="reveal section shell" aria-label="Get started">
-  <div class="cta-band">
-    <h2>Ship with a net under you.</h2>
-    <div class="cta-actions">
-      <StxLink class="btn primary" to="/register">Get started</StxLink>
-      <StxLink class="btn ghost" to="/docs">Read the docs</StxLink>
-    </div>
-  </div>
-</section>
+@include('LogFeature')
 @endsection

@@ -565,9 +565,7 @@ onDestroy(() => {
     <div :class="themeClass()" data-hq-theme class="h-screen flex flex-col hq-shell">
       <header class="hq-titlebar flex items-center justify-between shrink-0 gap-3" data-window-drag>
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="h-6 w-6 rounded-md flex items-center justify-center [background:var(--accent-soft)] [color:var(--accent-fg)]" >
-            <span class="inline-block h-3.5 w-3.5 i-hugeicons-command-line" aria-hidden="true"></span>
-          </div>
+          <img src="/brand-mark.svg" width="24" height="24" alt="">
           <span class="font-semibold text-[13px] tracking-tight">LogHQ</span>
           @if(connected())
             <button type="button" class="text-[11px] px-2 py-0.5 rounded-full font-medium flex items-center gap-1.5" :class="liveTail() ? 'lhq-pill-ok' : 'lhq-pill-muted'" @click="liveTail.set(!liveTail())">

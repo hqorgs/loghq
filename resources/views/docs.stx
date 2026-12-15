@@ -52,7 +52,7 @@ const codeHtml = await highlightCode(code, 'bash')
   <p>loghq ingests structured logs over plain JSON. If your language can make an HTTP request, it can ship logs: no SDK, no build step, no lock-in. Start here, then dive into the topic you need.</p>
   <div class="hero-actions">
     <StxLink class="btn primary" to="/register">Create a project</StxLink>
-    <a class="btn ghost" href="https://github.com/stacksjs/loghq/blob/main/docs/ingest.md">Read the ingest spec</a>
+    <a class="btn ghost" href="https://github.com/hqorgs/loghq/blob/main/docs/reference/ingest.md">Read the ingest spec</a>
   </div>
 </section>
 
@@ -80,7 +80,7 @@ const codeHtml = await highlightCode(code, 'bash')
       <span class="flow-num">03</span>
       <div>
         <h3>Search, filter, correlate</h3>
-        <p>Entries land verbatim. Filter by level, channel, or environment, or pull every line sharing a trace id to see what happened around one event.</p>
+        <p>Search messages by time and severity. Expand an entry to inspect its metadata and JSON context.</p>
       </div>
     </div>
   </div>
@@ -103,12 +103,12 @@ const codeHtml = await highlightCode(code, 'bash')
       <p>What an entry looks like on the wire, and how to batch without blocking your hot path.</p>
       <span class="cell-more">Read more</span>
     </StxLink>
-    <a class="cell tint" href="https://github.com/stacksjs/loghq/blob/main/docs/ingest.md">
+    <a class="cell tint" href="https://github.com/hqorgs/loghq/blob/main/docs/reference/ingest.md">
       <h3>The ingest spec</h3>
       <p>Every field, every limit, and the retry rules for each status code. Enough to write a client from scratch.</p>
       <span class="cell-more">Read more</span>
     </a>
-    <a class="cell" href="https://github.com/stacksjs/loghq/blob/main/docs/ingest.md#correlation-ids">
+    <a class="cell" href="https://github.com/hqorgs/loghq/blob/main/docs/reference/ingest.md#correlation-ids">
       <h3>Traces and requests</h3>
       <p>Correlation ids are join keys, not grouping keys. Pull every line emitted under one trace, in order.</p>
       <span class="cell-more">Read more</span>

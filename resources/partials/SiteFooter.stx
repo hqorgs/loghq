@@ -34,11 +34,11 @@ const footerYear = new Date().getFullYear()
   <div class="grid gap-x-8 gap-y-7 grid-cols-1 bp-md:gap-x-10 bp-md:gap-y-8 bp-md:grid-cols-[1.4fr_1fr_1fr_1fr] bp-sm:grid-cols-2 pb-9 pt-4 footer-cols">
     <div class="flex flex-col gap-[0.6rem] footer-col">
       <h2 class="footer-head">Product</h2>
-      <StxLink class="footer-link" to="/features/capture">Automatic capture</StxLink>
-      <StxLink class="footer-link" to="/features/grouping">Fingerprint grouping</StxLink>
-      <StxLink class="footer-link" to="/features/stack-traces">Readable stack traces</StxLink>
+      <StxLink class="footer-link" to="/features/capture">Log capture</StxLink>
+      <StxLink class="footer-link" to="/features/grouping">Severity filters</StxLink>
+      <StxLink class="footer-link" to="/features/stack-traces">Structured context</StxLink>
       <StxLink class="footer-link" to="/features/releases">Releases and environments</StxLink>
-      <StxLink class="footer-link" to="/features/alerts">Alerts and triage</StxLink>
+      <StxLink class="footer-link" to="/features/alerts">Message search</StxLink>
       <StxLink class="footer-link" to="/features/self-host">Self-hosting</StxLink>
     </div>
 
@@ -69,7 +69,7 @@ const footerYear = new Date().getFullYear()
       <h2 class="footer-head">Resources</h2>
       <StxLink class="footer-link" to="/docs">Docs</StxLink>
       <StxLink class="footer-link" to="/pricing">Pricing</StxLink>
-      <a class="footer-link" href="https://github.com/stacksjs/loghq">GitHub</a>
+      <a class="footer-link" href="https://github.com/hqorgs/loghq">GitHub</a>
       @if (footerAuthed)
         <StxLink class="footer-link" to="/dashboard">Dashboard</StxLink>
       @else

@@ -24,6 +24,16 @@
 // which analyticshq's tsconfig surfaces because it includes scripts/.
 export {}
 
+// Keep the existing URLs, even where the slug predates the logging product.
+const featureTopics = new Map([
+  ['/features/capture', /log entr/i],
+  ['/features/grouping', /severity/i],
+  ['/features/releases', /build|release/i],
+  ['/features/stack-traces', /context/i],
+  ['/features/alerts', /search/i],
+  ['/features/self-host', /infrastructure|self-host/i],
+])
+
 const ROUTES = [
   '/',
   '/login',
@@ -31,6 +41,7 @@ const ROUTES = [
   '/pricing',
   '/docs',
   '/compare',
+  ...featureTopics.keys(),
 ]
 
 const port = Number(process.env.SERVE_VALIDATE_PORT || 0) || 14000 + Math.floor(Math.random() * 900)
@@ -98,6 +109,12 @@ for (const route of ROUTES) {
   const res = await fetch(`http://127.0.0.1:${port}${route}`, { headers: { accept: 'text/html' }, signal: AbortSignal.timeout(45_000) })
   const html = await res.text()
   if (!res.ok) { unreachable.push(`${route} responded ${res.status}`); continue }
+  const topic = featureTopics.get(route)
+  if (topic) {
+    const heading = html.match(/<h1\b[^>]*>(.*?)<\/h1>/is)?.[1] ?? ''
+    if (!topic.test(heading) || !html.includes('class="flow-step"') || !html.includes('class="code-body"'))
+      unreachable.push(`${route} did not render its LogHQ heading, example and instructions`)
+  }
   checked += 1
   for (const leftover of unresolvedAttributes(html))
     unresolved.push(`${route}  ${leftover}`)
