@@ -1,0 +1,42 @@
+<div class="feature-guide shell">
+  <section class="feat-hero">
+    <h1>{{ logGuide.headline }}</h1>
+    <p>{{ logGuide.intro }}</p>
+    <div class="hero-actions">
+      @if (logGuide.signedIn)
+        <StxLink class="btn primary" to="/dashboard">Open dashboard</StxLink>
+      @else
+        <StxLink class="btn primary" to="/register">Get started</StxLink>
+      @endif
+      <StxLink class="btn ghost" to="/docs">Read the docs</StxLink>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Example">
+    <div class="code">
+      <div class="code-bar"><span class="chart-cap">{{ logGuide.exampleLabel }}</span></div>
+      <pre class="code-body"><code>{!! logGuide.exampleHtml !!}</code></pre>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-heading">
+    <div class="section-head">
+      <h2 id="how-heading" class="section-title">How it works</h2>
+    </div>
+    <div class="flow">
+      @foreach (logGuide.guideSteps as step)
+        <div class="flow-step">
+          <span class="flow-num">{{ String(loop.iteration).padStart(2, '0') }}</span>
+          <div>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.body }}</p>
+          </div>
+        </div>
+      @endforeach
+    </div>
+    <div class="hero-actions">
+      <StxLink class="textlink" to="/#features">Explore all features</StxLink>
+      <a class="textlink" href="https://github.com/hqorgs/loghq/blob/main/docs/reference/ingest.md">Ingest API reference</a>
+    </div>
+  </section>
+</div>

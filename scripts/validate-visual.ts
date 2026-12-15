@@ -16,6 +16,7 @@ interface PageAudit {
   overflow: number
   unresolved: boolean
   unnamedControls: string[]
+  smallFields: string[]
 }
 
 interface Pending {
@@ -228,6 +229,10 @@ const auditExpression = `(() => {
     const identity = element.id ? '#' + element.id : element.getAttribute('name') ? '[name="' + element.getAttribute('name') + '"]' : ''
     return element.tagName.toLowerCase() + identity
   })
+  const smallFields = controls
+    .filter(element => element.matches('input[type="text"], input[type="email"], input[type="password"], input[type="search"], textarea, select'))
+    .filter(element => !element.closest('[aria-hidden="true"]') && Number.parseFloat(getComputedStyle(element).fontSize) < 16)
+    .map(element => element.id || element.name || element.tagName)
   const contrast = []
   const textElements = [...document.querySelectorAll('h1, h2, h3, h4, p, label, button, a, summary, span')]
   for (const element of textElements) {
@@ -254,6 +259,7 @@ const auditExpression = `(() => {
     overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
     unresolved: document.body.innerText.includes('{{') || document.body.innerText.includes('@if'),
     unnamedControls,
+    smallFields,
   }
 })()`
 
@@ -359,6 +365,8 @@ async function main(): Promise<void> {
           await Bun.sleep(500)
           const audit = await cdp.evaluate<PageAudit>(auditExpression)
           const key = `${route} at ${viewport.name}/${theme}`
+          if (viewport.mobile && audit.smallFields.length)
+            failures.push(`${key}: mobile fields below 16px: ${audit.smallFields.join(', ')}`)
           if (audit.overflow > 1) failures.push(`${key}: ${audit.overflow}px horizontal overflow`)
           if (audit.unresolved) failures.push(`${key}: unresolved template expression is visible`)
           if (audit.imagesWithoutAlt) failures.push(`${key}: ${audit.imagesWithoutAlt} image(s) have no alt attribute`)

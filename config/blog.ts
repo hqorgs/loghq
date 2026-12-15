@@ -31,8 +31,8 @@ const config: BlogConfig = {
     github: 'stacksjs/stacks',
   },
   theme: {
-    primaryColor: '#2f5d3a',
-    logo: '/images/logos/logo-transparent.svg',
+    primaryColor: '#394965',
+    logo: '/brand-mark.svg',
   },
 }
 
