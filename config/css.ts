@@ -932,7 +932,7 @@ a { color: inherit; text-decoration: none; }
 /* code panel */
 .code { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
 .code-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; border-bottom: 1px solid rgba(148,163,184,0.14); }
-.code-body { margin: 0; padding: 1.1rem 1.25rem; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: var(--code-ink); ${syntax(SYNTAX_DARK)} }
+.code-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 1.1rem 1.25rem; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: var(--code-ink); ${syntax(SYNTAX_DARK)} }
 .chart-cap { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
 /* Only on the code surface. \`.chart-cap\` is also used inside \`.panel-head\`,
   which sits on the normal page surface where --text-3 is the correct token. */
