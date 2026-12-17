@@ -2,7 +2,7 @@
 
 <script server>
 useSeoMeta({
-  title: 'On-call and SRE error tracking - loghq',
+  title: 'On-call and SRE error tracking - LogHQ',
   description: 'Alert on new and spiking issues, not on known noise. Triage by release and affected-user count so on-call time goes to what is actually breaking.',
   ogImage: 'https://loghq.org/og.png',
 })
@@ -138,4 +138,6 @@ const crumbs = [
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection
