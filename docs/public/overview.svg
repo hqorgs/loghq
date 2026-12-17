@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" role="img" aria-label="LogHQ example — Log stream">
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #f7f8ff; font-size: 15px; }
+    .label { fill: #bcc5da; font-size: 14px; }
+    .mono { font-family: ui-monospace, monospace; font-size: 14px; fill: #c6cfe1; }
+    .accent { fill: #ffdba8; }
+    .title { font-weight: 650; font-size: 18px; }
+    .metric { font-weight: 650; font-size: 32px; }
+  </style>
+  <defs>
+    <linearGradient id="surface" x2="1" y2="1">
+      <stop stop-color="#182130"/>
+      <stop offset="1" stop-color="#101622"/>
+    </linearGradient>
+    <linearGradient id="series" x2="0" y2="1">
+      <stop stop-color="#ffdba8"/>
+      <stop offset="1" stop-color="#ffdba8" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="539" height="329" rx="18" fill="url(#surface)" stroke="#ffffff" stroke-opacity=".2"/>
+  <svg x="22" y="17" width="28" height="28" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x2=".25" y2="1">
+      <stop stop-color="#59667e"/>
+      <stop offset=".55" stop-color="#344158"/>
+      <stop offset="1" stop-color="#192235"/>
+    </linearGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#fffdf6"/>
+      <stop offset=".56" stop-color="#f9ead1"/>
+      <stop offset="1" stop-color="#b3bece"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#sky)"/>
+  <rect x=".6" y=".6" width="62.8" height="62.8" rx="15.4" fill="none" stroke="#f7edd9" stroke-opacity=".22"/>
+  <path fill="url(#moon)" d="M14 30a18 18 0 0 1 36 0H14Zm-2 4h40a2.5 2.5 0 0 1 0 5H12a2.5 2.5 0 0 1 0-5Zm9 8h24a2.5 2.5 0 0 1 0 5H21a2.5 2.5 0 0 1 0-5Zm6 8h10a2 2 0 0 1 0 4H27a2 2 0 0 1 0-4Z"/>
+</svg>
+  <text x="60" y="37" class="title">Log stream</text>
+  <text x="514" y="36" text-anchor="end" class="label">request_id  ·  req_782</text>
+  <path d="M0 62H540" stroke="#ffffff" stroke-opacity=".14"/>
+  <text x="26" y="99" class="label">Time</text><text x="132" y="99" class="label">Level</text><text x="232" y="99" class="label">Message</text>
+  <g transform="translate(0 143)">
+    <path d="M24 -29H516" stroke="#fff" stroke-opacity=".1"/>
+    <text x="26" class="mono">09:41:08</text>
+    <rect x="126" y="-18" width="58" height="26" rx="6" fill="#92d6f7" fill-opacity=".12"/>
+    <text x="155" class="mono" text-anchor="middle" style="fill:#92d6f7">INFO</text>
+    <text x="232" class="mono" style="fill:#fff">Checkout started</text>
+  </g>
+  <g transform="translate(0 192)">
+    <path d="M24 -29H516" stroke="#fff" stroke-opacity=".1"/>
+    <text x="26" class="mono">09:41:09</text>
+    <rect x="126" y="-18" width="58" height="26" rx="6" fill="#ffdba8" fill-opacity=".12"/>
+    <text x="155" class="mono" text-anchor="middle" style="fill:#ffdba8">WARN</text>
+    <text x="232" class="mono" style="fill:#fff">Payment pending</text>
+  </g>
+  <g transform="translate(0 241)">
+    <path d="M24 -29H516" stroke="#fff" stroke-opacity=".1"/>
+    <text x="26" class="mono">09:41:11</text>
+    <rect x="126" y="-18" width="58" height="26" rx="6" fill="#92d6f7" fill-opacity=".12"/>
+    <text x="155" class="mono" text-anchor="middle" style="fill:#92d6f7">INFO</text>
+    <text x="232" class="mono" style="fill:#fff">Payment confirmed</text>
+  </g>
+  <g transform="translate(0 290)">
+    <path d="M24 -29H516" stroke="#fff" stroke-opacity=".1"/>
+    <text x="26" class="mono">09:41:12</text>
+    <rect x="126" y="-18" width="58" height="26" rx="6" fill="#92d6f7" fill-opacity=".12"/>
+    <text x="155" class="mono" text-anchor="middle" style="fill:#92d6f7">INFO</text>
+    <text x="232" class="mono" style="fill:#fff">Receipt queued</text>
+  </g>
+</svg>
