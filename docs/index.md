@@ -16,6 +16,14 @@ hero:
       link: /reference/ingest
 ---
 
+<details class="docs-menu">
+  <summary>Browse documentation</summary>
+  <a href="/getting-started">Quick start</a>
+  <a href="/send/sdks">SDKs</a>
+  <a href="/reference/ingest">Ingest API</a>
+  <a href="https://loghq.org/dashboard">Dashboard</a>
+</details>
+
 ## Explore the log stream
 
 <!-- Icons from Hugeicons via Iconify (MIT) -->

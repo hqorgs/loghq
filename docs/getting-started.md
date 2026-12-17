@@ -15,7 +15,12 @@ Create an account at [loghq.org](https://loghq.org), add a project, and copy its
 curl -X POST https://loghq.org/logs \
   -H 'Content-Type: application/json' \
   -H 'X-LogHQ-Key: loghq_your_project_key' \
-  -d '{"message":"checkout started","level":"info","channel":"billing","environment":"production"}'
+  -d '{
+    "message": "checkout started",
+    "level": "info",
+    "channel": "billing",
+    "environment": "production"
+  }'
 ```
 
 A successful request returns status `201` with `stored`, `dropped`, and `skipped` counts. Check all three.
