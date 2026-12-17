@@ -22,8 +22,8 @@ export default {
   url: 'https://loghq.org',
   description,
   seo: {
-    siteName: 'loghq',
-    title: 'loghq - Logs for people who ship',
+    siteName: 'LogHQ',
+    title: 'LogHQ - Logs for people who ship',
     description,
     image: 'https://loghq.org/og.png',
     favicon: '/favicon.svg',

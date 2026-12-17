@@ -7,9 +7,9 @@ description: Read a project's log stream from a server or a desktop app - paging
 
 How a program reads logs: page back through history, read forward from a
 cursor, or hold a live tail open. Implemented in
-[`routes/logs.ts`](https://github.com/stacksjs/loghq/blob/main/routes/logs.ts),
-[`app/Logs/query.ts`](https://github.com/stacksjs/loghq/blob/main/app/Logs/query.ts)
-and [`app/Logs/tail.ts`](https://github.com/stacksjs/loghq/blob/main/app/Logs/tail.ts).
+[`routes/logs.ts`](https://github.com/hqorgs/loghq/blob/main/routes/logs.ts),
+[`app/Logs/query.ts`](https://github.com/hqorgs/loghq/blob/main/app/Logs/query.ts)
+and [`app/Logs/tail.ts`](https://github.com/hqorgs/loghq/blob/main/app/Logs/tail.ts).
 
 ## Credentials
 

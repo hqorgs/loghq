@@ -2,8 +2,8 @@
 
 <script server>
 useSeoMeta({
-  title: 'loghq vs Airbrake - loghq',
-  description: 'How loghq, an open-source error tracker you self-host on Postgres, compares to Airbrake, one of the original error trackers.',
+  title: 'LogHQ vs Airbrake - LogHQ',
+  description: 'How LogHQ, a self-hosted log management tool, compares to Airbrake, one of the original error trackers.',
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/compare/airbrake' }] })
@@ -30,7 +30,7 @@ const crumbs = [
 
 <section class="feat-hero shell">
   <span class="kicker">Compare</span>
-  <h1>loghq vs Airbrake</h1>
+  <h1>LogHQ vs Airbrake</h1>
   <p>Airbrake is one of the original error trackers, now a closed-source SaaS with error monitoring and light performance features. The capture-and-triage loop it made familiar is exactly what loghq provides, as an open project you can run on your own Postgres instead of a hosted-only account.</p>
   <div class="hero-actions">
     <StxLink class="btn primary" to="/register">Get started</StxLink>
@@ -40,7 +40,7 @@ const crumbs = [
 
 <section class="reveal section shell" aria-labelledby="table-heading">
   <div class="section-head">
-    <h2 id="table-heading" class="section-title">loghq and Airbrake, side by side</h2>
+    <h2 id="table-heading" class="section-title">LogHQ and Airbrake, side by side</h2>
   </div>
   <div class="cmp cmp-hl">
   <div class="cmp-cell">Capability</div>
@@ -79,7 +79,7 @@ const crumbs = [
 
 <section class="reveal section shell" aria-labelledby="why-heading">
   <div class="section-head">
-    <h2 id="why-heading" class="section-title">Why teams pick loghq</h2>
+    <h2 id="why-heading" class="section-title">Why teams pick LogHQ</h2>
   </div>
   <div class="flow">
     <div class="flow-step">
@@ -113,7 +113,7 @@ const crumbs = [
       <p>Airbrake has a long track record and battle-tested SDKs, especially in the Ruby world. loghq is the newer, open, self-hostable option covering the same essentials.</p>
     </div>
     <div class="chip">
-      <h3>What loghq is</h3>
+      <h3>What LogHQ is</h3>
       <p>Open-source error and crash tracking you can run on your own Postgres, or use on a hosted tier. Automatic capture, fingerprint grouping, source-mapped traces, releases, and alerts, without the rest of an observability suite.</p>
     </div>
   </div>
@@ -148,4 +148,6 @@ const crumbs = [
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

@@ -8,8 +8,8 @@ const freeLines = formatAllowance(FREE_LOG_LINES_PER_MONTH)
 const freeRetention = String(FREE_RETENTION_DAYS)
 
 useSeoMeta({
-  title: 'Pricing - loghq',
-  description: 'Start free and upgrade when you outgrow it, or self-host loghq for free forever on your own Postgres.',
+  title: 'Pricing - LogHQ',
+  description: 'Start free and upgrade when you outgrow it, or self-host LogHQ for free forever on your own Postgres.',
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/pricing' }] })
@@ -142,4 +142,6 @@ async function upgrade(): Promise<void> {
     <p class="mt-10 text-center text-subtle text-xs">Prefer to self-host? loghq is open source and free to run yourself.</p>
   </div>
 </div>
+
+@include('ProductPreview')
 @endsection

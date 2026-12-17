@@ -2,8 +2,8 @@
 
 <script server>
 useSeoMeta({
-  title: 'Docs - loghq',
-  description: 'Get logs into loghq in a few minutes: one HTTP POST, no dependency to install. Read up on levels, structured context, correlation, environments, and self-hosting.',
+  title: 'Docs - LogHQ',
+  description: 'Get logs into LogHQ in a few minutes: one HTTP POST, no dependency to install. Read up on levels, structured context, correlation, environments, and self-hosting.',
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/docs' }] })
@@ -140,4 +140,6 @@ const codeHtml = await highlightCode(code, 'bash')
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

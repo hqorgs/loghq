@@ -14,8 +14,8 @@ const alternatives = [
 ]
 
 useSeoMeta({
-  title: 'loghq alternatives compared - loghq',
-  description: 'How loghq, an open-source error tracker you self-host on Postgres, compares to Sentry, Bugsnag, Rollbar, Raygun, Honeybadger, Airbrake, GlitchTip, and Datadog.',
+  title: 'LogHQ alternatives compared - LogHQ',
+  description: 'How LogHQ, a self-hosted log management tool, compares to Sentry, Bugsnag, Rollbar, Raygun, Honeybadger, Airbrake, GlitchTip, and Datadog.',
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/compare' }] })
@@ -85,4 +85,6 @@ const crumbs = [
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

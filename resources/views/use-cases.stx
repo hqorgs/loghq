@@ -2,8 +2,8 @@
 
 <script server>
 useSeoMeta({
-  title: 'Use cases - loghq',
-  description: 'How frontend, backend, mobile, on-call, and agency teams put loghq error tracking to work in production.',
+  title: 'Use cases - LogHQ',
+  description: 'How frontend, backend, mobile, on-call, and agency teams put LogHQ log management to work in production.',
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/use-cases' }] })
@@ -96,4 +96,6 @@ const crumbs = [
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

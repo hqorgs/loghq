@@ -2,7 +2,7 @@
 
 <script server>
 useSeoMeta({
-  title: 'Mobile crash reporting - loghq',
+  title: 'Mobile crash reporting - LogHQ',
   description: 'Group native crashes and JavaScript errors by build and release, so you see which version regressed and how many devices it reached.',
   ogImage: 'https://loghq.org/og.png',
 })
@@ -138,4 +138,6 @@ const crumbs = [
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

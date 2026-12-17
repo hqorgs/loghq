@@ -48,4 +48,6 @@ const crumbs = [
 })
 @include('Breadcrumbs')
 @include('LogFeature')
+
+@include('ProductPreview')
 @endsection

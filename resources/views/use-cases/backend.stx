@@ -2,7 +2,7 @@
 
 <script server>
 useSeoMeta({
-  title: 'Backend error tracking - loghq',
+  title: 'Backend error tracking - LogHQ',
   description: 'Capture server, edge, and background-job failures with the request, release, and environment attached, so every 500 names the route and deploy that broke it.',
   ogImage: 'https://loghq.org/og.png',
 })
@@ -132,4 +132,6 @@ const codeHtml = await highlightCode(code, 'typescript')
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

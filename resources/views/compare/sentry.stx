@@ -2,8 +2,8 @@
 
 <script server>
 useSeoMeta({
-  title: 'loghq vs Sentry - loghq',
-  description: 'How loghq, an open-source error tracker you self-host on Postgres, compares to Sentry, the incumbent error platform.',
+  title: 'LogHQ vs Sentry - LogHQ',
+  description: 'How LogHQ, a self-hosted log management tool, compares to Sentry, the incumbent error platform.',
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/compare/sentry' }] })
@@ -30,7 +30,7 @@ const crumbs = [
 
 <section class="feat-hero shell">
   <span class="kicker">Compare</span>
-  <h1>loghq vs Sentry</h1>
+  <h1>LogHQ vs Sentry</h1>
   <p>Sentry is the incumbent and the most feature-complete option here, spanning error tracking, tracing, session replay, and profiling. That breadth is real. It also comes with event-quota pricing that climbs quickly at scale and a self-hosted stack of many moving parts. loghq does one thing, error and crash tracking, and self-hosts as a single app on your own Postgres.</p>
   <div class="hero-actions">
     <StxLink class="btn primary" to="/register">Get started</StxLink>
@@ -40,7 +40,7 @@ const crumbs = [
 
 <section class="reveal section shell" aria-labelledby="table-heading">
   <div class="section-head">
-    <h2 id="table-heading" class="section-title">loghq and Sentry, side by side</h2>
+    <h2 id="table-heading" class="section-title">LogHQ and Sentry, side by side</h2>
   </div>
   <div class="cmp cmp-hl">
   <div class="cmp-cell">Capability</div>
@@ -79,7 +79,7 @@ const crumbs = [
 
 <section class="reveal section shell" aria-labelledby="why-heading">
   <div class="section-head">
-    <h2 id="why-heading" class="section-title">Why teams pick loghq</h2>
+    <h2 id="why-heading" class="section-title">Why teams pick LogHQ</h2>
   </div>
   <div class="flow">
     <div class="flow-step">
@@ -113,7 +113,7 @@ const crumbs = [
       <p>Sentry pioneered much of how modern error tracking works, and its SDK coverage is enormous. loghq is the leaner, self-contained take on the same core loop, not a clone of the whole platform.</p>
     </div>
     <div class="chip">
-      <h3>What loghq is</h3>
+      <h3>What LogHQ is</h3>
       <p>Open-source error and crash tracking you can run on your own Postgres, or use on a hosted tier. Automatic capture, fingerprint grouping, source-mapped traces, releases, and alerts, without the rest of an observability suite.</p>
     </div>
   </div>
@@ -148,4 +148,6 @@ const crumbs = [
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

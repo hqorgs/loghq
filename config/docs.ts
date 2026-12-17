@@ -1,4 +1,5 @@
 import type { BunPressOptions } from '@stacksjs/bunpress'
+import { readFileSync } from 'node:fs'
 
 const config: BunPressOptions = {
   verbose: false,
@@ -9,11 +10,18 @@ const config: BunPressOptions = {
     { text: 'SDKs', link: '/send/sdks' },
     { text: 'Ingest API', link: '/reference/ingest' },
     { text: 'Dashboard', link: 'https://loghq.org/dashboard' },
-    { text: 'GitHub', link: 'https://github.com/stacksjs/loghq' },
+    { text: 'GitHub', link: 'https://github.com/hqorgs/loghq' },
   ],
   markdown: {
-    title: 'LogHQ Documentation',
-    meta: { description: 'Send, search, correlate, retain, and operate structured application logs with LogHQ.', author: 'LogHQ' },
+    css: readFileSync('config/docs-theme.css', 'utf8'),
+    title: 'LogHQ Docs',
+    meta: {
+      ogImage: 'https://loghq.org/og.png',
+      twitterImage: 'https://loghq.org/og.png',
+      twitterCard: 'summary_large_image',
+      description: 'Send, search, correlate, retain, and operate structured application logs with LogHQ.',
+      author: 'LogHQ',
+    },
     syntaxHighlightTheme: 'github-dark',
     toc: { enabled: true, minDepth: 2, maxDepth: 3 },
     sidebar: {
@@ -48,7 +56,7 @@ const config: BunPressOptions = {
   themeConfig: {
     darkMode: 'auto',
     footer: { message: 'Open-source log management, released under the MIT License.', copyright: 'Copyright 2026-present LogHQ' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/stacksjs/loghq' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/hqorgs/loghq' }],
   },
   sitemap: { enabled: true, baseUrl: 'https://loghq.org/docs' },
   robots: { enabled: true },

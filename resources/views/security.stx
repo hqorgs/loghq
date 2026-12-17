@@ -2,8 +2,8 @@
 
 <script server>
 useSeoMeta({
-  title: 'Security - loghq',
-  description: 'How loghq protects your account and your log data, and how to report a vulnerability.',
+  title: 'Security - LogHQ',
+  description: 'How LogHQ protects your account and your log data, and how to report a vulnerability.',
   ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/security' }] })
@@ -48,4 +48,6 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/security' }] })
     </section>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

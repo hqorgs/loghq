@@ -2,7 +2,7 @@
 
 <script server>
 useSeoMeta({
-  title: 'Frontend error tracking - loghq',
+  title: 'Frontend error tracking - LogHQ',
   description: 'Catch the JavaScript errors your users actually hit in the browser, with source-mapped stack traces, release tagging, and one issue per bug.',
   ogImage: 'https://loghq.org/og.png',
 })
@@ -137,4 +137,6 @@ const codeHtml = await highlightCode(code, 'typescript')
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

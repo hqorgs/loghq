@@ -2,7 +2,7 @@
 
 <script server>
 useSeoMeta({
-  title: 'Error tracking for agencies - loghq',
+  title: 'Error tracking for agencies - LogHQ',
   description: 'Keep every client site as its own project with isolated issues, releases, and members, and self-host so client data stays on infrastructure you control.',
   ogImage: 'https://loghq.org/og.png',
 })
@@ -107,4 +107,6 @@ const crumbs = [
     </div>
   </div>
 </section>
+
+@include('ProductPreview')
 @endsection

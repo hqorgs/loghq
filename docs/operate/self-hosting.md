@@ -6,7 +6,7 @@ description: Run LogHQ with Bun, Stacks, PostgreSQL, and optional object storage
 # Self-hosting
 
 ```bash
-git clone https://github.com/stacksjs/loghq.git
+git clone https://github.com/hqorgs/loghq.git
 cd loghq
 bun install
 cp .env.example .env
