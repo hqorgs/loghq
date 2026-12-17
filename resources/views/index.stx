@@ -33,9 +33,11 @@ const steps = [
 ]
 
 useSeoMeta({
+  ogImage: 'https://loghq.org/og.png',
+  twitterImage: 'https://loghq.org/og.png',
+  twitterCard: 'summary_large_image',
   title: 'LogHQ - Logs for people who ship',
   description: 'Logs for people who ship. Stream, search, and filter your application logs in a fast, live UI instead of tailing a file. Built on Stacks and Postgres.',
-  ogImage: 'https://loghq.org/og.png',
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/' }] })
 
@@ -118,6 +120,8 @@ async function subscribe() {
 </section>
 
 <div class="shell">
+  @include('ProductPreview')
+
   <section id="features" class="reveal section" aria-labelledby="features-heading">
     <div class="section-head">
       <h2 id="features-heading" class="section-title">From scattered log files to one live stream.</h2>
