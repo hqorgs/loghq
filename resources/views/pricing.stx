@@ -84,14 +84,13 @@ async function upgrade(): Promise<void> {
 <div class="px-5 py-14 md:px-10 min-h-[100dvh]">
   <div class="mx-auto max-w-3xl">
     <header class="mb-10 text-center">
-      <StxLink to="/" class="text-2xl wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
       {{-- Deliberately not the `wordmark` shortcut: that carries
           tracking-[-0.03em], and this heading wants -0.035em. Two tracking
           utilities of equal specificity are decided by their order in the
           generated sheet, not by the class attribute, so the winner would be
           whichever Crosswind emitted last. Spelling out font-bold plus the
           one tracking value keeps it unambiguous. --}}
-      <h1 class="mt-6 font-bold text-3xl tracking-[-0.035em] md:text-4xl">Simple, honest pricing</h1>
+      <h1 class="font-bold text-3xl tracking-[-0.035em] md:text-4xl">Simple, honest pricing</h1>
       <p class="mt-3 text-base text-subtle">Start free. Upgrade when you outgrow it. Self-host free forever.</p>
       <div class="inline-flex gap-1 items-center mt-6 p-1 text-sm border border-line rounded-[999px]">
         <button @click="pick('monthly')" class="px-4 py-1.5 font-medium text-accent-ink bg-accent border-none rounded-[999px] cursor-pointer" :class="interval() === 'monthly' ? 'px-4 py-1.5 font-medium rounded-[999px] cursor-pointer border-none bg-accent text-accent-ink' : 'px-4 py-1.5 font-medium rounded-[999px] cursor-pointer border-none bg-transparent text-muted'">Monthly</button>

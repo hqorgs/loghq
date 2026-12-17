@@ -105,3 +105,34 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--bp-c-brand-1); 
   .BPHome .BPButton { padding-inline: 14px; font-size: 14px; }
   .guides { grid-template-columns: 1fr; }
 }
+
+/* Wrap examples without inserting line breaks into copied source. */
+@media (max-width: 959px) {
+  .bp-doc pre[data-lang] code,
+  .bp-doc pre[data-lang] .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+
+/* BunPress emits inline colors for a dark editor. Keep those in dark mode. */
+:root:not(.dark) .bp-doc pre .token { color: #303942 !important; }
+:root:not(.dark) .bp-doc pre .token[class*="string"] { color: #07548a !important; }
+:root:not(.dark) .bp-doc pre .token[class*="comment"] { color: #505e6d !important; }
+:root:not(.dark) .bp-doc pre .token[class*="keyword"],
+:root:not(.dark) .bp-doc pre .token[class*="storage"] { color: #a12642 !important; }
+:root:not(.dark) .bp-doc pre .token[class*="function"] { color: #7138ae !important; }
+:root:not(.dark) .bp-doc pre .token[class*="entity-name-tag"] { color: #12634e !important; }
+
+@media (max-width: 480px) {
+  .bp-doc .bp-page-header { flex-direction: column; gap: 8px; }
+  .bp-doc .bp-page-header .copy-page-menu { left: 0; right: auto; max-width: calc(100vw - 48px); }
+}
+
+.docs-menu { display: none; }
+@media (max-width: 959px) {
+  .BPHome .docs-menu { display: block; margin: 0 auto 24px; max-width: 1152px; border: 1px solid var(--bp-c-divider); border-radius: 12px; background: var(--bp-c-bg-elv); }
+  .BPHome .docs-menu summary { padding: 12px 16px; cursor: pointer; font-weight: 600; }
+  .BPHome .docs-menu a { display: block; padding: 11px 16px; border-top: 1px solid var(--bp-c-divider); color: var(--bp-c-brand-1); }
+}

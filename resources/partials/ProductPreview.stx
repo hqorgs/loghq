@@ -2,7 +2,7 @@
   <a
     href="/dashboard-preview.webp"
     aria-label="Open the full-size LogHQ screenshot"
-    class="block p-2 sm:p-4 bg-slate-500/10 rounded-2xl"
+    class="hidden sm:block p-2 sm:p-4 bg-slate-500/10 rounded-2xl"
   >
     <img
       src="/dashboard-preview.webp"
@@ -14,6 +14,14 @@
       class="block h-auto w-full rounded-xl shadow-lg"
     >
   </a>
+  <div class="sm:hidden p-4 rounded-xl bg-slate-900 text-slate-100">
+    <strong>Checkout request</strong>
+    <ol class="mt-3 space-y-3 font-mono text-sm">
+      <li><span class="text-rose-300">ERROR</span> Payment timed out</li>
+      <li><span class="text-amber-300">WARN</span> Retrying payment</li>
+      <li><span class="text-sky-300">INFO</span> Receipt sent</li>
+    </ol>
+  </div>
   <figcaption class="flex flex-wrap gap-2 items-center justify-between mt-4 text-sm">
     <span><strong>Log stream</strong> · Sample data</span>
     <a href="/dashboard-preview.webp" class="py-2 underline underline-offset-4">View full size</a>
