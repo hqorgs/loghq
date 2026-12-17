@@ -4,305 +4,305 @@
 
 ## ✨ Features
 
-- stacks 0.75.602, the framework's confirmation code, and a queue that runs ([d53cdd2](https://github.com/loghqorg/loghq/commit/d53cdd2)) _(by Chris)_
-- **billing**: enforce the 10,000 line free allowance and add the HQ connect endpoints ([c4f631f](https://github.com/loghqorg/loghq/commit/c4f631f)) _(by Chris)_
-- **logs**: forward cursor, live tail and read tokens ([1f1abf5](https://github.com/loghqorg/loghq/commit/1f1abf5)) _(by Chris)_
-- **projects**: redesign signed-out state as a centered hero ([4af1317](https://github.com/loghqorg/loghq/commit/4af1317)) _(by glennmichael123)_
-- **auth**: let people turn on two-factor from their account page ([f522bd5](https://github.com/loghqorg/loghq/commit/f522bd5)) _(by glennmichael123)_
-- **mail**: create noreply@loghq.org so the app can send at all ([cb38767](https://github.com/loghqorg/loghq/commit/cb38767)) _(by glennmichael123)_
-- **a11y**: say an async button is working, not just that it is dead ([74cb0c9](https://github.com/loghqorg/loghq/commit/74cb0c9)) _(by glennmichael123)_
-- **tokens**: emit this app UI roles as values, not as classes ([dab6dac](https://github.com/loghqorg/loghq/commit/dab6dac)) _(by Glenn Michael Torregosa)_
-- **seeders**: seed an owner with a known credential ([7e8aea2](https://github.com/loghqorg/loghq/commit/7e8aea2)) _(by glennmichael123)_
-- **settings**: adopt the shared Button where it earns it ([6d96297](https://github.com/loghqorg/loghq/commit/6d96297)) _(by glennmichael123)_ ([stacksjs/stx#1997](https://github.com/stacksjs/stx/issues/1997), [#37](https://github.com/loghqorg/loghq/issues/37))
-- **ui**: use EmptyState for the two hand-built empty states ([0a1d4a6](https://github.com/loghqorg/loghq/commit/0a1d4a6)) _(by glennmichael123)_
-- **site**: terms, privacy and security pages, and a way to reach them ([3b909f8](https://github.com/loghqorg/loghq/commit/3b909f8)) _(by glennmichael123)_
-- **ui**: alias the component library's tokens onto this palette ([29405e0](https://github.com/loghqorg/loghq/commit/29405e0)) _(by glennmichael123)_ ([stacksjs/stx#1993](https://github.com/stacksjs/stx/issues/1993), [statushqorg/status#20](https://github.com/statushqorg/status/issues/20))
-- **auth**: configure GitHub sign-in credentials ([f73d86b](https://github.com/loghqorg/loghq/commit/f73d86b)) _(by glennmichael123)_
-- **auth**: converge on the uniform HttpOnly cookie session model ([67e2d6c](https://github.com/loghqorg/loghq/commit/67e2d6c)) _(by glennmichael123)_
-- **analytics**: presets-and-calendar reporting-period picker ([cdbaac8](https://github.com/loghqorg/loghq/commit/cdbaac8)) _(by glennmichael123)_
-- **analytics**: report page views to analyticshq ([d6f8450](https://github.com/loghqorg/loghq/commit/d6f8450)) _(by glennmichael123)_
-- **health**: answer /api/health, and fail when a dependency does ([11ce473](https://github.com/loghqorg/loghq/commit/11ce473)) _(by glennmichael123)_
-- **projects**: refuse a second app with a name you already have ([1561996](https://github.com/loghqorg/loghq/commit/1561996)) _(by glennmichael123)_
-- **errors**: set the bughq ingest key ([b885544](https://github.com/loghqorg/loghq/commit/b885544)) _(by glennmichael123)_
-- **errors**: report this app's own errors to bughq ([ed3b019](https://github.com/loghqorg/loghq/commit/ed3b019)) _(by glennmichael123)_
-- **onboarding**: offer Stacks, with a real install rather than fetch ([c4a77ac](https://github.com/loghqorg/loghq/commit/c4a77ac)) _(by glennmichael123)_
-- **settings**: show retention, and report why an archive run did nothing ([b09474e](https://github.com/loghqorg/loghq/commit/b09474e)) _(by Chris)_
-- **analytics**: add the analytics page ([63c39da](https://github.com/loghqorg/loghq/commit/63c39da)) _(by Chris)_
-- **archive**: query the cold tier, and fix the dashboard's Postgres SQL ([a2cdada](https://github.com/loghqorg/loghq/commit/a2cdada)) _(by Chris)_
-- **archive**: export aged log partitions to Parquet, verified before deletion ([b5a195e](https://github.com/loghqorg/loghq/commit/b5a195e)) _(by Chris)_
-- **archive**: plan the DuckDB Parquet cold tier, and declare the binary ([772fc81](https://github.com/loghqorg/loghq/commit/772fc81)) _(by Chris)_
-- **fix**: connect a repository, so a fix can become a pull request ([50bdea4](https://github.com/loghqorg/loghq/commit/50bdea4)) _(by glennmichael123)_ ([stacksjs/stacks#2203](https://github.com/stacksjs/stacks/issues/2203))
-- **brand**: emerald accent, and an og image that is loghq's ([a39422c](https://github.com/loghqorg/loghq/commit/a39422c)) _(by glennmichael123)_
-- **cloud**: attach loghq to the statushq box instead of its own server ([40243ab](https://github.com/loghqorg/loghq/commit/40243ab)) _(by glennmichael123)_ ([stacksjs/ts-cloud#168](https://github.com/stacksjs/ts-cloud/issues/168), [stacksjs/ts-cloud#169](https://github.com/stacksjs/ts-cloud/issues/169))
-- **fix**: "Fix with AI" - root cause and a fix from one log entry ([01de885](https://github.com/loghqorg/loghq/commit/01de885)) _(by glennmichael123)_
-- **forms**: the remaining four forms handle their own POST — the whole app works with JavaScript off ([90006ad](https://github.com/loghqorg/loghq/commit/90006ad)) _(by glennmichael123)_
-- **login**: the sign-in page handles its own POST, so it works with JavaScript off ([62d46ce](https://github.com/loghqorg/loghq/commit/62d46ce)) _(by glennmichael123)_
-- **session**: one auth interceptor, and sign-in goes through useMutation ([b51fedc](https://github.com/loghqorg/loghq/commit/b51fedc)) _(by glennmichael123)_
-- **scripts**: gate chapter 11, including the collision that broke it twice ([a5cf2be](https://github.com/loghqorg/loghq/commit/a5cf2be)) _(by glennmichael123)_
-- **scripts**: typecheck the TypeScript inside .stx files ([d95c69e](https://github.com/loghqorg/loghq/commit/d95c69e)) _(by glennmichael123)_
-- **stores**: add a session store, and correct three shipped type declarations ([864f53b](https://github.com/loghqorg/loghq/commit/864f53b)) _(by glennmichael123)_
-- **seo**: emit BreadcrumbList JSON-LD and make the trails a real list ([14e7365](https://github.com/loghqorg/loghq/commit/14e7365)) _(by glennmichael123)_
-- **logs**: correlate entries by trace_id and request_id ([dcc52fe](https://github.com/loghqorg/loghq/commit/dcc52fe)) _(by glennmichael123)_
-- **landing**: design-taste pass — copy, bento diversity, footer ([bc53eac](https://github.com/loghqorg/loghq/commit/bc53eac)) _(by glennmichael123)_
-- loghq server — log ingest + live stream dashboard ([3f7c9e0](https://github.com/loghqorg/loghq/commit/3f7c9e0)) _(by glennmichael123)_
+- stacks 0.75.602, the framework's confirmation code, and a queue that runs ([d53cdd2](https://github.com/loghqorg/loghq/commit/d53cdd2)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **billing**: enforce the 10,000 line free allowance and add the HQ connect endpoints ([c4f631f](https://github.com/loghqorg/loghq/commit/c4f631f)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **logs**: forward cursor, live tail and read tokens ([1f1abf5](https://github.com/loghqorg/loghq/commit/1f1abf5)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **projects**: redesign signed-out state as a centered hero ([4af1317](https://github.com/loghqorg/loghq/commit/4af1317)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **auth**: let people turn on two-factor from their account page ([f522bd5](https://github.com/loghqorg/loghq/commit/f522bd5)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **mail**: create noreply@loghq.org so the app can send at all ([cb38767](https://github.com/loghqorg/loghq/commit/cb38767)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **a11y**: say an async button is working, not just that it is dead ([74cb0c9](https://github.com/loghqorg/loghq/commit/74cb0c9)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **tokens**: emit this app UI roles as values, not as classes ([dab6dac](https://github.com/loghqorg/loghq/commit/dab6dac)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_
+- **seeders**: seed an owner with a known credential ([7e8aea2](https://github.com/loghqorg/loghq/commit/7e8aea2)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **settings**: adopt the shared Button where it earns it ([6d96297](https://github.com/loghqorg/loghq/commit/6d96297)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#1997](https://github.com/stacksjs/stx/issues/1997), [#37](https://github.com/loghqorg/loghq/issues/37))
+- **ui**: use EmptyState for the two hand-built empty states ([0a1d4a6](https://github.com/loghqorg/loghq/commit/0a1d4a6)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **site**: terms, privacy and security pages, and a way to reach them ([3b909f8](https://github.com/loghqorg/loghq/commit/3b909f8)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: alias the component library's tokens onto this palette ([29405e0](https://github.com/loghqorg/loghq/commit/29405e0)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#1993](https://github.com/stacksjs/stx/issues/1993), [statushqorg/status#20](https://github.com/statushqorg/status/issues/20))
+- **auth**: configure GitHub sign-in credentials ([f73d86b](https://github.com/loghqorg/loghq/commit/f73d86b)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **auth**: converge on the uniform HttpOnly cookie session model ([67e2d6c](https://github.com/loghqorg/loghq/commit/67e2d6c)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **analytics**: presets-and-calendar reporting-period picker ([cdbaac8](https://github.com/loghqorg/loghq/commit/cdbaac8)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **analytics**: report page views to analyticshq ([d6f8450](https://github.com/loghqorg/loghq/commit/d6f8450)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **health**: answer /api/health, and fail when a dependency does ([11ce473](https://github.com/loghqorg/loghq/commit/11ce473)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **projects**: refuse a second app with a name you already have ([1561996](https://github.com/loghqorg/loghq/commit/1561996)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **errors**: set the bughq ingest key ([b885544](https://github.com/loghqorg/loghq/commit/b885544)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **errors**: report this app's own errors to bughq ([ed3b019](https://github.com/loghqorg/loghq/commit/ed3b019)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **onboarding**: offer Stacks, with a real install rather than fetch ([c4a77ac](https://github.com/loghqorg/loghq/commit/c4a77ac)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **settings**: show retention, and report why an archive run did nothing ([b09474e](https://github.com/loghqorg/loghq/commit/b09474e)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **analytics**: add the analytics page ([63c39da](https://github.com/loghqorg/loghq/commit/63c39da)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **archive**: query the cold tier, and fix the dashboard's Postgres SQL ([a2cdada](https://github.com/loghqorg/loghq/commit/a2cdada)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **archive**: export aged log partitions to Parquet, verified before deletion ([b5a195e](https://github.com/loghqorg/loghq/commit/b5a195e)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **archive**: plan the DuckDB Parquet cold tier, and declare the binary ([772fc81](https://github.com/loghqorg/loghq/commit/772fc81)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **fix**: connect a repository, so a fix can become a pull request ([50bdea4](https://github.com/loghqorg/loghq/commit/50bdea4)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2203](https://github.com/stacksjs/stacks/issues/2203))
+- **brand**: emerald accent, and an og image that is loghq's ([a39422c](https://github.com/loghqorg/loghq/commit/a39422c)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **cloud**: attach loghq to the statushq box instead of its own server ([40243ab](https://github.com/loghqorg/loghq/commit/40243ab)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/ts-cloud#168](https://github.com/stacksjs/ts-cloud/issues/168), [stacksjs/ts-cloud#169](https://github.com/stacksjs/ts-cloud/issues/169))
+- **fix**: "Fix with AI" - root cause and a fix from one log entry ([01de885](https://github.com/loghqorg/loghq/commit/01de885)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **forms**: the remaining four forms handle their own POST — the whole app works with JavaScript off ([90006ad](https://github.com/loghqorg/loghq/commit/90006ad)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **login**: the sign-in page handles its own POST, so it works with JavaScript off ([62d46ce](https://github.com/loghqorg/loghq/commit/62d46ce)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **session**: one auth interceptor, and sign-in goes through useMutation ([b51fedc](https://github.com/loghqorg/loghq/commit/b51fedc)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **scripts**: gate chapter 11, including the collision that broke it twice ([a5cf2be](https://github.com/loghqorg/loghq/commit/a5cf2be)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **scripts**: typecheck the TypeScript inside .stx files ([d95c69e](https://github.com/loghqorg/loghq/commit/d95c69e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stores**: add a session store, and correct three shipped type declarations ([864f53b](https://github.com/loghqorg/loghq/commit/864f53b)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **seo**: emit BreadcrumbList JSON-LD and make the trails a real list ([14e7365](https://github.com/loghqorg/loghq/commit/14e7365)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **logs**: correlate entries by trace_id and request_id ([dcc52fe](https://github.com/loghqorg/loghq/commit/dcc52fe)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **landing**: design-taste pass — copy, bento diversity, footer ([bc53eac](https://github.com/loghqorg/loghq/commit/bc53eac)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- loghq server — log ingest + live stream dashboard ([3f7c9e0](https://github.com/loghqorg/loghq/commit/3f7c9e0)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## 🐛 Bug Fixes
 
-- enable chat alerts for opted-in projects ([dd20a53](https://github.com/loghqorg/loghq/commit/dd20a53)) _(by Chris)_
-- **ui**: draw the select caret in the text's colour, clear of the border ([ade6bfe](https://github.com/loghqorg/loghq/commit/ade6bfe)) _(by glennmichael123)_ ([stacksjs/ts-css#45](https://github.com/stacksjs/ts-css/issues/45))
-- signing in from a connect link comes back to it, in the same tab ([a6a6754](https://github.com/loghqorg/loghq/commit/a6a6754)) _(by Chris)_
-- a logo on the sign-in pages, and a button that no longer touches the checkbox ([5022d6f](https://github.com/loghqorg/loghq/commit/5022d6f)) _(by Chris)_
-- **database**: create the webhook dedup and queue worker tables the framework reads (#27) ([b8ec67d](https://github.com/loghqorg/loghq/commit/b8ec67d)) _(by Chris)_ ([#27](https://github.com/loghqorg/loghq/issues/27))
-- **billing**: make the prune, alerts and connect safe to promote ([dc71ee7](https://github.com/loghqorg/loghq/commit/dc71ee7)) _(by Chris)_
-- **a11y**: announce busy state on the 2FA setup cancel button ([c57c643](https://github.com/loghqorg/loghq/commit/c57c643)) _(by glennmichael123)_
-- **test**: boot auto-imports in tests ([68c00c9](https://github.com/loghqorg/loghq/commit/68c00c9)) _(by Chris)_
-- **subscribe**: publish the models the action calls ([6f5a6e1](https://github.com/loghqorg/loghq/commit/6f5a6e1)) _(by glennmichael123)_
-- **auth**: stop offering signed-in controls to signed-out visitors ([a1da80d](https://github.com/loghqorg/loghq/commit/a1da80d)) _(by glennmichael123)_
-- **subscribe**: create the two tables the newsletter form posts into ([cdc433f](https://github.com/loghqorg/loghq/commit/cdc433f)) _(by glennmichael123)_ ([stacksjs/stacks#2220](https://github.com/stacksjs/stacks/issues/2220))
-- **migrations**: let the corpus be read on postgres, deleting nothing ([08888d5](https://github.com/loghqorg/loghq/commit/08888d5)) _(by glennmichael123)_ ([stacksjs/stacks#2382](https://github.com/stacksjs/stacks/issues/2382))
-- **tokens**: read the generated CSS, and record whether dark exists ([4d4b5de](https://github.com/loghqorg/loghq/commit/4d4b5de)) _(by Glenn Michael Torregosa)_
-- **tokens**: strip comments, and name the marketing surface ([7e0a91b](https://github.com/loghqorg/loghq/commit/7e0a91b)) _(by Glenn Michael Torregosa)_
-- **visual**: say why Chrome failed to start, instead of timing out blind ([6e8a309](https://github.com/loghqorg/loghq/commit/6e8a309)) _(by Glenn Michael Torregosa)_
-- **copy**: drop the em-dashes, and gate them in CI ([d9b9dae](https://github.com/loghqorg/loghq/commit/d9b9dae)) _(by Glenn Michael Torregosa)_
-- **seeders**: treat APP_ENV=dev as a local environment ([4b73114](https://github.com/loghqorg/loghq/commit/4b73114)) _(by glennmichael123)_
-- **ci**: validate-ui breakpoint check could not fail ([247d36a](https://github.com/loghqorg/loghq/commit/247d36a)) _(by glennmichael123)_
-- **css**: drop the preflight splitter, and fix what justified it ([604d0a6](https://github.com/loghqorg/loghq/commit/604d0a6)) _(by glennmichael123)_
-- **a11y**: make the account skeleton actually respect reduced motion ([825c101](https://github.com/loghqorg/loghq/commit/825c101)) _(by glennmichael123)_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37), [#37](https://github.com/loghqorg/loghq/issues/37))
-- **theme**: stop fg-soft being a synonym for fg-muted ([4a10452](https://github.com/loghqorg/loghq/commit/4a10452)) _(by glennmichael123)_
-- **ui**: align component theme and mobile subscription layout ([ab3b7fa](https://github.com/loghqorg/loghq/commit/ab3b7fa)) _(by glennmichael123)_
-- **ui**: the analytics page states match the rest of the app ([1e1bb5c](https://github.com/loghqorg/loghq/commit/1e1bb5c)) _(by glennmichael123)_
-- **ui**: a signed-out page is an empty state, not an error ([c32741f](https://github.com/loghqorg/loghq/commit/c32741f)) _(by glennmichael123)_
-- **a11y**: announce new-app and analyze failures to screen readers ([b7f2509](https://github.com/loghqorg/loghq/commit/b7f2509)) _(by glennmichael123)_
-- **a11y**: announce the rest of the auth forms to screen readers ([b118a05](https://github.com/loghqorg/loghq/commit/b118a05)) _(by glennmichael123)_
-- **a11y**: announce sign-in failures to screen readers ([95abba3](https://github.com/loghqorg/loghq/commit/95abba3)) _(by glennmichael123)_
-- **email**: attach mail to the box that actually runs it ([0b0fe08](https://github.com/loghqorg/loghq/commit/0b0fe08)) _(by glennmichael123)_
-- **gates**: start Chrome on CI, and make the serve gate a module ([59f511f](https://github.com/loghqorg/loghq/commit/59f511f)) _(by glennmichael123)_
-- **billing**: install stripe, which the Pro checkout needs ([6d75485](https://github.com/loghqorg/loghq/commit/6d75485)) _(by Chris)_
-- **auth**: point the OAuth callback defaults at the real route ([f445df6](https://github.com/loghqorg/loghq/commit/f445df6)) _(by glennmichael123)_
-- **auth**: hyphens not em-dashes in 2FA sign-in error copy ([cdc96a3](https://github.com/loghqorg/loghq/commit/cdc96a3)) _(by glennmichael123)_
-- **ui**: bound the mobile menu to the visible viewport ([81f5890](https://github.com/loghqorg/loghq/commit/81f5890)) _(by glennmichael123)_
-- **ci**: update labeler v6 configuration ([9824fc5](https://github.com/loghqorg/loghq/commit/9824fc5)) _(by glennmichael123)_
-- **deps**: pin bun-query-builder ([37e97e5](https://github.com/loghqorg/loghq/commit/37e97e5)) _(by glennmichael123)_
-- **onboarding**: make the setup snippets true, and make them compile ([b686974](https://github.com/loghqorg/loghq/commit/b686974)) _(by glennmichael123)_
-- **nav**: breadcrumbs did a full page reload ([37cd032](https://github.com/loghqorg/loghq/commit/37cd032)) _(by glennmichael123)_
-- **archive**: delete a project's archived Parquet when the project is deleted ([1d48a0e](https://github.com/loghqorg/loghq/commit/1d48a0e)) _(by Chris)_
-- **archive**: read the query result when the preamble printed one first ([f378e76](https://github.com/loghqorg/loghq/commit/f378e76)) _(by Chris)_
-- **archive**: load the json extension, without which every export failed ([34e6266](https://github.com/loghqorg/loghq/commit/34e6266)) _(by Chris)_
-- **sql**: search the log stream in a dialect SQLite accepts ([481d7d7](https://github.com/loghqorg/loghq/commit/481d7d7)) _(by Chris)_
-- **sql**: write timestamps in a dialect SQLite accepts ([c441637](https://github.com/loghqorg/loghq/commit/c441637)) _(by glennmichael123)_
-- **cloud**: keep the migration snapshot across releases ([297bfc7](https://github.com/loghqorg/loghq/commit/297bfc7)) _(by glennmichael123)_
-- **migrations**: settle the spurious destructive diff on projects ([e9ccd8b](https://github.com/loghqorg/loghq/commit/e9ccd8b)) _(by glennmichael123)_
-- **deps**: pin @stacksjs/stx 0.2.198 so login can set a cookie ([378d4b8](https://github.com/loghqorg/loghq/commit/378d4b8)) _(by glennmichael123)_
-- **migrations**: make the corpus runnable on sqlite ([4820df4](https://github.com/loghqorg/loghq/commit/4820df4)) _(by glennmichael123)_ ([stacksjs/stacks#2346](https://github.com/stacksjs/stacks/issues/2346))
-- **cloud**: use SQLite, and keep the file across releases ([6bb9132](https://github.com/loghqorg/loghq/commit/6bb9132)) _(by glennmichael123)_
-- **cloud**: name the API site `api` so the deploy recognises it ([375aff2](https://github.com/loghqorg/loghq/commit/375aff2)) _(by glennmichael123)_
-- **env**: drop the plaintext empty values that triggered a key rewrite ([0850430](https://github.com/loghqorg/loghq/commit/0850430)) _(by glennmichael123)_
-- **cloud**: resolve the Hetzner token through config, not process.env ([24d5897](https://github.com/loghqorg/loghq/commit/24d5897)) _(by glennmichael123)_
+- enable chat alerts for opted-in projects ([dd20a53](https://github.com/loghqorg/loghq/commit/dd20a53)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **ui**: draw the select caret in the text's colour, clear of the border ([ade6bfe](https://github.com/loghqorg/loghq/commit/ade6bfe)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/ts-css#45](https://github.com/stacksjs/ts-css/issues/45))
+- signing in from a connect link comes back to it, in the same tab ([a6a6754](https://github.com/loghqorg/loghq/commit/a6a6754)) _(by [Chris](https://github.com/chrisbbreuer))_
+- a logo on the sign-in pages, and a button that no longer touches the checkbox ([5022d6f](https://github.com/loghqorg/loghq/commit/5022d6f)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **database**: create the webhook dedup and queue worker tables the framework reads (#27) ([b8ec67d](https://github.com/loghqorg/loghq/commit/b8ec67d)) _(by [Chris](https://github.com/chrisbbreuer))_ ([#27](https://github.com/loghqorg/loghq/issues/27))
+- **billing**: make the prune, alerts and connect safe to promote ([dc71ee7](https://github.com/loghqorg/loghq/commit/dc71ee7)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **a11y**: announce busy state on the 2FA setup cancel button ([c57c643](https://github.com/loghqorg/loghq/commit/c57c643)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **test**: boot auto-imports in tests ([68c00c9](https://github.com/loghqorg/loghq/commit/68c00c9)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **subscribe**: publish the models the action calls ([6f5a6e1](https://github.com/loghqorg/loghq/commit/6f5a6e1)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **auth**: stop offering signed-in controls to signed-out visitors ([a1da80d](https://github.com/loghqorg/loghq/commit/a1da80d)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **subscribe**: create the two tables the newsletter form posts into ([cdc433f](https://github.com/loghqorg/loghq/commit/cdc433f)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2220](https://github.com/stacksjs/stacks/issues/2220))
+- **migrations**: let the corpus be read on postgres, deleting nothing ([08888d5](https://github.com/loghqorg/loghq/commit/08888d5)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2382](https://github.com/stacksjs/stacks/issues/2382))
+- **tokens**: read the generated CSS, and record whether dark exists ([4d4b5de](https://github.com/loghqorg/loghq/commit/4d4b5de)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_
+- **tokens**: strip comments, and name the marketing surface ([7e0a91b](https://github.com/loghqorg/loghq/commit/7e0a91b)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_
+- **visual**: say why Chrome failed to start, instead of timing out blind ([6e8a309](https://github.com/loghqorg/loghq/commit/6e8a309)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_
+- **copy**: drop the em-dashes, and gate them in CI ([d9b9dae](https://github.com/loghqorg/loghq/commit/d9b9dae)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_
+- **seeders**: treat APP_ENV=dev as a local environment ([4b73114](https://github.com/loghqorg/loghq/commit/4b73114)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ci**: validate-ui breakpoint check could not fail ([247d36a](https://github.com/loghqorg/loghq/commit/247d36a)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: drop the preflight splitter, and fix what justified it ([604d0a6](https://github.com/loghqorg/loghq/commit/604d0a6)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **a11y**: make the account skeleton actually respect reduced motion ([825c101](https://github.com/loghqorg/loghq/commit/825c101)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37), [#37](https://github.com/loghqorg/loghq/issues/37))
+- **theme**: stop fg-soft being a synonym for fg-muted ([4a10452](https://github.com/loghqorg/loghq/commit/4a10452)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: align component theme and mobile subscription layout ([ab3b7fa](https://github.com/loghqorg/loghq/commit/ab3b7fa)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: the analytics page states match the rest of the app ([1e1bb5c](https://github.com/loghqorg/loghq/commit/1e1bb5c)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: a signed-out page is an empty state, not an error ([c32741f](https://github.com/loghqorg/loghq/commit/c32741f)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **a11y**: announce new-app and analyze failures to screen readers ([b7f2509](https://github.com/loghqorg/loghq/commit/b7f2509)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **a11y**: announce the rest of the auth forms to screen readers ([b118a05](https://github.com/loghqorg/loghq/commit/b118a05)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **a11y**: announce sign-in failures to screen readers ([95abba3](https://github.com/loghqorg/loghq/commit/95abba3)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **email**: attach mail to the box that actually runs it ([0b0fe08](https://github.com/loghqorg/loghq/commit/0b0fe08)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **gates**: start Chrome on CI, and make the serve gate a module ([59f511f](https://github.com/loghqorg/loghq/commit/59f511f)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **billing**: install stripe, which the Pro checkout needs ([6d75485](https://github.com/loghqorg/loghq/commit/6d75485)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **auth**: point the OAuth callback defaults at the real route ([f445df6](https://github.com/loghqorg/loghq/commit/f445df6)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **auth**: hyphens not em-dashes in 2FA sign-in error copy ([cdc96a3](https://github.com/loghqorg/loghq/commit/cdc96a3)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: bound the mobile menu to the visible viewport ([81f5890](https://github.com/loghqorg/loghq/commit/81f5890)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ci**: update labeler v6 configuration ([9824fc5](https://github.com/loghqorg/loghq/commit/9824fc5)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: pin bun-query-builder ([37e97e5](https://github.com/loghqorg/loghq/commit/37e97e5)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **onboarding**: make the setup snippets true, and make them compile ([b686974](https://github.com/loghqorg/loghq/commit/b686974)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **nav**: breadcrumbs did a full page reload ([37cd032](https://github.com/loghqorg/loghq/commit/37cd032)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **archive**: delete a project's archived Parquet when the project is deleted ([1d48a0e](https://github.com/loghqorg/loghq/commit/1d48a0e)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **archive**: read the query result when the preamble printed one first ([f378e76](https://github.com/loghqorg/loghq/commit/f378e76)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **archive**: load the json extension, without which every export failed ([34e6266](https://github.com/loghqorg/loghq/commit/34e6266)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **sql**: search the log stream in a dialect SQLite accepts ([481d7d7](https://github.com/loghqorg/loghq/commit/481d7d7)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **sql**: write timestamps in a dialect SQLite accepts ([c441637](https://github.com/loghqorg/loghq/commit/c441637)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **cloud**: keep the migration snapshot across releases ([297bfc7](https://github.com/loghqorg/loghq/commit/297bfc7)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **migrations**: settle the spurious destructive diff on projects ([e9ccd8b](https://github.com/loghqorg/loghq/commit/e9ccd8b)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: pin @stacksjs/stx 0.2.198 so login can set a cookie ([378d4b8](https://github.com/loghqorg/loghq/commit/378d4b8)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **migrations**: make the corpus runnable on sqlite ([4820df4](https://github.com/loghqorg/loghq/commit/4820df4)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2346](https://github.com/stacksjs/stacks/issues/2346))
+- **cloud**: use SQLite, and keep the file across releases ([6bb9132](https://github.com/loghqorg/loghq/commit/6bb9132)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **cloud**: name the API site `api` so the deploy recognises it ([375aff2](https://github.com/loghqorg/loghq/commit/375aff2)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **env**: drop the plaintext empty values that triggered a key rewrite ([0850430](https://github.com/loghqorg/loghq/commit/0850430)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **cloud**: resolve the Hetzner token through config, not process.env ([24d5897](https://github.com/loghqorg/loghq/commit/24d5897)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## ⚡ Performance Improvements
 
-- **archive**: stream the staged day, and stop counting per delete batch ([fb75146](https://github.com/loghqorg/loghq/commit/fb75146)) _(by Chris)_
+- **archive**: stream the staged day, and stop counting per delete batch ([fb75146](https://github.com/loghqorg/loghq/commit/fb75146)) _(by [Chris](https://github.com/chrisbbreuer))_
 
 ## ♻️ Code Refactoring
 
-- a read key belongs to the project, as a Stacks token ([11ae8bb](https://github.com/loghqorg/loghq/commit/11ae8bb)) _(by Chris)_
-- a read token is a Stacks personal access token, not a table of its own ([7fb86d5](https://github.com/loghqorg/loghq/commit/7fb86d5)) _(by Chris)_
-- the confirmation code comes from @stacksjs/hq, not a copy of it ([6ff9136](https://github.com/loghqorg/loghq/commit/6ff9136)) _(by Chris)_
-- **middleware**: drop redundant request-marker casts in Auth ([d4817dc](https://github.com/loghqorg/loghq/commit/d4817dc)) _(by glennmichael123)_
-- **css**: scope the marketing sheet to its layout group ([369f3cf](https://github.com/loghqorg/loghq/commit/369f3cf)) _(by glennmichael123)_
-- **css**: give settings.stx a button vocabulary ([8f7be2f](https://github.com/loghqorg/loghq/commit/8f7be2f)) _(by glennmichael123)_
-- **css**: move the tokens and app chrome into preflights ([dd11ac6](https://github.com/loghqorg/loghq/commit/dd11ac6)) _(by glennmichael123)_ ([#1867](https://github.com/loghqorg/loghq/issues/1867))
-- **css**: move the date-range picker stylesheet into the config ([71689c4](https://github.com/loghqorg/loghq/commit/71689c4)) _(by glennmichael123)_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37))
-- **ui**: give the inline form notice one definition ([87451fe](https://github.com/loghqorg/loghq/commit/87451fe)) _(by glennmichael123)_
-- **ui**: move the marketing breadcrumbs onto the shared Breadcrumb ([de9edc1](https://github.com/loghqorg/loghq/commit/de9edc1)) _(by glennmichael123)_
-- **ui**: use shared auth submit buttons ([aa2921d](https://github.com/loghqorg/loghq/commit/aa2921d)) _(by glennmichael123)_
-- **picker**: converge on the shared HQ date picker core ([5ca4259](https://github.com/loghqorg/loghq/commit/5ca4259)) _(by glennmichael123)_
-- **actions**: move the auth cookie helper into Support ([8471adb](https://github.com/loghqorg/loghq/commit/8471adb)) _(by glennmichael123)_
-- **config**: use stx.ts, the name the framework asks for ([d90878a](https://github.com/loghqorg/loghq/commit/d90878a)) _(by glennmichael123)_
-- **forms**: every auth form goes through useMutation, and the bearer header is gone from the call sites ([e4d66fc](https://github.com/loghqorg/loghq/commit/e4d66fc)) _(by glennmichael123)_
-- **dashboard**: severity is a token and a data attribute, not a hex literal in a style attribute ([7d82608](https://github.com/loghqorg/loghq/commit/7d82608)) _(by glennmichael123)_
-- **views**: static imports where they are safe, and keep the db handle off the bridge ([80e7595](https://github.com/loghqorg/loghq/commit/80e7595)) _(by glennmichael123)_
-- **views**: read request state from context locals, not the ambient global ([6ddb001](https://github.com/loghqorg/loghq/commit/6ddb001)) _(by glennmichael123)_
-- **views**: declare the server -> client payload instead of hand-encoding it ([3fa5610](https://github.com/loghqorg/loghq/commit/3fa5610)) _(by glennmichael123)_
-- **session**: call useCookie bare, now that stx gives stores the preamble ([abc5a4c](https://github.com/loghqorg/loghq/commit/abc5a4c)) _(by glennmichael123)_
-- **views**: x-tooltip for hover help, <Icon> for library icons ([a3cff63](https://github.com/loghqorg/loghq/commit/a3cff63)) _(by glennmichael123)_
-- **views**: retire the last DOM-0 handler and the hand-carried ordinal ([e92f5e5](https://github.com/loghqorg/loghq/commit/e92f5e5)) _(by glennmichael123)_ ([#1806](https://github.com/loghqorg/loghq/issues/1806))
-- **types**: retire three type shims stx fixed upstream ([d7fb42e](https://github.com/loghqorg/loghq/commit/d7fb42e)) _(by glennmichael123)_ ([#1807](https://github.com/loghqorg/loghq/issues/1807), [#1808](https://github.com/loghqorg/loghq/issues/1808))
-- **views**: bind every page to its layout explicitly ([428268f](https://github.com/loghqorg/loghq/commit/428268f)) _(by glennmichael123)_
-- **css**: convert the last convertible inline styles ([6b560b4](https://github.com/loghqorg/loghq/commit/6b560b4)) _(by glennmichael123)_
-- **css**: convert dashboard — no <style> block left in resources/ ([11ff4fa](https://github.com/loghqorg/loghq/commit/11ff4fa)) _(by glennmichael123)_
-- **css**: convert settings, add public/app-chrome.css ([ec80df2](https://github.com/loghqorg/loghq/commit/ec80df2)) _(by glennmichael123)_
-- **css**: convert SiteNav, move the mega menu to marketing.css ([66ecc63](https://github.com/loghqorg/loghq/commit/66ecc63)) _(by glennmichael123)_
-- **css**: convert pricing, and drop its last inline style ([064fe9f](https://github.com/loghqorg/loghq/commit/064fe9f)) _(by glennmichael123)_
-- **css**: convert account and projects/index ([4e14d7f](https://github.com/loghqorg/loghq/commit/4e14d7f)) _(by glennmichael123)_
-- **css**: convert index and SiteFooter, add the site's two breakpoints ([dfcc45e](https://github.com/loghqorg/loghq/commit/dfcc45e)) _(by glennmichael123)_
-- **css**: collapse the shared auth-page CSS into Crosswind shortcuts ([fdca83b](https://github.com/loghqorg/loghq/commit/fdca83b)) _(by glennmichael123)_
-- **css**: drop the <style> block from the eight compare pages ([cd11640](https://github.com/loghqorg/loghq/commit/cd11640)) _(by glennmichael123)_
-- **css**: convert the app-page inline styles, promote the status tokens ([1a6c544](https://github.com/loghqorg/loghq/commit/1a6c544)) _(by glennmichael123)_
-- **css**: convert the static inline styles to utilities ([a2431a0](https://github.com/loghqorg/loghq/commit/a2431a0)) _(by glennmichael123)_
-- **css**: declare the design tokens once ([0f97cce](https://github.com/loghqorg/loghq/commit/0f97cce)) _(by glennmichael123)_
-- **stores**: fetch the viewer once, in the session store ([7f77f3e](https://github.com/loghqorg/loghq/commit/7f77f3e)) _(by glennmichael123)_
-- **stx**: finish the DOM-guard burndown and enforce it per file ([8ef6096](https://github.com/loghqorg/loghq/commit/8ef6096)) _(by glennmichael123)_
-- **stx**: route navigation, timers and listeners through the runtime ([aecf182](https://github.com/loghqorg/loghq/commit/aecf182)) _(by glennmichael123)_
-- **stx**: make the session cookie the single source of truth ([cf22b0f](https://github.com/loghqorg/loghq/commit/cf22b0f)) _(by glennmichael123)_
-- **types**: annotate every parameter and return in .stx script blocks ([3c5abcc](https://github.com/loghqorg/loghq/commit/3c5abcc)) _(by glennmichael123)_
-- **types**: give the server blocks real types ([ba12542](https://github.com/loghqorg/loghq/commit/ba12542)) _(by glennmichael123)_
-- **stx**: turn off interceptAllLinks ([c974a37](https://github.com/loghqorg/loghq/commit/c974a37)) _(by glennmichael123)_
-- **stx**: convert internal anchors to StxLink ([72f0233](https://github.com/loghqorg/loghq/commit/72f0233)) _(by glennmichael123)_
-- **stx**: give every page one source of SEO truth ([531fccb](https://github.com/loghqorg/loghq/commit/531fccb)) _(by glennmichael123)_
-- **stx**: give the app one document shell and one layout per group ([d716b04](https://github.com/loghqorg/loghq/commit/d716b04)) _(by glennmichael123)_
-- **stx**: pin the project topology and turn on the guards ([df74cc9](https://github.com/loghqorg/loghq/commit/df74cc9)) _(by glennmichael123)_
-- **styles**: register Crosswind theme tokens, convert inline styles to utilities ([41dfb4b](https://github.com/loghqorg/loghq/commit/41dfb4b)) _(by glennmichael123)_
+- a read key belongs to the project, as a Stacks token ([11ae8bb](https://github.com/loghqorg/loghq/commit/11ae8bb)) _(by [Chris](https://github.com/chrisbbreuer))_
+- a read token is a Stacks personal access token, not a table of its own ([7fb86d5](https://github.com/loghqorg/loghq/commit/7fb86d5)) _(by [Chris](https://github.com/chrisbbreuer))_
+- the confirmation code comes from @stacksjs/hq, not a copy of it ([6ff9136](https://github.com/loghqorg/loghq/commit/6ff9136)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **middleware**: drop redundant request-marker casts in Auth ([d4817dc](https://github.com/loghqorg/loghq/commit/d4817dc)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: scope the marketing sheet to its layout group ([369f3cf](https://github.com/loghqorg/loghq/commit/369f3cf)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: give settings.stx a button vocabulary ([8f7be2f](https://github.com/loghqorg/loghq/commit/8f7be2f)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: move the tokens and app chrome into preflights ([dd11ac6](https://github.com/loghqorg/loghq/commit/dd11ac6)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([#1867](https://github.com/loghqorg/loghq/issues/1867))
+- **css**: move the date-range picker stylesheet into the config ([71689c4](https://github.com/loghqorg/loghq/commit/71689c4)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37))
+- **ui**: give the inline form notice one definition ([87451fe](https://github.com/loghqorg/loghq/commit/87451fe)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: move the marketing breadcrumbs onto the shared Breadcrumb ([de9edc1](https://github.com/loghqorg/loghq/commit/de9edc1)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: use shared auth submit buttons ([aa2921d](https://github.com/loghqorg/loghq/commit/aa2921d)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **picker**: converge on the shared HQ date picker core ([5ca4259](https://github.com/loghqorg/loghq/commit/5ca4259)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **actions**: move the auth cookie helper into Support ([8471adb](https://github.com/loghqorg/loghq/commit/8471adb)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **config**: use stx.ts, the name the framework asks for ([d90878a](https://github.com/loghqorg/loghq/commit/d90878a)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **forms**: every auth form goes through useMutation, and the bearer header is gone from the call sites ([e4d66fc](https://github.com/loghqorg/loghq/commit/e4d66fc)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **dashboard**: severity is a token and a data attribute, not a hex literal in a style attribute ([7d82608](https://github.com/loghqorg/loghq/commit/7d82608)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **views**: static imports where they are safe, and keep the db handle off the bridge ([80e7595](https://github.com/loghqorg/loghq/commit/80e7595)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **views**: read request state from context locals, not the ambient global ([6ddb001](https://github.com/loghqorg/loghq/commit/6ddb001)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **views**: declare the server -> client payload instead of hand-encoding it ([3fa5610](https://github.com/loghqorg/loghq/commit/3fa5610)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **session**: call useCookie bare, now that stx gives stores the preamble ([abc5a4c](https://github.com/loghqorg/loghq/commit/abc5a4c)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **views**: x-tooltip for hover help, <Icon> for library icons ([a3cff63](https://github.com/loghqorg/loghq/commit/a3cff63)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **views**: retire the last DOM-0 handler and the hand-carried ordinal ([e92f5e5](https://github.com/loghqorg/loghq/commit/e92f5e5)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([#1806](https://github.com/loghqorg/loghq/issues/1806))
+- **types**: retire three type shims stx fixed upstream ([d7fb42e](https://github.com/loghqorg/loghq/commit/d7fb42e)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([#1807](https://github.com/loghqorg/loghq/issues/1807), [#1808](https://github.com/loghqorg/loghq/issues/1808))
+- **views**: bind every page to its layout explicitly ([428268f](https://github.com/loghqorg/loghq/commit/428268f)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert the last convertible inline styles ([6b560b4](https://github.com/loghqorg/loghq/commit/6b560b4)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert dashboard — no <style> block left in resources/ ([11ff4fa](https://github.com/loghqorg/loghq/commit/11ff4fa)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert settings, add public/app-chrome.css ([ec80df2](https://github.com/loghqorg/loghq/commit/ec80df2)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert SiteNav, move the mega menu to marketing.css ([66ecc63](https://github.com/loghqorg/loghq/commit/66ecc63)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert pricing, and drop its last inline style ([064fe9f](https://github.com/loghqorg/loghq/commit/064fe9f)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert account and projects/index ([4e14d7f](https://github.com/loghqorg/loghq/commit/4e14d7f)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert index and SiteFooter, add the site's two breakpoints ([dfcc45e](https://github.com/loghqorg/loghq/commit/dfcc45e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: collapse the shared auth-page CSS into Crosswind shortcuts ([fdca83b](https://github.com/loghqorg/loghq/commit/fdca83b)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: drop the <style> block from the eight compare pages ([cd11640](https://github.com/loghqorg/loghq/commit/cd11640)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert the app-page inline styles, promote the status tokens ([1a6c544](https://github.com/loghqorg/loghq/commit/1a6c544)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: convert the static inline styles to utilities ([a2431a0](https://github.com/loghqorg/loghq/commit/a2431a0)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **css**: declare the design tokens once ([0f97cce](https://github.com/loghqorg/loghq/commit/0f97cce)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stores**: fetch the viewer once, in the session store ([7f77f3e](https://github.com/loghqorg/loghq/commit/7f77f3e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: finish the DOM-guard burndown and enforce it per file ([8ef6096](https://github.com/loghqorg/loghq/commit/8ef6096)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: route navigation, timers and listeners through the runtime ([aecf182](https://github.com/loghqorg/loghq/commit/aecf182)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: make the session cookie the single source of truth ([cf22b0f](https://github.com/loghqorg/loghq/commit/cf22b0f)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **types**: annotate every parameter and return in .stx script blocks ([3c5abcc](https://github.com/loghqorg/loghq/commit/3c5abcc)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **types**: give the server blocks real types ([ba12542](https://github.com/loghqorg/loghq/commit/ba12542)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: turn off interceptAllLinks ([c974a37](https://github.com/loghqorg/loghq/commit/c974a37)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: convert internal anchors to StxLink ([72f0233](https://github.com/loghqorg/loghq/commit/72f0233)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: give every page one source of SEO truth ([531fccb](https://github.com/loghqorg/loghq/commit/531fccb)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: give the app one document shell and one layout per group ([d716b04](https://github.com/loghqorg/loghq/commit/d716b04)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: pin the project topology and turn on the guards ([df74cc9](https://github.com/loghqorg/loghq/commit/df74cc9)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **styles**: register Crosswind theme tokens, convert inline styles to utilities ([41dfb4b](https://github.com/loghqorg/loghq/commit/41dfb4b)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## 📝 Documentation
 
-- **ui**: say the select caret shipped in ts-css 0.3.28 ([6068e42](https://github.com/loghqorg/loghq/commit/6068e42)) _(by glennmichael123)_
-- **ci**: --lib may be repeated, so the migration need not use one file ([8f42159](https://github.com/loghqorg/loghq/commit/8f42159)) _(by glennmichael123)_ ([#16](https://github.com/loghqorg/loghq/issues/16), [stacksjs/stx#1926](https://github.com/stacksjs/stx/issues/1926))
-- **site-mode**: mark the bypass script, and note that nothing loads it ([b84a39c](https://github.com/loghqorg/loghq/commit/b84a39c)) _(by glennmichael123)_
-- **stx**: the x-tooltip crash is fixed, the silence is not ([cd21919](https://github.com/loghqorg/loghq/commit/cd21919)) _(by glennmichael123)_ ([stacksjs/stx#2077](https://github.com/stacksjs/stx/issues/2077))
-- **css**: the picker comment gave a fixed defect as its reason ([792c918](https://github.com/loghqorg/loghq/commit/792c918)) _(by glennmichael123)_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37))
-- **footer**: correct what crosswind actually cannot do here ([d9a0f3e](https://github.com/loghqorg/loghq/commit/d9a0f3e)) _(by glennmichael123)_
-- **partials**: the reason this is not <Breadcrumb> was stale ([8ed0bc1](https://github.com/loghqorg/loghq/commit/8ed0bc1)) _(by glennmichael123)_
-- **auth**: point the cookie-helper references at its new home ([7c603cf](https://github.com/loghqorg/loghq/commit/7c603cf)) _(by glennmichael123)_
-- replace framework manual with LogHQ guide ([24ab485](https://github.com/loghqorg/loghq/commit/24ab485)) _(by glennmichael123)_
-- **archive**: correct the claim of a second storage bug, and link the fix ([9cfd507](https://github.com/loghqorg/loghq/commit/9cfd507)) _(by Chris)_
-- **archive**: replace the plan with what shipped and what is unproven ([a4853bc](https://github.com/loghqorg/loghq/commit/a4853bc)) _(by Chris)_
-- **deploy**: correct the shared-box port table ([095eb73](https://github.com/loghqorg/loghq/commit/095eb73)) _(by glennmichael123)_
-- **ci**: the deploy header still described a dedicated box ([a041280](https://github.com/loghqorg/loghq/commit/a041280)) _(by glennmichael123)_
-- a deployment reference that matches the Hetzner reality ([9c3b1a0](https://github.com/loghqorg/loghq/commit/9c3b1a0)) _(by glennmichael123)_
-- **views**: drop three comments the useMutation work made false ([25c25ee](https://github.com/loghqorg/loghq/commit/25c25ee)) _(by glennmichael123)_
-- **skills**: correct the browser-composables section ([b6c7800](https://github.com/loghqorg/loghq/commit/b6c7800)) _(by glennmichael123)_ ([stacksjs/stx#1797](https://github.com/stacksjs/stx/issues/1797))
-- reposition README from error tracking to log management ([386a0d4](https://github.com/loghqorg/loghq/commit/386a0d4)) _(by glennmichael123)_
+- **ui**: say the select caret shipped in ts-css 0.3.28 ([6068e42](https://github.com/loghqorg/loghq/commit/6068e42)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ci**: --lib may be repeated, so the migration need not use one file ([8f42159](https://github.com/loghqorg/loghq/commit/8f42159)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([#16](https://github.com/loghqorg/loghq/issues/16), [stacksjs/stx#1926](https://github.com/stacksjs/stx/issues/1926))
+- **site-mode**: mark the bypass script, and note that nothing loads it ([b84a39c](https://github.com/loghqorg/loghq/commit/b84a39c)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: the x-tooltip crash is fixed, the silence is not ([cd21919](https://github.com/loghqorg/loghq/commit/cd21919)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#2077](https://github.com/stacksjs/stx/issues/2077))
+- **css**: the picker comment gave a fixed defect as its reason ([792c918](https://github.com/loghqorg/loghq/commit/792c918)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37))
+- **footer**: correct what crosswind actually cannot do here ([d9a0f3e](https://github.com/loghqorg/loghq/commit/d9a0f3e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **partials**: the reason this is not <Breadcrumb> was stale ([8ed0bc1](https://github.com/loghqorg/loghq/commit/8ed0bc1)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **auth**: point the cookie-helper references at its new home ([7c603cf](https://github.com/loghqorg/loghq/commit/7c603cf)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- replace framework manual with LogHQ guide ([24ab485](https://github.com/loghqorg/loghq/commit/24ab485)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **archive**: correct the claim of a second storage bug, and link the fix ([9cfd507](https://github.com/loghqorg/loghq/commit/9cfd507)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **archive**: replace the plan with what shipped and what is unproven ([a4853bc](https://github.com/loghqorg/loghq/commit/a4853bc)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **deploy**: correct the shared-box port table ([095eb73](https://github.com/loghqorg/loghq/commit/095eb73)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ci**: the deploy header still described a dedicated box ([a041280](https://github.com/loghqorg/loghq/commit/a041280)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- a deployment reference that matches the Hetzner reality ([9c3b1a0](https://github.com/loghqorg/loghq/commit/9c3b1a0)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **views**: drop three comments the useMutation work made false ([25c25ee](https://github.com/loghqorg/loghq/commit/25c25ee)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **skills**: correct the browser-composables section ([b6c7800](https://github.com/loghqorg/loghq/commit/b6c7800)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#1797](https://github.com/stacksjs/stx/issues/1797))
+- reposition README from error tracking to log management ([386a0d4](https://github.com/loghqorg/loghq/commit/386a0d4)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## 💄 Styles
 
-- **app**: one content measure per kind of page, instead of four per four pages ([ac7362d](https://github.com/loghqorg/loghq/commit/ac7362d)) _(by glennmichael123)_
-- clear the pickier backlog — 266 warnings to 0 ([be12fa7](https://github.com/loghqorg/loghq/commit/be12fa7)) _(by glennmichael123)_
-- apply pickier formatting ([858aeff](https://github.com/loghqorg/loghq/commit/858aeff)) _(by glennmichael123)_
-- **dashboard**: convert leftover divider to bg-line utility ([feb66fb](https://github.com/loghqorg/loghq/commit/feb66fb)) _(by glennmichael123)_
-- **dashboard**: redesign polish, select-chevron inset, token utilities ([1e16e90](https://github.com/loghqorg/loghq/commit/1e16e90)) _(by glennmichael123)_
-- **dashboard**: indigo chrome accent, distinct from severity reds ([20f40ed](https://github.com/loghqorg/loghq/commit/20f40ed)) _(by glennmichael123)_
+- **app**: one content measure per kind of page, instead of four per four pages ([ac7362d](https://github.com/loghqorg/loghq/commit/ac7362d)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- clear the pickier backlog — 266 warnings to 0 ([be12fa7](https://github.com/loghqorg/loghq/commit/be12fa7)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- apply pickier formatting ([858aeff](https://github.com/loghqorg/loghq/commit/858aeff)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **dashboard**: convert leftover divider to bg-line utility ([feb66fb](https://github.com/loghqorg/loghq/commit/feb66fb)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **dashboard**: redesign polish, select-chevron inset, token utilities ([1e16e90](https://github.com/loghqorg/loghq/commit/1e16e90)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **dashboard**: indigo chrome accent, distinct from severity reds ([20f40ed](https://github.com/loghqorg/loghq/commit/20f40ed)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## ✅ Tests
 
-- **sql-dialect**: keep the sqlite-default case off the local .env ([2d49a76](https://github.com/loghqorg/loghq/commit/2d49a76)) _(by glennmichael123)_
-- **stx**: gate rule 8 on every client block, not the sampled ones ([501494a](https://github.com/loghqorg/loghq/commit/501494a)) _(by glennmichael123)_
-- **auth**: gate the signed-in controls so they cannot drift back ([ea5243e](https://github.com/loghqorg/loghq/commit/ea5243e)) _(by glennmichael123)_
-- **smoke**: check the subscribe endpoint, a database read in disguise ([d90bfb5](https://github.com/loghqorg/loghq/commit/d90bfb5)) _(by glennmichael123)_
-- **validate-ui**: gate inline style declarations (stx-standards 11.5) ([f910a1c](https://github.com/loghqorg/loghq/commit/f910a1c)) _(by Glenn Michael Torregosa)_
-- **e2e**: isolate mutating runs and account cleanup ([527fa0e](https://github.com/loghqorg/loghq/commit/527fa0e)) _(by glennmichael123)_
-- **serve**: gate deploys on the serve path rendering components ([3b117f2](https://github.com/loghqorg/loghq/commit/3b117f2)) _(by glennmichael123)_ ([stacksjs/stx#2037](https://github.com/stacksjs/stx/issues/2037))
-- **smoke**: fail when a served page ships unresolved stx expressions ([a0e7899](https://github.com/loghqorg/loghq/commit/a0e7899)) _(by glennmichael123)_ ([stacksjs/stx#2037](https://github.com/stacksjs/stx/issues/2037))
-- **sdk**: pin ingest wire compatibility ([f4a8430](https://github.com/loghqorg/loghq/commit/f4a8430)) _(by glennmichael123)_
-- **ui**: validate SSR visual contracts ([8438ade](https://github.com/loghqorg/loghq/commit/8438ade)) _(by glennmichael123)_
-- add static accessibility contracts ([2ac8644](https://github.com/loghqorg/loghq/commit/2ac8644)) _(by glennmichael123)_
-- add deterministic product state fixtures ([d1aba3e](https://github.com/loghqorg/loghq/commit/d1aba3e)) _(by glennmichael123)_
-- harden archived log correlation and alerts ([138ba99](https://github.com/loghqorg/loghq/commit/138ba99)) _(by glennmichael123)_
-- **archive**: verify TLS and both URL styles, and support an internal CA ([ebb75ba](https://github.com/loghqorg/loghq/commit/ebb75ba)) _(by Chris)_
-- an end-to-end suite for the flows that had none ([7b56947](https://github.com/loghqorg/loghq/commit/7b56947)) _(by glennmichael123)_
-- drop fingerprint test (grouping domain removed for loghq) ([4b5e8f5](https://github.com/loghqorg/loghq/commit/4b5e8f5)) _(by glennmichael123)_
+- **sql-dialect**: keep the sqlite-default case off the local .env ([2d49a76](https://github.com/loghqorg/loghq/commit/2d49a76)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: gate rule 8 on every client block, not the sampled ones ([501494a](https://github.com/loghqorg/loghq/commit/501494a)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **auth**: gate the signed-in controls so they cannot drift back ([ea5243e](https://github.com/loghqorg/loghq/commit/ea5243e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **smoke**: check the subscribe endpoint, a database read in disguise ([d90bfb5](https://github.com/loghqorg/loghq/commit/d90bfb5)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **validate-ui**: gate inline style declarations (stx-standards 11.5) ([f910a1c](https://github.com/loghqorg/loghq/commit/f910a1c)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_
+- **e2e**: isolate mutating runs and account cleanup ([527fa0e](https://github.com/loghqorg/loghq/commit/527fa0e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **serve**: gate deploys on the serve path rendering components ([3b117f2](https://github.com/loghqorg/loghq/commit/3b117f2)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#2037](https://github.com/stacksjs/stx/issues/2037))
+- **smoke**: fail when a served page ships unresolved stx expressions ([a0e7899](https://github.com/loghqorg/loghq/commit/a0e7899)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#2037](https://github.com/stacksjs/stx/issues/2037))
+- **sdk**: pin ingest wire compatibility ([f4a8430](https://github.com/loghqorg/loghq/commit/f4a8430)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **ui**: validate SSR visual contracts ([8438ade](https://github.com/loghqorg/loghq/commit/8438ade)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- add static accessibility contracts ([2ac8644](https://github.com/loghqorg/loghq/commit/2ac8644)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- add deterministic product state fixtures ([d1aba3e](https://github.com/loghqorg/loghq/commit/d1aba3e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- harden archived log correlation and alerts ([138ba99](https://github.com/loghqorg/loghq/commit/138ba99)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **archive**: verify TLS and both URL styles, and support an internal CA ([ebb75ba](https://github.com/loghqorg/loghq/commit/ebb75ba)) _(by [Chris](https://github.com/chrisbbreuer))_
+- an end-to-end suite for the flows that had none ([7b56947](https://github.com/loghqorg/loghq/commit/7b56947)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- drop fingerprint test (grouping domain removed for loghq) ([4b5e8f5](https://github.com/loghqorg/loghq/commit/4b5e8f5)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## 💚 Continuous Integration
 
-- exact-key node_modules cache, so a stale tree cannot be restored ([c434d51](https://github.com/loghqorg/loghq/commit/c434d51)) _(by glennmichael123)_
-- **stx**: make the .stx typecheck a blocking gate ([2e56890](https://github.com/loghqorg/loghq/commit/2e56890)) _(by glennmichael123)_
-- **deploy**: deploy production on push to main ([4ded67a](https://github.com/loghqorg/loghq/commit/4ded67a)) _(by Chris)_
-- **deploy**: verify the new /api/auth/login + auth-token contract ([2d60e3e](https://github.com/loghqorg/loghq/commit/2d60e3e)) _(by glennmichael123)_
-- harden production release validation ([869ee23](https://github.com/loghqorg/loghq/commit/869ee23)) _(by glennmichael123)_
-- validate application and documentation builds ([2e79644](https://github.com/loghqorg/loghq/commit/2e79644)) _(by glennmichael123)_
-- **archive**: install duckdb on the box, into a shared extension directory ([c34bd89](https://github.com/loghqorg/loghq/commit/c34bd89)) _(by Chris)_
-- deploy from the production branch, not main ([c280670](https://github.com/loghqorg/loghq/commit/c280670)) _(by glennmichael123)_
-- **deploy**: gate on tests, then prove the release actually serves ([47d2c91](https://github.com/loghqorg/loghq/commit/47d2c91)) _(by glennmichael123)_
-- a failed migration fails the deploy ([bd8ef02](https://github.com/loghqorg/loghq/commit/bd8ef02)) _(by glennmichael123)_ ([stacksjs/stacks#2347](https://github.com/stacksjs/stacks/issues/2347), [#2350](https://github.com/loghqorg/loghq/issues/2350))
-- remove the temporary attach-resolution probes ([6c51724](https://github.com/loghqorg/loghq/commit/6c51724)) _(by glennmichael123)_
-- probe token after config load ([f7bf4e7](https://github.com/loghqorg/loghq/commit/f7bf4e7)) _(by glennmichael123)_
-- probe token provenance ([dfdb2e5](https://github.com/loghqorg/loghq/commit/dfdb2e5)) _(by glennmichael123)_
-- probe attach resolution on the runner ([4e04059](https://github.com/loghqorg/loghq/commit/4e04059)) _(by glennmichael123)_
-- temporary HCLOUD_TOKEN fingerprint probe ([35849ee](https://github.com/loghqorg/loghq/commit/35849ee)) _(by glennmichael123)_
-- replace the unrunnable publish-commit job, add an advisory stx gate ([6ff1b9b](https://github.com/loghqorg/loghq/commit/6ff1b9b)) _(by glennmichael123)_ ([stacksjs/stx#1926](https://github.com/stacksjs/stx/issues/1926))
+- exact-key node_modules cache, so a stale tree cannot be restored ([c434d51](https://github.com/loghqorg/loghq/commit/c434d51)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: make the .stx typecheck a blocking gate ([2e56890](https://github.com/loghqorg/loghq/commit/2e56890)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deploy**: deploy production on push to main ([4ded67a](https://github.com/loghqorg/loghq/commit/4ded67a)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **deploy**: verify the new /api/auth/login + auth-token contract ([2d60e3e](https://github.com/loghqorg/loghq/commit/2d60e3e)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- harden production release validation ([869ee23](https://github.com/loghqorg/loghq/commit/869ee23)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- validate application and documentation builds ([2e79644](https://github.com/loghqorg/loghq/commit/2e79644)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **archive**: install duckdb on the box, into a shared extension directory ([c34bd89](https://github.com/loghqorg/loghq/commit/c34bd89)) _(by [Chris](https://github.com/chrisbbreuer))_
+- deploy from the production branch, not main ([c280670](https://github.com/loghqorg/loghq/commit/c280670)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deploy**: gate on tests, then prove the release actually serves ([47d2c91](https://github.com/loghqorg/loghq/commit/47d2c91)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- a failed migration fails the deploy ([bd8ef02](https://github.com/loghqorg/loghq/commit/bd8ef02)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2347](https://github.com/stacksjs/stacks/issues/2347), [#2350](https://github.com/loghqorg/loghq/issues/2350))
+- remove the temporary attach-resolution probes ([6c51724](https://github.com/loghqorg/loghq/commit/6c51724)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- probe token after config load ([f7bf4e7](https://github.com/loghqorg/loghq/commit/f7bf4e7)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- probe token provenance ([dfdb2e5](https://github.com/loghqorg/loghq/commit/dfdb2e5)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- probe attach resolution on the runner ([4e04059](https://github.com/loghqorg/loghq/commit/4e04059)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- temporary HCLOUD_TOKEN fingerprint probe ([35849ee](https://github.com/loghqorg/loghq/commit/35849ee)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- replace the unrunnable publish-commit job, add an advisory stx gate ([6ff1b9b](https://github.com/loghqorg/loghq/commit/6ff1b9b)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#1926](https://github.com/stacksjs/stx/issues/1926))
 
 ## 🔧 Chores
 
-- **css**: rename config/crosswind.ts to config/css.ts ([98fb06c](https://github.com/loghqorg/loghq/commit/98fb06c)) _(by glennmichael123)_
-- **deps**: stacks 0.75.652, with stx 0.2.925 ([e278bd8](https://github.com/loghqorg/loghq/commit/e278bd8)) _(by glennmichael123)_
-- **deps**: stacks 0.75.635, with the stx it expects ([3608eab](https://github.com/loghqorg/loghq/commit/3608eab)) _(by glennmichael123)_
-- **deps**: stacks 0.75.628 ([7db7ab8](https://github.com/loghqorg/loghq/commit/7db7ab8)) _(by Chris Breuer)_
-- **deps**: stacks 0.75.618, with the stx it expects ([96e3840](https://github.com/loghqorg/loghq/commit/96e3840)) _(by Chris)_
-- **deps**: move the stx packages to 0.2.882 (#30) ([1a3c643](https://github.com/loghqorg/loghq/commit/1a3c643)) _(by Chris)_ ([#30](https://github.com/loghqorg/loghq/issues/30))
-- **deps**: upgrade to stacks 0.75.586 ([6fdf18b](https://github.com/loghqorg/loghq/commit/6fdf18b)) _(by Chris)_
-- **deps**: upgrade to stacks 0.75.585 (#28) ([036cfb5](https://github.com/loghqorg/loghq/commit/036cfb5)) _(by Chris)_ ([#28](https://github.com/loghqorg/loghq/issues/28))
-- **deps**: upgrade to stacks 0.75.575 ([253411e](https://github.com/loghqorg/loghq/commit/253411e)) _(by Chris)_
-- **deps**: bump stacks to 0.75.529 and stx to 0.2.807 ([28ed57d](https://github.com/loghqorg/loghq/commit/28ed57d)) _(by glennmichael123)_
-- **storage**: S3-compatible endpoint from env for off-box backups ([f424511](https://github.com/loghqorg/loghq/commit/f424511)) _(by glennmichael123)_
-- **stx**: fail on a prohibited DOM call in dev, warn elsewhere ([59df385](https://github.com/loghqorg/loghq/commit/59df385)) _(by glennmichael123)_
-- **deps**: ts-css 0.3.15 -> 0.3.16, and drop the guard it obsoletes ([eded7b6](https://github.com/loghqorg/loghq/commit/eded7b6)) _(by glennmichael123)_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37), [#36](https://github.com/loghqorg/loghq/issues/36), [#37](https://github.com/loghqorg/loghq/issues/37))
-- **deps**: stx family 0.2.520 -> 0.2.532 ([aa78e60](https://github.com/loghqorg/loghq/commit/aa78e60)) _(by glennmichael123)_
-- **deps**: stx family 0.2.506 -> 0.2.520 ([a9788c9](https://github.com/loghqorg/loghq/commit/a9788c9)) _(by glennmichael123)_ ([#2072](https://github.com/loghqorg/loghq/issues/2072))
-- **deps**: ts-css 0.3.8 -> 0.3.15 ([0b33c10](https://github.com/loghqorg/loghq/commit/0b33c10)) _(by glennmichael123)_
-- **deps**: stx family 0.2.480 -> 0.2.506 ([a8f2a1d](https://github.com/loghqorg/loghq/commit/a8f2a1d)) _(by glennmichael123)_ ([stacksjs/stx#2063](https://github.com/stacksjs/stx/issues/2063), [#2056](https://github.com/loghqorg/loghq/issues/2056))
-- **deps**: stx family 0.2.448 -> 0.2.480 ([904d801](https://github.com/loghqorg/loghq/commit/904d801)) _(by glennmichael123)_
-- **deps**: stx family 0.2.401 -> 0.2.448, and pin the serve path to it ([94b1520](https://github.com/loghqorg/loghq/commit/94b1520)) _(by glennmichael123)_ ([stacksjs/stx#2055](https://github.com/stacksjs/stx/issues/2055))
-- **deps**: stx family 0.2.399 -> 0.2.401 ([2da0fba](https://github.com/loghqorg/loghq/commit/2da0fba)) _(by glennmichael123)_ ([stacksjs/stx#2050](https://github.com/stacksjs/stx/issues/2050))
-- **deps**: stx family to 0.2.399 ([d829475](https://github.com/loghqorg/loghq/commit/d829475)) _(by glennmichael123)_
-- **deps**: stx family to 0.2.396 ([85fc1f2](https://github.com/loghqorg/loghq/commit/85fc1f2)) _(by glennmichael123)_
-- **deps**: stx family to 0.2.395, plugin pinned ([f3276ec](https://github.com/loghqorg/loghq/commit/f3276ec)) _(by glennmichael123)_
-- **deps**: stx family to 0.2.382, override included ([95343bc](https://github.com/loghqorg/loghq/commit/95343bc)) _(by glennmichael123)_ ([stacksjs/stx#2039](https://github.com/stacksjs/stx/issues/2039))
-- **deps**: upgrade stacks to 0.75.79, checkout through the payment driver ([db7a79c](https://github.com/loghqorg/loghq/commit/db7a79c)) _(by Chris)_
-- **lint**: lint .stx on commit, and clear the backlog behind it ([6e37486](https://github.com/loghqorg/loghq/commit/6e37486)) _(by glennmichael123)_
-- **deps**: Stacks 0.74.0 ([1d02965](https://github.com/loghqorg/loghq/commit/1d02965)) _(by glennmichael123)_ ([stacksjs/stacks#2400](https://github.com/stacksjs/stacks/issues/2400))
-- type env from config/env.ts, declare the deploy-only variables ([5c0482e](https://github.com/loghqorg/loghq/commit/5c0482e)) _(by Chris)_
-- **deps**: drop four deps this app does not import ([67fdbaa](https://github.com/loghqorg/loghq/commit/67fdbaa)) _(by glennmichael123)_
-- drop app/Commands.ts, type archive:run from its flags ([1704954](https://github.com/loghqorg/loghq/commit/1704954)) _(by Chris)_
-- **deps**: upgrade stacks to 0.72.34, which fixes attach resolution (#3) ([c0db27f](https://github.com/loghqorg/loghq/commit/c0db27f)) _(by Glenn Michael Torregosa)_ ([#3](https://github.com/loghqorg/loghq/issues/3), [stacksjs/stacks#2344](https://github.com/stacksjs/stacks/issues/2344))
-- **deps**: upgrade stacks 0.70.366 to 0.72.24 (#2) ([34f0203](https://github.com/loghqorg/loghq/commit/34f0203)) _(by Glenn Michael Torregosa)_ ([#2](https://github.com/loghqorg/loghq/issues/2))
-- encrypted production environment ([1dcfcdc](https://github.com/loghqorg/loghq/commit/1dcfcdc)) _(by glennmichael123)_
-- drop two obsolete auth routes, annotate the clipboard sites ([2639e5d](https://github.com/loghqorg/loghq/commit/2639e5d)) _(by glennmichael123)_
-- **framework**: sync the vendored tree to 0.70.366 — 613 stale files to 0 ([facf535](https://github.com/loghqorg/loghq/commit/facf535)) _(by glennmichael123)_ ([stacksjs/stacks#2302](https://github.com/stacksjs/stacks/issues/2302))
-- **deps**: stacks 0.70.362 -> 0.70.366, on a wiped node_modules and lockfile ([6142243](https://github.com/loghqorg/loghq/commit/6142243)) _(by glennmichael123)_ ([stacksjs/stacks#2302](https://github.com/stacksjs/stacks/issues/2302))
-- **deps**: pickier 0.1.56, bun-query-builder 0.2.26, and declare the two we actually import ([9b095fa](https://github.com/loghqorg/loghq/commit/9b095fa)) _(by glennmichael123)_
-- **deps**: stacks 0.70.352 -> 0.70.362, and the stx fork to 0.2.175 ([95083bb](https://github.com/loghqorg/loghq/commit/95083bb)) _(by glennmichael123)_
-- **deps**: upgrade stacks 0.70.251 -> 0.70.352, which unhijacks /docs ([963a819](https://github.com/loghqorg/loghq/commit/963a819)) _(by glennmichael123)_
-- **assets**: delete the Stacks desktop-demo scaffold, unreferenced since day one ([c13fbe6](https://github.com/loghqorg/loghq/commit/c13fbe6)) _(by glennmichael123)_
-- **types**: retire the fourth shim — #1838 removed the last reason for it ([354334b](https://github.com/loghqorg/loghq/commit/354334b)) _(by glennmichael123)_ ([#1838](https://github.com/loghqorg/loghq/issues/1838))
-- ship the sitemap robots.txt promises, drop two dead sources ([8d8105d](https://github.com/loghqorg/loghq/commit/8d8105d)) _(by glennmichael123)_
-- **config**: uninstall the six framework feature bundles loghq never used ([58e532b](https://github.com/loghqorg/loghq/commit/58e532b)) _(by glennmichael123)_
-- remove the check scripts ([3244212](https://github.com/loghqorg/loghq/commit/3244212)) _(by glennmichael123)_
-- **deps**: resolve stx 0.2.152 ([6859d96](https://github.com/loghqorg/loghq/commit/6859d96)) _(by glennmichael123)_
-- **deps**: upgrade stacks 0.70.251 (stx 0.2.113 -> 0.2.151) ([3d37d02](https://github.com/loghqorg/loghq/commit/3d37d02)) _(by glennmichael123)_
-- **deps**: refresh lockfile ([56d74f7](https://github.com/loghqorg/loghq/commit/56d74f7)) _(by glennmichael123)_
-- delete unreferenced scaffolding ([e63e4d0](https://github.com/loghqorg/loghq/commit/e63e4d0)) _(by glennmichael123)_
-- **harness**: seed auth and drive interactions in browse.ts ([da0ed3b](https://github.com/loghqorg/loghq/commit/da0ed3b)) _(by glennmichael123)_
-- **db**: widen projects.ingest_key, drop a stale index name ([367a454](https://github.com/loghqorg/loghq/commit/367a454)) _(by glennmichael123)_
+- **css**: rename config/crosswind.ts to config/css.ts ([98fb06c](https://github.com/loghqorg/loghq/commit/98fb06c)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stacks 0.75.652, with stx 0.2.925 ([e278bd8](https://github.com/loghqorg/loghq/commit/e278bd8)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stacks 0.75.635, with the stx it expects ([3608eab](https://github.com/loghqorg/loghq/commit/3608eab)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stacks 0.75.628 ([7db7ab8](https://github.com/loghqorg/loghq/commit/7db7ab8)) _(by [Chris Breuer](https://github.com/chrisbbreuer))_
+- **deps**: stacks 0.75.618, with the stx it expects ([96e3840](https://github.com/loghqorg/loghq/commit/96e3840)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **deps**: move the stx packages to 0.2.882 (#30) ([1a3c643](https://github.com/loghqorg/loghq/commit/1a3c643)) _(by [Chris](https://github.com/chrisbbreuer))_ ([#30](https://github.com/loghqorg/loghq/issues/30))
+- **deps**: upgrade to stacks 0.75.586 ([6fdf18b](https://github.com/loghqorg/loghq/commit/6fdf18b)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **deps**: upgrade to stacks 0.75.585 (#28) ([036cfb5](https://github.com/loghqorg/loghq/commit/036cfb5)) _(by [Chris](https://github.com/chrisbbreuer))_ ([#28](https://github.com/loghqorg/loghq/issues/28))
+- **deps**: upgrade to stacks 0.75.575 ([253411e](https://github.com/loghqorg/loghq/commit/253411e)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **deps**: bump stacks to 0.75.529 and stx to 0.2.807 ([28ed57d](https://github.com/loghqorg/loghq/commit/28ed57d)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **storage**: S3-compatible endpoint from env for off-box backups ([f424511](https://github.com/loghqorg/loghq/commit/f424511)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **stx**: fail on a prohibited DOM call in dev, warn elsewhere ([59df385](https://github.com/loghqorg/loghq/commit/59df385)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: ts-css 0.3.15 -> 0.3.16, and drop the guard it obsoletes ([eded7b6](https://github.com/loghqorg/loghq/commit/eded7b6)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/ts-css#37](https://github.com/stacksjs/ts-css/issues/37), [#36](https://github.com/loghqorg/loghq/issues/36), [#37](https://github.com/loghqorg/loghq/issues/37))
+- **deps**: stx family 0.2.520 -> 0.2.532 ([aa78e60](https://github.com/loghqorg/loghq/commit/aa78e60)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stx family 0.2.506 -> 0.2.520 ([a9788c9](https://github.com/loghqorg/loghq/commit/a9788c9)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([#2072](https://github.com/loghqorg/loghq/issues/2072))
+- **deps**: ts-css 0.3.8 -> 0.3.15 ([0b33c10](https://github.com/loghqorg/loghq/commit/0b33c10)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stx family 0.2.480 -> 0.2.506 ([a8f2a1d](https://github.com/loghqorg/loghq/commit/a8f2a1d)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#2063](https://github.com/stacksjs/stx/issues/2063), [#2056](https://github.com/loghqorg/loghq/issues/2056))
+- **deps**: stx family 0.2.448 -> 0.2.480 ([904d801](https://github.com/loghqorg/loghq/commit/904d801)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stx family 0.2.401 -> 0.2.448, and pin the serve path to it ([94b1520](https://github.com/loghqorg/loghq/commit/94b1520)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#2055](https://github.com/stacksjs/stx/issues/2055))
+- **deps**: stx family 0.2.399 -> 0.2.401 ([2da0fba](https://github.com/loghqorg/loghq/commit/2da0fba)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#2050](https://github.com/stacksjs/stx/issues/2050))
+- **deps**: stx family to 0.2.399 ([d829475](https://github.com/loghqorg/loghq/commit/d829475)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stx family to 0.2.396 ([85fc1f2](https://github.com/loghqorg/loghq/commit/85fc1f2)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stx family to 0.2.395, plugin pinned ([f3276ec](https://github.com/loghqorg/loghq/commit/f3276ec)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stx family to 0.2.382, override included ([95343bc](https://github.com/loghqorg/loghq/commit/95343bc)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stx#2039](https://github.com/stacksjs/stx/issues/2039))
+- **deps**: upgrade stacks to 0.75.79, checkout through the payment driver ([db7a79c](https://github.com/loghqorg/loghq/commit/db7a79c)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **lint**: lint .stx on commit, and clear the backlog behind it ([6e37486](https://github.com/loghqorg/loghq/commit/6e37486)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: Stacks 0.74.0 ([1d02965](https://github.com/loghqorg/loghq/commit/1d02965)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2400](https://github.com/stacksjs/stacks/issues/2400))
+- type env from config/env.ts, declare the deploy-only variables ([5c0482e](https://github.com/loghqorg/loghq/commit/5c0482e)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **deps**: drop four deps this app does not import ([67fdbaa](https://github.com/loghqorg/loghq/commit/67fdbaa)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- drop app/Commands.ts, type archive:run from its flags ([1704954](https://github.com/loghqorg/loghq/commit/1704954)) _(by [Chris](https://github.com/chrisbbreuer))_
+- **deps**: upgrade stacks to 0.72.34, which fixes attach resolution (#3) ([c0db27f](https://github.com/loghqorg/loghq/commit/c0db27f)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#3](https://github.com/loghqorg/loghq/issues/3), [stacksjs/stacks#2344](https://github.com/stacksjs/stacks/issues/2344))
+- **deps**: upgrade stacks 0.70.366 to 0.72.24 (#2) ([34f0203](https://github.com/loghqorg/loghq/commit/34f0203)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#2](https://github.com/loghqorg/loghq/issues/2))
+- encrypted production environment ([1dcfcdc](https://github.com/loghqorg/loghq/commit/1dcfcdc)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- drop two obsolete auth routes, annotate the clipboard sites ([2639e5d](https://github.com/loghqorg/loghq/commit/2639e5d)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **framework**: sync the vendored tree to 0.70.366 — 613 stale files to 0 ([facf535](https://github.com/loghqorg/loghq/commit/facf535)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2302](https://github.com/stacksjs/stacks/issues/2302))
+- **deps**: stacks 0.70.362 -> 0.70.366, on a wiped node_modules and lockfile ([6142243](https://github.com/loghqorg/loghq/commit/6142243)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([stacksjs/stacks#2302](https://github.com/stacksjs/stacks/issues/2302))
+- **deps**: pickier 0.1.56, bun-query-builder 0.2.26, and declare the two we actually import ([9b095fa](https://github.com/loghqorg/loghq/commit/9b095fa)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: stacks 0.70.352 -> 0.70.362, and the stx fork to 0.2.175 ([95083bb](https://github.com/loghqorg/loghq/commit/95083bb)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: upgrade stacks 0.70.251 -> 0.70.352, which unhijacks /docs ([963a819](https://github.com/loghqorg/loghq/commit/963a819)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **assets**: delete the Stacks desktop-demo scaffold, unreferenced since day one ([c13fbe6](https://github.com/loghqorg/loghq/commit/c13fbe6)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **types**: retire the fourth shim — #1838 removed the last reason for it ([354334b](https://github.com/loghqorg/loghq/commit/354334b)) _(by [glennmichael123](https://github.com/glennmichael123))_ ([#1838](https://github.com/loghqorg/loghq/issues/1838))
+- ship the sitemap robots.txt promises, drop two dead sources ([8d8105d](https://github.com/loghqorg/loghq/commit/8d8105d)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **config**: uninstall the six framework feature bundles loghq never used ([58e532b](https://github.com/loghqorg/loghq/commit/58e532b)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- remove the check scripts ([3244212](https://github.com/loghqorg/loghq/commit/3244212)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: resolve stx 0.2.152 ([6859d96](https://github.com/loghqorg/loghq/commit/6859d96)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: upgrade stacks 0.70.251 (stx 0.2.113 -> 0.2.151) ([3d37d02](https://github.com/loghqorg/loghq/commit/3d37d02)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **deps**: refresh lockfile ([56d74f7](https://github.com/loghqorg/loghq/commit/56d74f7)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- delete unreferenced scaffolding ([e63e4d0](https://github.com/loghqorg/loghq/commit/e63e4d0)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **harness**: seed auth and drive interactions in browse.ts ([da0ed3b](https://github.com/loghqorg/loghq/commit/da0ed3b)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **db**: widen projects.ingest_key, drop a stale index name ([367a454](https://github.com/loghqorg/loghq/commit/367a454)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## ⏪ Reverts
 
-- **tokens**: drop the generated manifest, nothing read it ([80660d0](https://github.com/loghqorg/loghq/commit/80660d0)) _(by glennmichael123)_
-- **config**: keep the stx config at ui.ts ([34ff10a](https://github.com/loghqorg/loghq/commit/34ff10a)) _(by glennmichael123)_
+- **tokens**: drop the generated manifest, nothing read it ([80660d0](https://github.com/loghqorg/loghq/commit/80660d0)) _(by [glennmichael123](https://github.com/glennmichael123))_
+- **config**: keep the stx config at ui.ts ([34ff10a](https://github.com/loghqorg/loghq/commit/34ff10a)) _(by [glennmichael123](https://github.com/glennmichael123))_
 
 ## 🎉 Miscellaneous
 
-- Merge pull request #36 from loghqorg/fix/sql-dialect-test-env ([639413b](https://github.com/loghqorg/loghq/commit/639413b)) _(by Glenn Michael Torregosa)_ ([#36](https://github.com/loghqorg/loghq/issues/36))
-- Merge pull request #35 from loghqorg/ci/node-modules-cache-exact ([26760ed](https://github.com/loghqorg/loghq/commit/26760ed)) _(by Glenn Michael Torregosa)_ ([#35](https://github.com/loghqorg/loghq/issues/35))
-- Merge pull request #34 from loghqorg/chore/stacks-0.75.652 ([1f833fa](https://github.com/loghqorg/loghq/commit/1f833fa)) _(by Glenn Michael Torregosa)_ ([#34](https://github.com/loghqorg/loghq/issues/34))
-- Merge pull request #33 from loghqorg/ci/stx-typecheck-gate ([07b3027](https://github.com/loghqorg/loghq/commit/07b3027)) _(by Glenn Michael Torregosa)_ ([#33](https://github.com/loghqorg/loghq/issues/33))
-- Merge pull request #32 from loghqorg/fix/select-caret-in-text-colour ([27c2e9d](https://github.com/loghqorg/loghq/commit/27c2e9d)) _(by Glenn Michael Torregosa)_ ([#32](https://github.com/loghqorg/loghq/issues/32))
-- Merge pull request #31 from loghqorg/chore/bump-stacks-0.75.635 ([cff4aba](https://github.com/loghqorg/loghq/commit/cff4aba)) _(by Glenn Michael Torregosa)_ ([#31](https://github.com/loghqorg/loghq/issues/31))
-- Merge pull request #22 from loghqorg/signed-out-ui-and-mw-typing ([19cc0bd](https://github.com/loghqorg/loghq/commit/19cc0bd)) _(by Glenn Michael Torregosa)_ ([#22](https://github.com/loghqorg/loghq/issues/22))
-- Merge pull request #21 from loghqorg/chore/bump-stacks-0.75.529 ([9c408ba](https://github.com/loghqorg/loghq/commit/9c408ba)) _(by Glenn Michael Torregosa)_ ([#21](https://github.com/loghqorg/loghq/issues/21))
-- Merge pull request #12 from loghqorg/test/loghq-e2e-safety ([38d2260](https://github.com/loghqorg/loghq/commit/38d2260)) _(by Glenn Michael Torregosa)_ ([#12](https://github.com/loghqorg/loghq/issues/12))
-- A read-scoped project key, so a Stacks dashboard can read logs without a person's credentials (#15) ([fee9d6a](https://github.com/loghqorg/loghq/commit/fee9d6a)) _(by Glenn Michael Torregosa)_ ([#14](https://github.com/loghqorg/loghq/issues/14), [#15](https://github.com/loghqorg/loghq/issues/15))
-- Merge pull request #13 from loghqorg/refactor/loghq-shared-controls ([4762901](https://github.com/loghqorg/loghq/commit/4762901)) _(by Glenn Michael Torregosa)_ ([#13](https://github.com/loghqorg/loghq/issues/13))
-- Merge pull request #10 from loghqorg/fix/loghq-component-theme ([235eb35](https://github.com/loghqorg/loghq/commit/235eb35)) _(by Glenn Michael Torregosa)_ ([#10](https://github.com/loghqorg/loghq/issues/10))
-- Merge pull request #6 from loghqorg/feat/date-range-picker ([491b5c3](https://github.com/loghqorg/loghq/commit/491b5c3)) _(by Glenn Michael Torregosa)_ ([#6](https://github.com/loghqorg/loghq/issues/6))
-- Merge pull request #5 from loghqorg/fix/mobile-nav ([59b56b7](https://github.com/loghqorg/loghq/commit/59b56b7)) _(by Glenn Michael Torregosa)_ ([#5](https://github.com/loghqorg/loghq/issues/5))
-- Merge pull request #4 from loghqorg/docs/bunpress-product-guide ([3315a1f](https://github.com/loghqorg/loghq/commit/3315a1f)) _(by Glenn Michael Torregosa)_ ([#4](https://github.com/loghqorg/loghq/issues/4))
+- Merge pull request #36 from loghqorg/fix/sql-dialect-test-env ([639413b](https://github.com/loghqorg/loghq/commit/639413b)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#36](https://github.com/loghqorg/loghq/issues/36))
+- Merge pull request #35 from loghqorg/ci/node-modules-cache-exact ([26760ed](https://github.com/loghqorg/loghq/commit/26760ed)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#35](https://github.com/loghqorg/loghq/issues/35))
+- Merge pull request #34 from loghqorg/chore/stacks-0.75.652 ([1f833fa](https://github.com/loghqorg/loghq/commit/1f833fa)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#34](https://github.com/loghqorg/loghq/issues/34))
+- Merge pull request #33 from loghqorg/ci/stx-typecheck-gate ([07b3027](https://github.com/loghqorg/loghq/commit/07b3027)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#33](https://github.com/loghqorg/loghq/issues/33))
+- Merge pull request #32 from loghqorg/fix/select-caret-in-text-colour ([27c2e9d](https://github.com/loghqorg/loghq/commit/27c2e9d)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#32](https://github.com/loghqorg/loghq/issues/32))
+- Merge pull request #31 from loghqorg/chore/bump-stacks-0.75.635 ([cff4aba](https://github.com/loghqorg/loghq/commit/cff4aba)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#31](https://github.com/loghqorg/loghq/issues/31))
+- Merge pull request #22 from loghqorg/signed-out-ui-and-mw-typing ([19cc0bd](https://github.com/loghqorg/loghq/commit/19cc0bd)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#22](https://github.com/loghqorg/loghq/issues/22))
+- Merge pull request #21 from loghqorg/chore/bump-stacks-0.75.529 ([9c408ba](https://github.com/loghqorg/loghq/commit/9c408ba)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#21](https://github.com/loghqorg/loghq/issues/21))
+- Merge pull request #12 from loghqorg/test/loghq-e2e-safety ([38d2260](https://github.com/loghqorg/loghq/commit/38d2260)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#12](https://github.com/loghqorg/loghq/issues/12))
+- A read-scoped project key, so a Stacks dashboard can read logs without a person's credentials (#15) ([fee9d6a](https://github.com/loghqorg/loghq/commit/fee9d6a)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#14](https://github.com/loghqorg/loghq/issues/14), [#15](https://github.com/loghqorg/loghq/issues/15))
+- Merge pull request #13 from loghqorg/refactor/loghq-shared-controls ([4762901](https://github.com/loghqorg/loghq/commit/4762901)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#13](https://github.com/loghqorg/loghq/issues/13))
+- Merge pull request #10 from loghqorg/fix/loghq-component-theme ([235eb35](https://github.com/loghqorg/loghq/commit/235eb35)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#10](https://github.com/loghqorg/loghq/issues/10))
+- Merge pull request #6 from loghqorg/feat/date-range-picker ([491b5c3](https://github.com/loghqorg/loghq/commit/491b5c3)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#6](https://github.com/loghqorg/loghq/issues/6))
+- Merge pull request #5 from loghqorg/fix/mobile-nav ([59b56b7](https://github.com/loghqorg/loghq/commit/59b56b7)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#5](https://github.com/loghqorg/loghq/issues/5))
+- Merge pull request #4 from loghqorg/docs/bunpress-product-guide ([3315a1f](https://github.com/loghqorg/loghq/commit/3315a1f)) _(by [Glenn Michael Torregosa](https://github.com/glennmichael123))_ ([#4](https://github.com/loghqorg/loghq/issues/4))
 
 ## Contributors
 
-- _Chris_
-- _Chris Breuer_
-- _Glenn Michael Torregosa_
-- _glennmichael123_
+- _[Chris](https://github.com/chrisbbreuer)_
+- _[Chris Breuer](https://github.com/chrisbbreuer)_
+- _[Glenn Michael Torregosa](https://github.com/glennmichael123)_
+- _[glennmichael123](https://github.com/glennmichael123)_
 
 ## v0.70.51
 
@@ -2529,7 +2529,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Michael ([@cab-mikee](http://github.com/cab-mikee))
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 
@@ -2559,7 +2559,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Michael ([@cab-mikee](http://github.com/cab-mikee))
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 
@@ -2575,7 +2575,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.64.6...v0.65.0
 
@@ -2957,7 +2957,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 
 ## v0.64.5...v0.64.6
@@ -2971,7 +2971,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.64.4...v0.64.5
 
@@ -2992,8 +2992,8 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Glennmichael123 <gtorregosa@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Glennmichael123](https://github.com/glennmichael123)
 
 ## v0.64.3...v0.64.4
 
@@ -3006,7 +3006,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.64.2...v0.64.3
 
@@ -3020,7 +3020,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.64.1...v0.64.2
 
@@ -3034,7 +3034,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.64.0...v0.64.1
 
@@ -3049,7 +3049,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.63.1...v0.64.0
 
@@ -3120,8 +3120,8 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Glennmichael123 <gtorregosa@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Glennmichael123](https://github.com/glennmichael123)
 
 ## v0.63.0...v0.63.1
 
@@ -3142,7 +3142,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.62.0...v0.63.0
 
@@ -3281,7 +3281,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 
 ## v0.61.24...v0.62.0
@@ -3415,10 +3415,10 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 - Cab-mikee ([@cab-mikee](http://github.com/cab-mikee))
-- Adelino Ngomacha <adelino.ngomacha@vm.co.mz>
+- [Adelino Ngomacha](https://github.com/iamzjohn)
 - Michael Vincent Caballero ([@cab-mikee](http://github.com/cab-mikee))
 
 ## v0.61.23...v0.61.24
@@ -3433,7 +3433,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.22...v0.61.23
 
@@ -3445,7 +3445,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.20...v0.61.21
 
@@ -3484,7 +3484,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 - Janrey Maligro ([@fingersandmind](http://github.com/fingersandmind))
 - Michael Vincent Caballero ([@cab-mikee](http://github.com/cab-mikee))
@@ -3502,7 +3502,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.18...v0.61.19
 
@@ -3545,7 +3545,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 - Nino Orendain ([@jawogamay](http://github.com/jawogamay))
 
@@ -3560,7 +3560,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.16...v0.61.16-4-g5da107688
 
@@ -3574,7 +3574,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.15...v0.61.15-4-gf3365cf2f
 
@@ -3589,7 +3589,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.14...v0.61.14-2-g4d624c43c
 
@@ -3602,7 +3602,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.13...v0.61.13-2-ge6e42811e
 
@@ -3615,7 +3615,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.12...v0.61.12-2-g625ca05f7
 
@@ -3627,7 +3627,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.11...v0.61.11-1-g16220e7b2
 
@@ -3639,7 +3639,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.10...v0.61.10-1-g202ced58b
 
@@ -3651,7 +3651,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.9...v0.61.9-1-g5f0c743a1
 
@@ -3663,7 +3663,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.8...v0.61.8-1-g0bfcb1075
 
@@ -3675,7 +3675,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.7...v0.61.7-1-g46928dbef
 
@@ -3687,7 +3687,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.6...v0.61.6-1-g13b4e4049
 
@@ -3699,7 +3699,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.5...v0.61.5-1-g6e11a8c8a
 
@@ -3711,7 +3711,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.4...v0.61.4-2-g5175c0180
 
@@ -3724,7 +3724,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.3...v0.61.3-2-g3bff7afa3
 
@@ -3737,7 +3737,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.2...v0.61.2-2-gd8aef77ac
 
@@ -3750,7 +3750,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.1...v0.61.1-1-g014763933
 
@@ -3762,7 +3762,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.61.0...v0.61.0-1-gaf2a2804b
 
@@ -3774,7 +3774,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.60.3...v0.60.3-352-g05c620f69
 
@@ -4062,7 +4062,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 
 ## v0.60.1...v0.60.1-25-g3ba016bfc
@@ -4095,7 +4095,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.60.0...v0.60.0-1-g15a9ca29b
 
@@ -4107,7 +4107,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.11...v0.59.11-21-g44be341df
 
@@ -4133,7 +4133,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.10...v0.59.10-6-gdb3d099af
 
@@ -4146,7 +4146,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.9...v0.59.9-1-g920a9125f
 
@@ -4158,7 +4158,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.8...v0.59.8-2-g8030c9a22
 
@@ -4171,7 +4171,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.7...v0.59.7-1-gb1c27f7e3
 
@@ -4183,7 +4183,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.6...v0.59.6-3-gd00439ec7
 
@@ -4196,7 +4196,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.5...v0.59.5-3-g3de5d8452
 
@@ -4209,7 +4209,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.4...v0.59.4-1-gc990c8bd8
 
@@ -4221,7 +4221,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.3...v0.59.3-4-g14ad08d62
 
@@ -4235,7 +4235,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.2...v0.59.2-1-g310a9dc3c
 
@@ -4247,7 +4247,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.1...v0.59.1-1-g1815dd088
 
@@ -4259,7 +4259,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.59.0...v0.59.0-2-g7a322a3ca
 
@@ -4272,7 +4272,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.73...v0.58.73-92-g03f9b3211
 
@@ -4345,7 +4345,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.72...v0.58.72-52-ge1f18dfc0
 
@@ -4398,7 +4398,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.71...v0.58.71-21-g5e9e8b7cf
 
@@ -4425,7 +4425,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.70...v0.58.70-2-g94170bc71
 
@@ -4438,7 +4438,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.69...v0.58.69-2-ga9e828d6f
 
@@ -4451,7 +4451,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.68...v0.58.68-6-g729ff1503
 
@@ -4468,7 +4468,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.67...v0.58.67-3-g04a4eb608
 
@@ -4482,7 +4482,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.66...v0.58.66-2-g65450cd49
 
@@ -4495,7 +4495,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.65...v0.58.65-10-ge46c4008e
 
@@ -4515,7 +4515,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.65...v0.58.65-3-gd47ed35f9
 
@@ -4528,7 +4528,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.64...v0.58.64-3-g940445637
 
@@ -4541,7 +4541,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.63...v0.58.63-9-g1a08f9650
 
@@ -4560,7 +4560,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.62...v0.58.62-2-g926b279f0
 
@@ -4573,7 +4573,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.61...v0.58.61-4-gda717877e
 
@@ -4585,7 +4585,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.59...v0.58.59-7-gd6bf1dd18
 
@@ -4600,7 +4600,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.58...v0.58.58-18-g2577ee1a1
 
@@ -4623,7 +4623,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.57...v0.58.57-10-g3ef615e47
 
@@ -4642,7 +4642,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.56...v0.58.56-6-g2e54f4049
 
@@ -4658,7 +4658,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.55...v0.58.55-1-g916e3b170
 
@@ -4670,7 +4670,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.54...v0.58.54-1-g0802a82b9
 
@@ -4682,7 +4682,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.53...v0.58.53-7-gea666512b
 
@@ -4697,7 +4697,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.52...v0.58.52-4-gcc19b2d85
 
@@ -4709,7 +4709,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.51...v0.58.51-33-g29973a7be
 
@@ -4751,7 +4751,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.50...v0.58.50-1-gfd58d56cb
 
@@ -4763,7 +4763,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.49...v0.58.49-14-g181e3fbc0
 
@@ -4785,7 +4785,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.48...v0.58.48-4-g5ea885fff
 
@@ -4800,7 +4800,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.47...v0.58.47-1-g3270adb8c
 
@@ -4812,7 +4812,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.46...v0.58.46-1-g481774dc4
 
@@ -4824,7 +4824,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.45...v0.58.45-2-g230693555
 
@@ -4837,7 +4837,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.44...v0.58.44-7-g879005ebf
 
@@ -4853,7 +4853,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.43...v0.58.43-1-g64ac11d4d
 
@@ -4865,7 +4865,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.42...v0.58.42-3-g67d24c34f
 
@@ -4879,7 +4879,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.41...v0.58.41-15-g2fd767145
 
@@ -4903,8 +4903,8 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- RunstyleX <po.royce@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [RunstyleX](https://github.com/RunstyleX)
 
 ## v0.58.40...v0.58.40-4-g7b0ff7ba0
 
@@ -4921,8 +4921,8 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Dorell James <galangdj@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Dorell James](https://github.com/dorelljames)
 
 ## v0.58.39...v0.58.39-1-g1120760f6
 
@@ -4934,7 +4934,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.38...v0.58.38-1-gc47d6e406
 
@@ -4946,7 +4946,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.37...v0.58.37-1-g739afa12a
 
@@ -4958,7 +4958,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.36...v0.58.36-1-ga71998423
 
@@ -4970,7 +4970,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.35...v0.58.35-1-gcf735b305
 
@@ -4982,7 +4982,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.34...v0.58.34-2-g37233de9a
 
@@ -4994,7 +4994,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.33...v0.58.33-1-g2e6cd0cda
 
@@ -5006,7 +5006,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.32...v0.58.32-1-g3ad25ae2d
 
@@ -5018,7 +5018,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.31...v0.58.31-1-g469f8f185
 
@@ -5030,7 +5030,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.30...v0.58.30-4-g14ecffb81
 
@@ -5045,7 +5045,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.30...v0.58.30-1-ga9e0011d4
 
@@ -5057,7 +5057,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.29...v0.58.29-6-gd6347ed7d
 
@@ -5074,7 +5074,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.28...v0.58.28-121-gcd82a0f0a
 
@@ -5179,11 +5179,11 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Dorell James <galangdj@gmail.com>
-- Blakeayer <blakeayer@gmail.com>
-- Frederik Bussmann <frederik@bussmann.io>
-- Fred <frederik.bussmann@bestit.de>
+- [Chris](https://github.com/chrisbbreuer)
+- [Dorell James](https://github.com/dorelljames)
+- [Blakeayer](https://github.com/blakeayer)
+- [Frederik Bussmann](https://github.com/freb97)
+- [Fred](https://github.com/freb97)
 
 ## v0.58.27...v0.58.27-1-g8a94423d8
 
@@ -5195,7 +5195,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.26...v0.58.26-1-g155f48580
 
@@ -5207,7 +5207,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.25...v0.58.25-2-ge53177eb8
 
@@ -5219,7 +5219,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.24...v0.58.24-16-gbaf2943a1
 
@@ -5244,7 +5244,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.23...v0.58.23-1-g992033f91
 
@@ -5256,7 +5256,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.22...v0.58.22-6-g0935eda20
 
@@ -5272,7 +5272,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.21...v0.58.21-1-gb9e6aaaad
 
@@ -5284,7 +5284,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.20...v0.58.20-2-ga021770cf
 
@@ -5296,7 +5296,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.20...v0.58.20-1-g946b25eac
 
@@ -5308,7 +5308,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.19...v0.58.19-1-gde8da104b
 
@@ -5320,7 +5320,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.18...v0.58.18-1-geeef7b89a
 
@@ -5332,7 +5332,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.17...v0.58.17-1-gbc6c105ff
 
@@ -5349,7 +5349,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.15...v0.58.15-1-g3b6717583
 
@@ -5361,7 +5361,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.14...v0.58.14-3-g342569365
 
@@ -5374,7 +5374,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.13...v0.58.13-1-g60e26eb3b
 
@@ -5386,7 +5386,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.12...v0.58.12-1-g201ccbab9
 
@@ -5398,7 +5398,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.11...v0.58.11-1-gf0515b3c2
 
@@ -5410,7 +5410,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.10...v0.58.10-1-g5df6b423f
 
@@ -5422,7 +5422,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.9...v0.58.9-1-gfceb1cff3
 
@@ -5434,7 +5434,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.8...v0.58.8-1-gdc923a45c
 
@@ -5446,7 +5446,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.7...v0.58.7-2-g64676b589
 
@@ -5458,7 +5458,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.6...v0.58.6-1-ga59e5acaf
 
@@ -5470,7 +5470,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.5...v0.58.5-1-g5427fbfdf
 
@@ -5482,7 +5482,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.4...v0.58.4-13-gf91846bee
 
@@ -5504,7 +5504,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.3...v0.58.3-1-g2a35dd1f5
 
@@ -5516,7 +5516,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.2...v0.58.2-1-ge31b4b4b3
 
@@ -5528,7 +5528,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.1...v0.58.1-2-g189055a65
 
@@ -5541,7 +5541,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.58.0...v0.58.0-14-gb48e8678e
 
@@ -5564,7 +5564,7 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.57.4...v0.57.4-979-g4705a4bf7
 
@@ -6343,9 +6343,9 @@
 
 ### ❤️ Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
-- RunstyleX <po.royce@gmail.com>
+- [RunstyleX](https://github.com/RunstyleX)
 
 ## v0.56.2...v0.56.2-3-g699175a6
 
@@ -6359,7 +6359,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.56.1...v0.56.1-1-g9f969313
 
@@ -6371,7 +6371,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.56.0...v0.56.0-7-g42b2d729
 
@@ -6388,7 +6388,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.55.0...v0.55.0-12-g497e6bf6
 
@@ -6409,7 +6409,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.54.5...v0.54.5-62-g1b50016f
 
@@ -6472,7 +6472,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.54.4...v0.54.4-1-g800e625c
 
@@ -6484,7 +6484,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.54.3...v0.54.3-1-g62901e78
 
@@ -6496,7 +6496,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.54.2...v0.54.2-1-ga0455f01
 
@@ -6508,7 +6508,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.54.1...v0.54.1-3-gde50ba2d
 
@@ -6522,7 +6522,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.54.0...v0.54.0-1-gdb4b714a
 
@@ -6534,7 +6534,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.53.1...v0.53.1-48-g5d339349
 
@@ -6584,7 +6584,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 - Glennmichael123 ([@glennmichael123](http://github.com/glennmichael123))
 
 ## v0.53.0...v0.53.0-1-gd7b3dea1
@@ -6597,7 +6597,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.10...v0.52.10-14-g5e466e1c
 
@@ -6619,7 +6619,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.9...v0.52.9-1-gd92d4d44
 
@@ -6631,7 +6631,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.8...v0.52.8-3-ga499b9b8
 
@@ -6645,7 +6645,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.7...v0.52.7-1-g844b4086
 
@@ -6657,7 +6657,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.5...v0.52.6
 
@@ -6669,7 +6669,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.4...v0.52.5
 
@@ -6681,7 +6681,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.3...v0.52.4
 
@@ -6695,7 +6695,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.3...v0.52.3-2-gea343eaa
 
@@ -6708,7 +6708,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.2...v0.52.2-2-gb7b71c58
 
@@ -6721,7 +6721,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.1...v0.52.1-1-g9cfd7401
 
@@ -6733,7 +6733,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.52.0...v0.52.0-18-ge8186d35
 
@@ -6756,7 +6756,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.51.0...v0.51.0-417-gdb9de340
 
@@ -7087,10 +7087,10 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Chris Breuer <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Chris Breuer](https://github.com/chrisbbreuer)
 - Glenn Michael Torregosa ([@glennmichael123](http://github.com/glennmichael123))
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.50.0...v0.50.0-44-g54afb753
 
@@ -7131,8 +7131,8 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.49.3...v0.49.3-8-g39181398
 
@@ -7148,8 +7148,8 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.49.2...v0.49.2-18-g5da2aa8e
 
@@ -7175,8 +7175,8 @@
 
 ### ❤️  Contributors
 
-- Brianzzzasd <repuestobrian2@gmail.com>
-- Chris <chrisbreuer93@gmail.com>
+- [Brianzzzasd](https://github.com/brianzzzasd)
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.49.1...v0.49.1-12-g4f890521
 
@@ -7195,8 +7195,8 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.49.0...v0.49.0-1-g3aa4ab10
 
@@ -7206,7 +7206,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.48.3...v0.48.3-28-g15d2a204
 
@@ -7234,8 +7234,8 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.48.2...v0.48.2-1-g8a5cdf04
 
@@ -7245,7 +7245,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.48.1...v0.48.1-3-gd94ec7e6
 
@@ -7256,7 +7256,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.48.0...v0.48.0-2-g3db0c2f3
 
@@ -7267,7 +7267,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.47.4...v0.47.4-42-g1b8d1710
 
@@ -7312,8 +7312,8 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.47.3...v0.47.3-1-g7ee77f90
 
@@ -7323,7 +7323,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.47.2...v0.47.2-7-gf144a2b7
 
@@ -7339,8 +7339,8 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.47.1...v0.47.1-1-g3aca84eb
 
@@ -7350,7 +7350,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.47.0...v0.47.0-4-g626f5a51
 
@@ -7362,7 +7362,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.46.4...v0.46.4-15-gde5b445d
 
@@ -7383,8 +7383,8 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
 
 ## v0.46.3...v0.46.3-1-g7fa094e8
 
@@ -7394,7 +7394,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.46.2...v0.46.2-7-g8c3eb1df
 
@@ -7407,7 +7407,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.46.1...v0.46.1-1-geb8e83c3
 
@@ -7417,7 +7417,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.46.0...v0.46.1
 
@@ -7432,7 +7432,7 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
 
 ## v0.1.0...v0.45.2
 
@@ -9055,6 +9055,6 @@
 
 ### ❤️  Contributors
 
-- Chris <chrisbreuer93@gmail.com>
-- Brianzzzasd <repuestobrian2@gmail.com>
-- Glenn Michael Torregosa <gtorregosa@gmail.com>
+- [Chris](https://github.com/chrisbbreuer)
+- [Brianzzzasd](https://github.com/brianzzzasd)
+- [Glenn Michael Torregosa](https://github.com/glennmichael123)
