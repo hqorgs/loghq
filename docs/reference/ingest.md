@@ -4,9 +4,9 @@ The wire contract for `POST /logs`. This is the spec an SDK implements - it is
 deliberately independent of any particular client, so you can send logs from a
 language loghq has no SDK for with nothing but an HTTP client.
 
-Implemented in [`routes/logs.ts`](https://github.com/stacksjs/loghq/blob/main/routes/logs.ts);
+Implemented in [`routes/logs.ts`](https://github.com/hqorgs/loghq/blob/main/routes/logs.ts);
 per-field shaping rules live in
-[`app/Logs/normalize.ts`](https://github.com/stacksjs/loghq/blob/main/app/Logs/normalize.ts).
+[`app/Logs/normalize.ts`](https://github.com/hqorgs/loghq/blob/main/app/Logs/normalize.ts).
 
 ## Endpoint
 
@@ -117,7 +117,7 @@ over public ingest and are treated as untrusted display data.
 
 Quotas are fixed windows, shared across app instances when Redis is configured
 and per-process otherwise (see
-[`app/Errors/limits.ts`](https://github.com/stacksjs/loghq/blob/main/app/Errors/limits.ts)).
+[`app/Errors/limits.ts`](https://github.com/hqorgs/loghq/blob/main/app/Errors/limits.ts)).
 The project quota is charged per *entry*, so one fat batch cannot dodge it.
 
 ## Responses
