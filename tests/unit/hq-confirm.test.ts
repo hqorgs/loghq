@@ -40,7 +40,7 @@ describe('where the confirmation code travels', () => {
 
   test('the page asks for it and never renders it', () => {
     expect(page).toContain('name="confirm"')
-    expect(page).toContain('body: JSON.stringify({ confirm: typed })')
+    expect(page).toContain('body: JSON.stringify({ ...(bundle() ? { bundle: true } : {}), confirm: typed })')
     // If the page could compute or print the code, a person sent the link
     // could approve with no terminal at all.
     expect(page).not.toContain('confirmationCode')
