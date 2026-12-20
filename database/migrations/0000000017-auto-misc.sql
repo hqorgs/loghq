@@ -1,3 +1,4 @@
+-- qb:generated
 -- Committed deliberately, and it does nothing.
 --
 -- `buddy migrate` reported this as "rebuild table projects (type/constraint

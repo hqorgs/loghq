@@ -1,3 +1,4 @@
+-- qb:generated
 -- GENERATED FROM app/Models/HqConnectCode.ts, THEN ADJUSTED BY HAND.
 --
 -- `buddy generate:migrations` wrote this file in the dialect of the local

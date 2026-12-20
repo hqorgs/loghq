@@ -1,3 +1,4 @@
+-- qb:generated
 -- SQLITE DIALECT, WRITTEN BY HAND. See stacksjs/stacks#2346.
 --
 -- Two things a desktop client needs to follow logs.

@@ -1,3 +1,4 @@
+-- qb:generated
 -- SQLITE DIALECT, WRITTEN BY HAND, for the same reason as 0000000025.
 --
 -- The newsletter list tables behind POST /api/email/subscribe on stacks

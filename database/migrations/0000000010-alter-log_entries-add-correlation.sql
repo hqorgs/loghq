@@ -1,3 +1,4 @@
+-- qb:generated
 -- SQLITE DIALECT, ADJUSTED BY HAND. See stacksjs/stacks#2346; regenerate
 -- and delete this note once the fix ships.
 -- Correlation keys for the log stream.

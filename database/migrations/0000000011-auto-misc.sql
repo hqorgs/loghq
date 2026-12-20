@@ -1,3 +1,4 @@
+-- qb:generated
 -- SQLITE DIALECT, ADJUSTED BY HAND. The generated corpus is postgres
 -- flavoured and `buddy migrate:regenerate sqlite` cannot yet emit a minimal
 -- one (stacksjs/stacks#2346: it either keeps the postgres files or writes 80

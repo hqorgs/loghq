@@ -1,3 +1,4 @@
+-- qb:generated
 -- SQLITE DIALECT, WRITTEN BY HAND. See stacksjs/stacks#2346.
 --
 -- The two tables behind POST /api/email/subscribe. Without them the newsletter

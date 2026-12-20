@@ -1,3 +1,4 @@
+-- qb:generated
 -- Drop the read_tokens table.
 --
 -- A person's read token is now a Stacks personal access token carrying the

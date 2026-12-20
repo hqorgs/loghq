@@ -35,6 +35,7 @@ export default defineModel({
     sealed_grant: { fillable: false, validation: { rule: schema.string().optional().max(8192) } },
     // Which caller's guarded UPDATE landed. See sqlConnectCodeStore.
     claim: { fillable: false, validation: { rule: schema.string().optional().max(36) } },
+    failed_attempts: { fillable: false, default: 0, validation: { rule: schema.number().integer() } },
     // Epoch milliseconds. BIGINT in the migration: it does not fit 32 bits.
     expires_at: { fillable: false, validation: { rule: schema.number().required() } },
   },

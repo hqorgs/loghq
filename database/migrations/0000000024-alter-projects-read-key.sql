@@ -1,3 +1,4 @@
+-- qb:generated
 -- SQLITE DIALECT, WRITTEN BY HAND. See stacksjs/stacks#2346.
 --
 -- A read-scoped project key, so a machine can read this project's logs without

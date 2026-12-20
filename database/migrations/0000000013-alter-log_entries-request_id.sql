@@ -1,3 +1,4 @@
+-- qb:generated
 -- SQLITE DIALECT, ADJUSTED BY HAND. See stacksjs/stacks#2346; regenerate
 -- and delete this note once the fix ships.
 -- Superseded by 0000000010, which adds "request_id" to "log_entries".
