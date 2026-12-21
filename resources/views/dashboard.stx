@@ -639,6 +639,7 @@ useEventListener('pageshow', () => searching.set(false))
     prefers-color-scheme, which the three copies here never did. --}}
 
 {{-- Ambient grain overlay: barely-there texture so surfaces aren't sterile-flat. --}}
+<script type="module" src="/launch-intro.js" data-dashboard-launch async></script>
 <div class="grain" aria-hidden="true"></div>
 
 <div class="px-5 py-10 md:px-10 min-h-[100dvh] page-dashboard">
