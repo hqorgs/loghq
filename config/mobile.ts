@@ -16,6 +16,14 @@ const tabs = [
   { id: '/settings', title: 'Settings', symbol: 'gearshape.fill' },
 ]
 
+// The system launches on the same backdrop as the native wordmark.
+const launchSplash = {
+  logo: 'public/brand-mark.svg',
+  accent: '#495e80',
+  size: 82,
+  shape: 'none',
+} as const
+
 export default {
   ios: {
     appName: 'LogHQ',
@@ -36,11 +44,7 @@ export default {
     backgroundColorDark: '#131a27',
     tintColor: '#586d8e',
     appIcon: 'resources/desktop/icon.png',
-    splash: {
-      accent: '#586d8e',
-      size: 96,
-      shape: 'rounded',
-    },
+    splash: launchSplash,
     orientations: ['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right'],
     urlSchemes: ['loghq'],
     privacy: {
@@ -78,11 +82,7 @@ export default {
     backgroundColor: '#f8f7f3',
     backgroundColorDark: '#131a27',
     appIcon: 'resources/desktop/icon.png',
-    splash: {
-      accent: '#586d8e',
-      size: 96,
-      shape: 'rounded',
-    },
+    splash: launchSplash,
     urlSchemes: ['loghq'],
     capabilities: {
       haptics: true,
