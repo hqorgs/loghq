@@ -52,9 +52,10 @@ const liveTail = state(true)
 const logs = state<DesktopLogEntry[]>([])
 const nextCursor = state<string | null>(null)
 const counts = state({ total: 0, error: 0, warn: 0, info: 0, debug: 0, errorRate: 0 })
-const byChannel = state<Array<{ channel: string, count: number }>>([])
-const byHost = state<Array<{ host: string, count: number }>>([])
-const volumeBuckets = state<Array<{ bucket: string, total: number, error: number, warn: number }>>([])
+const byChannel = state<Array<{ name: string, count: number }>>([])
+const byHost = state<Array<{ name: string, count: number }>>([])
+// Shapes match what app/Desktop/Agent.ts returns.
+const volumeBuckets = state<Array<{ key: string, label: string, total: number, errors: number }>>([])
 const usage = state<DesktopUsageMeter[]>([])
 
 const levelFilter = state(String(readPref('loghq:defaultLevel', 'all')))
@@ -934,7 +935,7 @@ onDestroy(() => {
                           <span class="uppercase font-semibold" :style="meter.state === 'sampled' ? 'color: var(--warn)' : ''">{{ meter.state || 'ok' }}</span>
                         </div>
                         @if(meter.upgradeUrl && (meter.state === 'sampled' || meter.state === 'exceeded'))
-                          <button type="button" class="text-[11px] underline font-medium [color:var(--accent-fg)]"  @click="openExternal(meter.upgradeUrl)">Upgrade plan</button>
+                          <button type="button" class="text-[11px] underline font-medium [color:var(--accent-fg)]"  @click="openExternal(meter.upgradeUrl || '')">Upgrade plan</button>
                         @endif
                       </div>
                     @endforeach
