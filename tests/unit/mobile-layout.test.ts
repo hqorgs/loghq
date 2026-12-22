@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import theme from '../../config/css'
 
 /*
@@ -34,4 +36,17 @@ describe('mobile layout contracts', () => {
   test('opening the marketing menu locks the page behind it', () => {
     expect(marketing).toContain('body:has(.nav-menu[open]) { overflow: hidden; }')
   })
+})
+
+test('log entries keep the severity badge above a full-width message on phones', () => {
+  const dashboard = readFileSync(join(import.meta.dir, '../../resources/views/dashboard.stx'), 'utf8')
+  const row = dashboard.match(/<summary[^>]*log-row[\s\S]*?<\/summary>/)?.[0] ?? ''
+  expect(row).not.toContain('log-rail')
+  expect(row).toContain('chipLabel(entry.level)')
+  expect(row).toMatch(/log-message[^>]*>\{\{ entry.message \}\}/)
+
+  const css = ((theme as { preflights?: { getCSS: () => string }[] }).preflights ?? [])
+    .map(entry => entry.getCSS()).join('\n')
+  expect(css).toMatch(/\.log-row\s*\{\s*grid-template-columns:\s*auto auto minmax\(0, 1fr\)/)
+  expect(css).toMatch(/\.log-message\s*\{\s*grid-column:\s*1 \/ -1/)
 })

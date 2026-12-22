@@ -566,8 +566,8 @@ summary:focus-visible { outline-offset: -2px; }
 .search-input:focus-visible { outline: none; border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
 /* Physical press feedback on a log row. */
 .log-row:active { background: color-mix(in srgb, var(--accent) 9%, transparent); }
-/* Log stream aligned as fixed columns: rail · time · level · channel · message. */
-.log-row { display: grid; grid-template-columns: 3px 4.75rem 3.75rem 6rem minmax(0, 1fr); align-items: center; column-gap: 0.75rem; }
+/* Time, severity, channel and message. */
+.log-row { display: grid; grid-template-columns: 4.75rem 3.75rem 6rem minmax(0, 1fr); align-items: center; column-gap: 0.75rem; }
 /* Subtle grain so the flat surfaces don't read as sterile. Fixed, non-blocking,
   barely-there; sits under the floating chrome (z-60). */
 .grain { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0.03;
@@ -575,28 +575,14 @@ summary:focus-visible { outline-offset: -2px; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @media (prefers-reduced-motion: no-preference) { .grain { opacity: 0.032; } }
 
-/* Log severity, driven by one data attribute rather than an inline style.
- *
- * The rail and the level badge on a log row both used
- * \`style="background: {{ levelColor(entry.level) }}"\`, and the stat dot and
- * value used \`style="color: {{ s.color }}"\` — four inline declarations carrying
- * hex literals computed in the view. \`data-level\` on the row sets \`--sev\` once
- * and both children read it, so the colour is named in exactly one place
- * (public/tokens.css) and follows the theme.
- *
- * The default covers a level the server does not recognise: it falls back to
- * the debug tone rather than to no colour, so the rail never disappears. */
+/* The badge and analytics bars share one severity scale. Unknown levels use debug. */
 [data-level] { --sev: var(--sev-debug); }
 [data-level='emergency'], [data-level='alert'], [data-level='critical'] { --sev: var(--sev-critical); }
 [data-level='error'] { --sev: var(--sev-error); }
 [data-level='warning'] { --sev: var(--sev-warning); }
 [data-level='notice'] { --sev: var(--sev-notice); }
 [data-level='info'] { --sev: var(--sev-info); }
-.log-rail { background: var(--sev); min-height: 20px; }
 .log-level { color: var(--sev); background: color-mix(in srgb, var(--sev) 14%, transparent); }
-/* One segment of the level-mix bars on /analytics. Reads the same --sev the
- * rail and the chip do, so a colour still means the same severity across the
- * whole app and the analytics page names no palette of its own. */
 .level-seg { background: var(--sev); }
 
 /* Stat cards. \`data-tone\` is set only when the count is non-zero, so an empty
@@ -628,30 +614,13 @@ summary:focus-visible { outline-offset: -2px; }
  * font size on a wider screen, who has the same problem for a different reason.
  * ------------------------------------------------------------------------ */
 @media (max-width: 40rem) {
-  /* The log stream was a single row of five fixed columns:
-   *   3px rail + 4.75rem time + 3.75rem level + 6rem channel
-   * plus four 0.75rem gaps and the row's own 20px side padding — 323px spoken
-   * for before the message column starts. On a 375px phone that leaves the
-   * message 52px, about four characters, on the one line that carries what
-   * actually happened. The row was not narrow, it was empty.
-   *
-   * It becomes two rows: metadata above, message across the full width below.
-   * Nothing is dropped — the channel is not repeated in the expanded panel, so
-   * hiding it would have lost the only place it appears.
-   *
-   * Addressed by position because these are bare spans in the markup with no
-   * hooks of their own, and the order is fixed by the template: rail, time,
-   * level, channel, message. */
+  /* Keep all three metadata fields above a full-width message on phones. */
   .log-row {
-    grid-template-columns: 3px auto auto minmax(0, 1fr);
+    grid-template-columns: auto auto minmax(0, 1fr);
     column-gap: 0.5rem;
     row-gap: 0.2rem;
   }
-
-  /* The rail spans both rows so it stays one continuous severity stripe beside
-   * the whole entry rather than a stub next to the timestamp. */
-  .log-row > :nth-child(1) { grid-row: 1 / span 2; }
-  .log-row > :nth-child(5) { grid-column: 2 / -1; }
+  .log-message { grid-column: 1 / -1; }
 
   /* The floating chrome is positioned for a desktop margin: \`top: 16px\` with
    * 8px padding puts its lower edge at about 46px, and the page's own content
