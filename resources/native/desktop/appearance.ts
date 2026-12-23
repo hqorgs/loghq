@@ -16,7 +16,7 @@ import { notifyOtherWindows, readCraftStorage, writeCraftStorage } from '../desk
 
 export type Scheme = DesktopScheme
 
-const BRAND_TINT_HEX = '#3b82f6'
+const BRAND_TINT_HEX = '#b44128'
 const DEFAULT_LIGHT_ID = 'newsprint-fog'
 const DEFAULT_DARK_ID = 'midnight-tundra'
 
