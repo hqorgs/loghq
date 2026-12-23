@@ -1,5 +1,6 @@
 <script client>
-import { playLaunch, takeLaunch } from '../launch-intro'
+import type { LaunchSplashFrame, LaunchSplashPhase } from '@stacksjs/stx/native/desktop'
+import { computeLaunchSplashVisuals, playLaunchSplash, takeLaunchSplash } from '@stacksjs/stx/native/desktop'
 import { useInterval } from '@stacksjs/stx/composables/use-timer'
 import type { LogEntry, LogProfile, LogUsageMeter } from '../log-client'
 import {
@@ -389,12 +390,46 @@ function disconnectProfile(id: string): void {
     logs.set([])
 }
 
-const launchPhase = state(takeLaunch() ? 'start' : 'done')
-onMount(() => {
-  if (launchPhase() !== 'done')
-    return playLaunch(phase => launchPhase.set(phase))
-})
 
+
+const _initialLaunchSplash = takeLaunchSplash()
+const _splashPhase = state<LaunchSplashPhase>(_initialLaunchSplash ? 'full' : 'done')
+const _splashCollapse = state(_initialLaunchSplash ? 0 : 1)
+const _splashOpacity = state(_initialLaunchSplash ? 1 : 0)
+const _splashExit = state(_initialLaunchSplash ? 0 : 1)
+const _splashGlyphs = [
+  { char: "L", base: [251, 251, 252] as const, muted: [93, 102, 118] as const, x: 0, cx: 10.72 },
+  { char: "o", base: [251, 251, 252] as const, muted: [93, 102, 118] as const, x: 21.4, cx: 32.51 },
+  { char: "g", base: [251, 251, 252] as const, muted: [93, 102, 118] as const, x: 43.6, cx: 55.12 },
+  { char: "H", base: [96, 165, 250] as const, muted: [41, 73, 118] as const, x: 66.7, cx: 80.95 },
+  { char: "Q", base: [96, 165, 250] as const, muted: [41, 73, 118] as const, x: 95.2, cx: 110.2 },
+] as const
+const splash = derived(() => computeLaunchSplashVisuals({
+  phase: _splashPhase(),
+  collapse: _splashCollapse(),
+  opacity: _splashOpacity(),
+  exit: _splashExit(),
+  scheme: scheme(),
+  backgroundHex: theme().backgroundHex || '#121214',
+  cursorHex: theme().cursorHex,
+  darkStartRgb: [14, 28, 52],
+  lightStartRgb: [14, 28, 52],
+  glyphs: _splashGlyphs,
+  stageWidth: 248,
+}))
+const dashboardShellStyle = derived(() => splash().dashboardStyle(theme().canvas))
+onMount(() => {
+  if (_splashPhase() === 'done')
+    return
+  return playLaunchSplash((frame: LaunchSplashFrame) => {
+    batch(() => {
+      _splashPhase.set(frame.phase)
+      _splashCollapse.set(frame.collapse)
+      _splashOpacity.set(frame.opacity)
+      _splashExit.set(frame.exit)
+    })
+  })
+})
 onMount(() => {
   setNativeAppMenus([
     {
@@ -486,7 +521,7 @@ onMount(() => {
 </script>
 
 <DesktopWindow testID="loghq-main">
-  <DesktopLayout :style="theme().canvas">
+  <DesktopLayout :style="dashboardShellStyle()">
     <DesktopSidebar class="w-[220px] justify-between pt-[46px] pb-[14px] px-[12px]">
       <View class="flex-col">
         <!-- Top-Left Switcher -->
@@ -1215,19 +1250,5 @@ onMount(() => {
     </ScrollView>
   </DesktopPane>
   </DesktopLayout>
-  <View
-    :if="launchPhase() !== 'done'"
-    testID="launch-intro"
-    :accessibilityHidden="true"
-    class="absolute inset-0 items-center justify-center bg-[#f8f7f3] dark:bg-[#131a27]"
-    :style="launchPhase() === 'fade' ? 'opacity: 0' : 'opacity: 1'"
-  >
-    <View class="flex-row items-center" :style="launchPhase() === 'start' ? 'opacity: 0.45' : 'opacity: 1'">
-      <View class="items-center justify-center mr-[14px] h-[52px] w-[52px] bg-[#495e80] rounded-[14px]">
-        <Icon symbol="text.alignleft" class="h-[29px] w-[29px] text-white" />
-      </View>
-      <Text class="font-bold text-[#151921] text-[39px] tracking-[-1.3px] dark:text-[#f7f8fb]" :text="'Log'"></Text>
-      <Text class="font-bold text-[#495e80] text-[39px] tracking-[-1.3px] dark:text-[#afc9ef]" :text="'HQ'"></Text>
-    </View>
-  </View>
+  <NativeLaunchSplash :splash="splash()" baseBgClass="bg-[#0e1c34]" :stageWidth="248" :wordmarkWidth="162" />
 </DesktopWindow>
