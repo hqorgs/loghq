@@ -20,6 +20,14 @@ route.post('/api/auth/verify-two-factor-login', 'Actions/Auth/VerifyTwoFactorLog
 route.post('/logout', 'Actions/Auth/LogoutAction').skipCsrf()
 route.get('/api/me', 'Actions/MeAction').skipCsrf()
 
+// Profile photo. Upload and remove are cookie mutations, so each action checks
+// the Origin and the upload insists on a JSON body; the photo itself is served
+// to its owner only. The bytes are the 256x256 crop the account page makes in
+// the browser (app/Support/avatars.ts).
+route.post('/api/me/avatar', 'Actions/Account/UploadAvatarAction').middleware('auth').skipCsrf().rateLimit(20, 'minute')
+route.delete('/api/me/avatar', 'Actions/Account/DeleteAvatarAction').middleware('auth').skipCsrf().rateLimit(20, 'minute')
+route.get('/api/avatars/{userId}', 'Actions/Account/ShowAvatarAction').middleware('auth').skipCsrf()
+
 route.post('/api/auth/generate-two-factor-secret', 'Actions/Auth/GenerateTwoFactorSecretAction').middleware('auth').skipCsrf().rateLimit(10, 'minute')
 route.post('/api/auth/enable-two-factor', 'Actions/Auth/EnableTwoFactorAction').middleware('auth').skipCsrf().rateLimit(10, 'minute')
 route.post('/api/auth/disable-two-factor', 'Actions/Auth/DisableTwoFactorAction').middleware('auth').skipCsrf().rateLimit(10, 'minute')

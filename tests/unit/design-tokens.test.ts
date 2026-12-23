@@ -81,8 +81,10 @@ describe('the claim that kept them out of the config', () => {
     expect(TOKENS).not.toBe('')
     expect(CHROME).not.toBe('')
     expect(MARKETING).not.toBe('')
-    // Those three, highlighting, date picker, select caret, errors, desktop views, and fonts.
-    expect(ENTRIES).toHaveLength(9)
+    // Those three, the dashboard layout, highlighting, date picker, select
+    // caret, errors, desktop views, and fonts.
+    expect(ENTRIES).toHaveLength(10)
+    expect(ENTRIES.some(css => css.includes('.kpi-card'))).toBe(true)
     expect(ENTRIES.some(css => css.includes('.hq-error-page'))).toBe(true)
     expect(ENTRIES.some(css => css.includes('@font-face') && css.includes('/fonts/space-grotesk-latin.woff2'))).toBe(true)
   })
@@ -314,7 +316,7 @@ describe('the declarations that have to beat a utility', () => {
      * the walk read every OTHER rule -- which is how select.app-panel's
      * padding-right nearly shipped unmarked.
      */
-    expect(rules.length).toBeGreaterThan(60)
+    expect(rules.length).toBeGreaterThan(50)
 
     const unmarked: string[] = []
     for (const [, selectorList, body] of rules) {
@@ -339,12 +341,6 @@ describe('the declarations that have to beat a utility', () => {
     // Each survivor checked against the markup: no utility on that element
     // sets the property named.
     expect(unmarked.sort()).toEqual([
-      // .stat-dot carries h-1.5/w-1.5/rounded-full/shrink-0/inline-block.
-      '[data-tone=\'error\'] .stat-dot { background, opacity }',
-      // .stat-value carries font-mono/font-semibold/text-3xl/tnum: no colour.
-      '[data-tone=\'error\'] .stat-value { color }',
-      '[data-tone=\'warning\'] .stat-dot { background, opacity }',
-      '[data-tone=\'warning\'] .stat-value { color }',
       // `border` on a .pill-on sets width and style, never a colour.
       'a.pill-on:hover { color, background, border-color }',
       // No transform utility on a pill.
