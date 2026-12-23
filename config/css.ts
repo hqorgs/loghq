@@ -709,7 +709,7 @@ const LOG_DASHBOARD_CSS = `
 .log-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .log-title { margin: 0; font: 700 32px/1.1 var(--sans, ui-sans-serif); letter-spacing: -0.03em; color: var(--text); }
 .log-sub { margin: 6px 0 0; color: var(--text-2); font-size: 15px; }
-.range-seg { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); overflow-x: auto; }
+.range-seg { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); overflow-x: auto; scrollbar-width: none; }
 .range-seg-link { display: inline-flex; align-items: center; flex: none; min-height: 34px; padding: 0 12px; border-radius: 9px; color: var(--text-2); font: 500 13px/1 var(--mono); text-decoration: none; transition: color 0.15s ease, background-color 0.15s ease; }
 .range-seg-link:hover { color: var(--text); }
 .range-seg-link.is-on { background: var(--accent); color: var(--accent-ink); }

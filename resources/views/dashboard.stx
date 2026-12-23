@@ -561,23 +561,28 @@ interface KpiCard {
   noteTone: string
 }
 
-function changeNote(delta: number | null, upIsBad: boolean): { note: string, noteTone: string } {
+function changeNote(delta: number | null, upIsBad: boolean, before?: number): { note: string, noteTone: string } {
   if (delta === null)
     return { note: prevCounts ? 'Nothing in the window before' : '', noteTone: '' }
   if (delta === 0)
     return { note: 'Same as the window before', noteTone: '' }
   const up = delta > 0
-  return { note: `${up ? '+' : ''}${delta}% on the window before`, noteTone: upIsBad ? (up ? 'is-bad' : 'is-good') : '' }
+  const noteTone = upIsBad ? (up ? 'is-bad' : 'is-good') : ''
+  // Past a tenfold change a percentage stops meaning anything ("+15800%"),
+  // so say what it was instead.
+  if (Math.abs(delta) >= 1000 && before !== undefined)
+    return { note: `Up from ${before.toLocaleString()} in the window before`, noteTone }
+  return { note: `${up ? '+' : ''}${delta}% on the window before`, noteTone }
 }
 
 const hasSeries = buckets.length > 0 && counts.total > 0
 const kpis: KpiCard[] = [
-  { label: isArchive ? 'Archived entries' : 'Entries', value: counts.total.toLocaleString(), tone: '', spark: hasSeries ? sparkBars(buckets.map(b => b.total), 'total') : '', ...changeNote(deltaOf(counts.total, prevCounts?.total), false) },
+  { label: isArchive ? 'Archived entries' : 'Entries', value: counts.total.toLocaleString(), tone: '', spark: hasSeries ? sparkBars(buckets.map(b => b.total), 'total') : '', ...changeNote(deltaOf(counts.total, prevCounts?.total), false, prevCounts?.total) },
 ]
 if (!isArchive) {
   kpis.push(
-    { label: 'Warnings', value: counts.warnings.toLocaleString(), tone: counts.warnings > 0 ? 'warning' : '', spark: hasSeries ? sparkBars(buckets.map(b => b.warnings), 'warning') : '', ...changeNote(deltaOf(counts.warnings, prevCounts?.warnings), true) },
-    { label: 'Errors', value: counts.errors.toLocaleString(), tone: counts.errors > 0 ? 'error' : '', spark: hasSeries ? sparkBars(buckets.map(b => b.errors), 'error') : '', ...changeNote(deltaOf(counts.errors, prevCounts?.errors), true) },
+    { label: 'Warnings', value: counts.warnings.toLocaleString(), tone: counts.warnings > 0 ? 'warning' : '', spark: hasSeries ? sparkBars(buckets.map(b => b.warnings), 'warning') : '', ...changeNote(deltaOf(counts.warnings, prevCounts?.warnings), true, prevCounts?.warnings) },
+    { label: 'Errors', value: counts.errors.toLocaleString(), tone: counts.errors > 0 ? 'error' : '', spark: hasSeries ? sparkBars(buckets.map(b => b.errors), 'error') : '', ...changeNote(deltaOf(counts.errors, prevCounts?.errors), true, prevCounts?.errors) },
     {
       label: 'Error rate',
       value: rateText(errorRate),
