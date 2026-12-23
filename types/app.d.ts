@@ -48,6 +48,8 @@ declare global {
     created_at: string | null
     /** Whether TOTP two-factor is on. Only this boolean crosses the wire; the secret stays server-side. */
     two_factor_enabled?: boolean | null
+    /** Whether `avatar` is a photo uploaded here (removable) rather than a social-login one. */
+    avatar_uploaded?: boolean | null
   }
 
   /** Full GET /api/me body. `plan` is derived from `pro`, not stored. */

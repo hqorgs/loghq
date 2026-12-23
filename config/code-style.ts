@@ -72,9 +72,15 @@ const config: PickierOptions = {
     // than scattering per-file disables.
     'shell/no-eval': 'off',
     // Model-driven migrations — define schemas in ./app/models and generate migrations via buddy
-    // Allowed by name: these two were written by hand on purpose (each file
-    // says why at the top) and are already applied in production.
-    'pickier/no-handrolled-migrations': ['error', { allow: ['0000000029-create-usage_counters-table.sql', '0000000030-create-log_alert_states-table.sql'] }],
+    // Allowed by name, each already applied or ported verbatim:
+    // 0029 and 0030 were written by hand on purpose (each file says why at
+    // the top); 0037 is the user_avatars table bughq and analyticshq ship,
+    // with TEXT columns so SQLite and Postgres both accept it.
+    'pickier/no-handrolled-migrations': ['error', { allow: [
+      '0000000029-create-usage_counters-table.sql',
+      '0000000030-create-log_alert_states-table.sql',
+      '0000000037-create-user_avatars-table.sql',
+    ] }],
   },
 
   ignores: [

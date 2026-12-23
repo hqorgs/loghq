@@ -35,6 +35,8 @@ import { archiveSummary, searchArchive } from '../../app/Archive/query'
 import { archiveConfig } from '../../app/Archive/config'
 import { projectPlan } from '../../app/Archive/plan'
 import { utcIsoHoursAgo } from '../../app/Support/time'
+// The account pill's photo: an upload, then a social-login https URL, else ''.
+import { avatarFor } from '../../app/Support/avatars'
 
 // __stxServeSearch is a context local, injected onto THIS render's context by
 // the serve path immediately before the block runs — not a global to reach
@@ -230,6 +232,17 @@ const rangeTabs = RANGES.map(r => ({ ...r, href: pageUrl({ range: r.key, page: 1
 
 let logs: LogRow[] = []
 let counts = { total: 0, warnings: 0, errors: 0 }
+// The same three counts for the window before this one, for the stat cards'
+// deltas. Null for All time and Archive, which have no "before".
+// Typed with `as` so the null start is not narrowed away: loadData() assigns
+// it, and the checker does not follow that call.
+let prevCounts = null as { total: number, warnings: number, errors: number } | null
+// Rows per level in the range, for the counts on the level pills.
+let levelCounts: Record<string, number> = {}
+// The range cut into equal slots, oldest first, for the stat-card sparklines
+// and the volume chart. Empty in the Archive scope.
+interface VolumeBucket { start: number, total: number, warnings: number, errors: number }
+let buckets: VolumeBucket[] = []
 let live = false
 let pager = { from: 0, to: 0, total: 0, page: 1, pages: 1, hasPrev: false, hasNext: false, prevHref: '', nextHref: '' }
 
@@ -317,7 +330,74 @@ async function loadData(): Promise<void> {
     cparams,
   ))?.[0]
   counts = { total: Number(c?.total ?? 0), warnings: Number(c?.warnings ?? 0), errors: Number(c?.errors ?? 0) }
+
+  // Per-level counts for the pills. Same window, no level or search filter.
+  const byLevel = (await __db.unsafe(
+    `SELECT level, COUNT(*) AS n FROM log_entries WHERE ${cconds.join(' AND ')} GROUP BY level`,
+    cparams,
+  )) as unknown as Array<{ level: string | null, n: number | string }>
+  levelCounts = {}
+  for (const row of byLevel ?? [])
+    levelCounts[String(row.level || 'debug')] = Number(row.n ?? 0)
+
+  // The previous window of the same length, for the deltas.
+  if (activeRange.hours != null) {
+    const p = (await __db.unsafe(
+      `SELECT COUNT(*) AS total,
+              COUNT(*) FILTER (WHERE level = 'warning') AS warnings,
+              COUNT(*) FILTER (WHERE level IN ('error','critical','alert','emergency')) AS errors
+      FROM log_entries WHERE project_id = $1 AND timestamp >= $2 AND timestamp < $3`,
+      [projectId, utcIsoHoursAgo(activeRange.hours * 2), utcIsoHoursAgo(activeRange.hours)],
+    ))?.[0]
+    prevCounts = { total: Number(p?.total ?? 0), warnings: Number(p?.warnings ?? 0), errors: Number(p?.errors ?? 0) }
+  }
+
+  buckets = await loadBuckets(cconds.join(' AND '), cparams)
   live = true
+}
+
+/**
+ * The range as equal slots, oldest first.
+ *
+ * `timestamp` is ISO-8601 text, so grouping on a prefix of it (the minute, the
+ * hour or the day) is a GROUP BY both SQLite and Postgres run the same way;
+ * the prefix length comes from the whitelist below, never from the URL. The
+ * groups are then dealt into a fixed number of slots here, so every range
+ * draws a chart of similar density: 60 minutes, 24 hours, 42 four-hour slots,
+ * 30 days.
+ */
+async function loadBuckets(where: string, params: unknown[]): Promise<VolumeBucket[]> {
+  const hours = activeRange.hours
+  const prefix = hours === 1 ? 16 : hours != null ? 13 : 10
+  const slots = hours === 1 ? 60 : hours === 24 ? 24 : hours === 24 * 7 ? 42 : 30
+  const rows = (await __db.unsafe(
+    `SELECT substr(timestamp, 1, ${prefix}) AS b,
+            COUNT(*) AS total,
+            COUNT(*) FILTER (WHERE level = 'warning') AS warnings,
+            COUNT(*) FILTER (WHERE level IN ('error','critical','alert','emergency')) AS errors
+    FROM log_entries WHERE ${where} GROUP BY b`,
+    params,
+  )) as unknown as Array<{ b: string | null, total: number | string, warnings: number | string, errors: number | string }>
+
+  // Each group's own start time, from the prefix it was grouped on.
+  const suffix = prefix === 16 ? ':00Z' : prefix === 13 ? ':00:00Z' : 'T00:00:00Z'
+  const groups = (rows ?? [])
+    .map(r => ({ at: Date.parse(`${String(r.b ?? '')}${suffix}`), total: Number(r.total ?? 0), warnings: Number(r.warnings ?? 0), errors: Number(r.errors ?? 0) }))
+    .filter(g => Number.isFinite(g.at))
+
+  const end = Date.now()
+  const start = hours != null
+    ? end - hours * 3_600_000
+    : Math.min(end - 30 * 86_400_000, ...groups.map(g => g.at))
+  const width = (end - start) / slots
+  const out: VolumeBucket[] = Array.from({ length: slots }, (_, i) => ({ start: start + i * width, total: 0, warnings: 0, errors: 0 }))
+  for (const g of groups) {
+    const i = Math.min(slots - 1, Math.max(0, Math.floor((g.at - start) / width)))
+    out[i].total += g.total
+    out[i].warnings += g.warnings
+    out[i].errors += g.errors
+  }
+  return out
 }
 
 /**
@@ -442,37 +522,164 @@ function prettyContext(raw: unknown): string {
   catch { return text }
 }
 
-// Stats carry state, not just a number: the dot + number tint go live only when
-// the count is non-zero, so "are there errors right now?" reads at a glance.
-// `tone` replaces a hex literal per row. The two colours here were the same
-// amber and rose the log rows used, written a second time — so the palette could
-// drift between the stat cards and the rows below them. app-chrome.css keys the
-// dot and the number off `data-tone`, which is set only when the count is
-// non-zero; that is what `on` expressed as an inline ternary.
-const stats = [
-  { label: 'Log entries', value: counts.total.toLocaleString(), dot: false, tone: '' },
-  { label: 'Warnings', value: counts.warnings.toLocaleString(), dot: true, tone: counts.warnings > 0 ? 'warning' : '' },
-  { label: 'Errors', value: counts.errors.toLocaleString(), dot: true, tone: counts.errors > 0 ? 'error' : '' },
-]
+// ---- stat cards, sparklines and the volume chart ---------------------------
+//
+// Four cards: entries, warnings, errors and the error rate, each with the
+// change against the previous window of the same length and a sparkline of
+// the range's own slots. The charts are SVG strings built here, with sizes as
+// SVG attributes rather than inline styles (stx-standards 11.5), and their
+// colours come from classes keyed to the severity palette in config/css.ts.
 
-// What this page lets the client block read, declared.
+/** Percent change, or null when there is nothing to compare against. */
+function deltaOf(now: number, before: number | undefined): number | null {
+  if (before == null || before === 0)
+    return null
+  return Math.round(((now - before) / before) * 100)
+}
+
+function sparkBars(values: number[], tone: string): string {
+  const peak = Math.max(0, ...values)
+  const rects = values.map((v, i) => {
+    const h = v > 0 && peak > 0 ? Math.max(3, Math.round((v / peak) * 28)) : 2
+    return `<rect x="${i * 3}" y="${28 - h}" width="2" height="${h}" rx="0.6"${v > 0 ? '' : ' class="zero"'}/>`
+  }).join('')
+  return `<svg class="spark-${tone}" viewBox="0 0 ${Math.max(1, values.length * 3 - 1)} 28" preserveAspectRatio="none" focusable="false">${rects}</svg>`
+}
+
+const errorRate = counts.total > 0 ? (counts.errors / counts.total) * 100 : 0
+const prevRate = prevCounts && prevCounts.total > 0 ? (prevCounts.errors / prevCounts.total) * 100 : null
+const rateText = (r: number): string => `${r >= 10 ? r.toFixed(0) : r.toFixed(2)}%`
+
+interface KpiCard {
+  label: string
+  value: string
+  /** Severity for the dot and the number; '' keeps them neutral. */
+  tone: string
+  spark: string
+  note: string
+  /** 'is-good', 'is-bad' or '' for the note's colour. */
+  noteTone: string
+}
+
+function changeNote(delta: number | null, upIsBad: boolean, before?: number): { note: string, noteTone: string } {
+  if (delta === null)
+    return { note: prevCounts ? 'Nothing in the window before' : '', noteTone: '' }
+  if (delta === 0)
+    return { note: 'Same as the window before', noteTone: '' }
+  const up = delta > 0
+  const noteTone = upIsBad ? (up ? 'is-bad' : 'is-good') : ''
+  // Past a tenfold change a percentage stops meaning anything ("+15800%"),
+  // so say what it was instead.
+  if (Math.abs(delta) >= 1000 && before !== undefined)
+    return { note: `Up from ${before.toLocaleString()} in the window before`, noteTone }
+  return { note: `${up ? '+' : ''}${delta}% on the window before`, noteTone }
+}
+
+const hasSeries = buckets.length > 0 && counts.total > 0
+const kpis: KpiCard[] = [
+  { label: isArchive ? 'Archived entries' : 'Entries', value: counts.total.toLocaleString(), tone: '', spark: hasSeries ? sparkBars(buckets.map(b => b.total), 'total') : '', ...changeNote(deltaOf(counts.total, prevCounts?.total), false, prevCounts?.total) },
+]
+if (!isArchive) {
+  kpis.push(
+    { label: 'Warnings', value: counts.warnings.toLocaleString(), tone: counts.warnings > 0 ? 'warning' : '', spark: hasSeries ? sparkBars(buckets.map(b => b.warnings), 'warning') : '', ...changeNote(deltaOf(counts.warnings, prevCounts?.warnings), true, prevCounts?.warnings) },
+    { label: 'Errors', value: counts.errors.toLocaleString(), tone: counts.errors > 0 ? 'error' : '', spark: hasSeries ? sparkBars(buckets.map(b => b.errors), 'error') : '', ...changeNote(deltaOf(counts.errors, prevCounts?.errors), true, prevCounts?.errors) },
+    {
+      label: 'Error rate',
+      value: rateText(errorRate),
+      tone: '',
+      spark: hasSeries ? sparkBars(buckets.map(b => (b.total > 0 ? b.errors / b.total : 0)), 'total') : '',
+      note: prevRate === null ? (counts.total ? 'Errors as a share of all entries' : '') : `${rateText(prevRate)} in the window before`,
+      noteTone: prevRate === null ? '' : errorRate > prevRate ? 'is-bad' : errorRate < prevRate ? 'is-good' : '',
+    },
+  )
+}
+
+// The volume chart: one stacked bar per slot, info and below at the base,
+// warnings on top of that, errors on top. 120 units tall, 10 per slot.
+function volumeChart(rows: VolumeBucket[]): string {
+  const peak = Math.max(1, ...rows.map(b => b.total))
+  const bars = rows.map((b, i) => {
+    const x = i * 10
+    const scale = (n: number): number => (n / peak) * 116
+    const rest = Math.max(0, b.total - b.warnings - b.errors)
+    let y = 120
+    let out = ''
+    for (const [n, cls] of [[rest, 'vol-rest'], [b.warnings, 'vol-warn'], [b.errors, 'vol-err']] as const) {
+      if (n <= 0)
+        continue
+      const h = Math.max(1.5, scale(n))
+      y -= h
+      out += `<rect class="${cls}" x="${x + 1}" y="${y.toFixed(2)}" width="8" height="${h.toFixed(2)}"/>`
+    }
+    return out || `<rect class="vol-zero" x="${x + 1}" y="118.5" width="8" height="1.5"/>`
+  }).join('')
+  return `<svg viewBox="0 0 ${rows.length * 10} 120" preserveAspectRatio="none" focusable="false">${bars}</svg>`
+}
+const volumeSvg = hasSeries ? volumeChart(buckets) : ''
+
+// Five labels under the chart, from the first slot to now.
+function tickLabel(ms: number): string {
+  const d = new Date(ms)
+  if (activeRange.hours != null && activeRange.hours <= 24)
+    return `${d.toISOString().slice(11, 16)}`
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+}
+const volumeTicks: string[] = hasSeries
+  ? [0, 0.25, 0.5, 0.75, 1].map(f => tickLabel(buckets[0].start + f * (Date.now() - buckets[0].start)))
+  : []
+const volumeSummary = hasSeries
+  ? `${counts.total.toLocaleString()} entries, ${counts.warnings.toLocaleString()} warnings and ${counts.errors.toLocaleString()} errors between ${volumeTicks[0]} and ${volumeTicks[4]}${activeRange.hours != null && activeRange.hours <= 24 ? ' UTC' : ''}.`
+  : ''
+
+// The line under the page title.
+const projectName = activeProject?.name || ''
+const headline = isArchive
+  ? `Entries from ${projectName} that have left the ${hotWindowDays} day hot window.`
+  : `${counts.total.toLocaleString()} ${counts.total === 1 ? 'entry' : 'entries'} from ${projectName}${activeRange.interval ? ` in the last ${activeRange.interval}` : ' in total'}.`
+
+// Level pills with their counts. A threshold tab counts every level at or
+// above its floor, which is what selecting it shows.
+function atOrAbove(floor: string): number {
+  if (floor === 'all' || floor === 'debug')
+    return counts.total
+  return LEVEL_ORDER.slice(LEVEL_ORDER.indexOf(floor)).reduce((n, l) => n + (levelCounts[l] ?? 0), 0)
+}
+const levelPills = levelTabs.map(t => ({
+  ...t,
+  count: isArchive || !live ? '' : atOrAbove(t.key).toLocaleString(),
+  dot: t.key === 'all' || t.key === 'debug' ? 'debug' : t.key,
+}))
+
+// ---- top bar ---------------------------------------------------------------
 //
-// switchUrl is where the project switcher lands. pageUrl() is server-side — it
-// reads the filter state this render was built from — so the client cannot
-// rebuild it. It used to cross as a hand-JSON-encoded string; defineClientPayload
-// does that encoding itself.
-//
-// needsOnboarding was already crossing on the implicit bridge, just untyped and
-// only because the name happened to appear in the client source. It is listed
-// now, so it crosses because this line says so.
-//
-// switchUrl is computed on its own line rather than inline. `stx typecheck`
-// finds this call with a regex that stops at the first `})`, which an inline
-// `pageUrl({ page: 1 })` supplies, so every name listed after it went
-// unchecked in the client block (needsOnboarding did). stacksjs/stx#2207.
-const switchUrl = pageUrl({ page: 1 })
+// The project switcher's rows: a details popover in place of the native
+// select, the same control bughq and analyticshq use. Plain links carrying
+// ?project=, which the server already prefers over the cookie and the client
+// block copies into the cookie on arrival, so switching needs no handler and
+// still works after the router has swapped the page.
+interface ProjectMenuItem { href: string, name: string, initial: string, meta: string, current: boolean }
+const projectItems: ProjectMenuItem[] = projects.map(p => ({
+  href: `/dashboard?project=${encodeURIComponent(String(p.id))}${rangeFilter !== '24h' ? `&range=${encodeURIComponent(rangeFilter)}` : ''}`,
+  name: String(p.name || 'Untitled app'),
+  initial: (String(p.name || 'A').trim().slice(0, 1) || 'A').toUpperCase(),
+  meta: [p.platform ? String(p.platform) : '', p.is_owner ? 'owner' : 'member', p.is_active === false ? 'archived' : ''].filter(Boolean).join(' · '),
+  current: p.id === projectId,
+}))
+const activeInitial = (projectName.trim().slice(0, 1) || 'A').toUpperCase()
+
+const accountEmail = user ? String(user.email || '') : ''
+const accountName = user ? String(user.name || '').trim() : ''
+const accountFirst = accountName.split(/\s+/)[0] || accountEmail.split('@')[0] || 'Account'
+const accountInitial = (accountName || accountEmail || 'A').slice(0, 1).toUpperCase()
+let accountAvatar = ''
+if (user)
+  accountAvatar = (await avatarFor(Number(user.id))).url
+
+// What this page lets the client block read, declared. needsOnboarding was
+// already crossing on the implicit bridge, just untyped and only because the
+// name happened to appear in the client source; it crosses because this line
+// says so.
 defineClientPayload({
-  switchUrl,
   needsOnboarding,
 })
 
@@ -520,23 +727,20 @@ const joining = state('')
 const isDismissed = (t: string): boolean => dismissed().includes(t)
 const joinLabel = (t: string): string => (joining() === t ? 'Joining…' : 'Join')
 
-// ---- project switcher ----
-//
-// This was a DOM-0 `onchange` attribute that wrote document.cookie by hand,
-// read location.protocol to decide the secure flag, and then assigned
-// location.href — four separate violations in one attribute, none of them
-// visible to the strict validator, which only scans <script> bodies.
-//
-// The cookie is the session store's `project` signal, so setting it here writes
-// the same cookie with the same attributes the store already declares. The
-// reload is DECLARED, as in settings.stx: the server render is keyed off that
-// cookie, so a fragment swap would repaint the old project's logs.
-// switchUrl arrives from defineClientPayload in the server block, already a
-// string. Do not redeclare it here — the bridge skips any name the client
-// declares itself, which would leave it undefined.
-function switchProject(e: Event): void {
-  useStore('session').project.set((e.target as HTMLSelectElement).value)
-  navigate(switchUrl, { reload: true })
+// Menus: the project switcher and the account menu are native <details>.
+// The transparent backdrop closes one on a click anywhere else, and Escape
+// closes it from the keyboard and returns focus to its trigger.
+function closeMenu(e: Event): void {
+  const d = (e.currentTarget as HTMLElement).closest('details')
+  if (d)
+    d.removeAttribute('open')
+}
+function closeMenuOnEscape(e: KeyboardEvent): void {
+  if (e.key !== 'Escape')
+    return
+  const d = e.currentTarget as HTMLElement
+  d.removeAttribute('open')
+  ;(d.querySelector('summary') as HTMLElement | null)?.focus()
 }
 
 function dismissInvite(token: string): void {
@@ -626,33 +830,102 @@ useEventListener('pageshow', () => searching.set(false))
 
 @section('content')
 {{-- No hand-written theme guard here. config/ui.ts declares app.colorMode, and
-    stx emits the pre-paint boot script from that one declaration — first inside
-    <head>, above every stylesheet, reading the same loghq_theme key and setting
-    the same data-theme attribute this script used to set by hand. The generated
-    one is strictly better: it also resolves 'auto' against
-    prefers-color-scheme, which the three copies here never did. --}}
-
-{{-- Ambient grain overlay: barely-there texture so surfaces aren't sterile-flat. --}}
+    stx emits the pre-paint boot script from that one declaration. --}}
 <script type="module" src="/launch-intro.js" data-dashboard-launch async></script>
 <div class="grain" aria-hidden="true"></div>
 
-<div class="px-5 py-10 md:px-10 min-h-[100dvh] page-dashboard">
-  <div class="mx-auto max-w-5xl">
-    @if (user)
-      <nav class="flex flex-wrap gap-2 items-center justify-end mb-6 dashboard-accountbar" aria-label="Account">
-        <StxLink class="chrome-upgrade" to="/pricing" :show="!pro()">Upgrade</StxLink>
-        <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
-        <StxLink to="/account" class="chrome-logout" aria-label="Account settings" title="{{ user.email || 'Account settings' }}">
-          <span class="inline-flex items-center justify-center shrink-0 h-7 w-7 font-semibold text-accent text-xs bg-accent-soft rounded-full" aria-hidden="true">{{ (user.email || 'A').slice(0, 1).toUpperCase() }}</span>
-          Account
-        </StxLink>
-        <button type="button" class="chrome-logout" @click="signOut">Log out</button>
-      </nav>
-    @endif
+<div class="flex flex-col min-h-[100dvh] page-dashboard">
+  {{-- The HQ top bar, the same as bughq's and analyticshq's: brand, the app
+      you are looking at as a dropdown, the sections, and the person on the
+      right. --}}
+  <header class="app-topbar">
+    <div class="app-topbar-inner">
+      <StxLink to="/dashboard" class="app-brand" aria-label="LogHQ dashboard"><img src="/brand-mark.svg" width="28" height="28" alt="" class="shrink-0"><span>LogHQ</span></StxLink>
+      @if (user && activeProject)
+        <span class="app-divider" aria-hidden="true"></span>
+        <details class="proj-menu" @keydown="closeMenuOnEscape">
+          <summary class="proj-trigger" aria-label="Switch app, current: {{ projectName }}">
+            <span class="proj-tile" aria-hidden="true">{{ activeInitial }}</span>
+            <span class="proj-name">{{ projectName }}</span>
+            @if (activeProject.is_active === false)
+              <span class="proj-flag">archived</span>
+            @endif
+            <i class="proj-chev i-hugeicons-unfold-more" aria-hidden="true"></i>
+          </summary>
+          <div class="drp-backdrop" @click="closeMenu" aria-hidden="true"></div>
+          <div class="proj-pop">
+            <div class="proj-pop-head"><span>Switch app</span><span class="proj-count">{{ projectItems.length }}</span></div>
+            <ul class="proj-list" role="list">
+              @foreach (projectItems as it)
+                <li>
+                  <a href="{{ it.href }}" class="proj-opt {{ it.current ? 'is-current' : '' }}" aria-current="{{ it.current ? 'page' : 'false' }}">
+                    <span class="proj-tile" aria-hidden="true">{{ it.initial }}</span>
+                    <span class="proj-opt-text"><span class="proj-opt-name">{{ it.name }}</span><span class="proj-opt-meta">{{ it.meta }}</span></span>
+                    @if (it.current)
+                      <i class="proj-check i-hugeicons-tick-02" aria-hidden="true"></i>
+                    @endif
+                  </a>
+                </li>
+              @endforeach
+            </ul>
+            <div class="proj-pop-foot">
+              <StxLink to="/projects"><i class="i-hugeicons-grid-view" aria-hidden="true"></i>All apps</StxLink>
+              <StxLink to="/projects/new"><i class="i-hugeicons-add-01" aria-hidden="true"></i>New app</StxLink>
+            </div>
+          </div>
+        </details>
+      @endif
+      @if (user)
+        <nav class="app-nav" aria-label="Sections">
+          <StxLink to="/dashboard" class="app-nav-link is-current" aria-current="page">Logs</StxLink>
+          <StxLink to="/analytics" class="app-nav-link">Analytics</StxLink>
+          <StxLink to="/settings" class="app-nav-link">Settings</StxLink>
+        </nav>
+      @endif
+      <div class="app-tools">
+        @if (user)
+          <StxLink class="chrome-upgrade" to="/pricing" :show="!pro()">Upgrade</StxLink>
+          <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
+        @endif
+        <button type="button" class="icon-btn theme-btn" @click="toggleTheme" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <i class="h-[17px] w-[17px] i-hugeicons-sun-03 ic-sun" aria-hidden="true"></i>
+          <i class="h-[17px] w-[17px] i-hugeicons-moon-02 ic-moon" aria-hidden="true"></i>
+        </button>
+        @if (user)
+          <details class="account-menu" @keydown="closeMenuOnEscape">
+            <summary class="account-trigger" aria-haspopup="menu" aria-label="Account menu" title="{{ accountEmail }}">
+              <span class="account-avatar" aria-hidden="true">
+                @if (accountAvatar)
+                  <img src="{{ accountAvatar }}" alt="" width="30" height="30" referrerpolicy="no-referrer">
+                @else
+                  {{ accountInitial }}
+                @endif
+              </span>
+              <span class="account-first">{{ accountFirst }}</span>
+              <i class="account-chevron i-hugeicons-arrow-down-01" aria-hidden="true"></i>
+            </summary>
+            <div class="drp-backdrop" @click="closeMenu" aria-hidden="true"></div>
+            <div class="account-pop" role="menu">
+              <div class="account-who">
+                <span class="account-who-name">{{ accountName || accountFirst }}</span>
+                <span class="account-who-email">{{ accountEmail }}</span>
+              </div>
+              <StxLink to="/account" role="menuitem"><i class="i-hugeicons-user-circle" aria-hidden="true"></i>Account and photo</StxLink>
+              <StxLink to="/settings" role="menuitem"><i class="i-hugeicons-settings-02" aria-hidden="true"></i>App settings</StxLink>
+              <StxLink to="/projects" role="menuitem"><i class="i-hugeicons-grid-view" aria-hidden="true"></i>All apps</StxLink>
+              <button type="button" role="menuitem" @click="signOut"><i class="i-hugeicons-logout-03" aria-hidden="true"></i>Log out</button>
+            </div>
+          </details>
+        @else
+          <StxLink to="/login" class="chrome-logout">Sign in</StxLink>
+        @endif
+      </div>
+    </div>
+  </header>
 
-    {{-- Signed-out gate. An stx GET server block cannot 302, so instead of a
-        client pre-paint bounce (deleted with AuthGuard) the server renders a
-        sign-in panel when the auth-token cookie resolved no user. --}}
+  <main class="flex-1 log-main">
+    {{-- Signed-out gate. The server renders a sign-in panel when the
+        auth-token cookie resolved no user. --}}
     @if (!user)
       <div class="py-24 text-center">
         <p class="mb-4 text-sm text-subtle">You're signed out.</p>
@@ -661,16 +934,14 @@ useEventListener('pageshow', () => searching.set(false))
     @endif
 
     @if (user && needsOnboarding)
-      <div class="py-24 text-center text-sm text-subtle">Setting up your workspace…</div>
+      <div class="py-24 text-center text-sm text-subtle">Setting up your workspace...</div>
     @endif
 
-    {{-- The project lookup failed. Say so, rather than leaving the page as the
-        "Loading…" skeleton above — which is exactly what it did before, on a
-        200, forever. Wording matches the stream's own fault state further down
-        so the two read as one condition when they happen together. --}}
+    {{-- The project lookup failed. Say so, rather than leaving a skeleton that
+        never resolves. --}}
     @if (user && projectsUnavailable)
       <div class="py-24 text-center">
-        <p class="text-muted text-sm"><span class="font-semibold text-ink">Can't reach your projects right now.</span> Make sure Postgres is provisioned.</p>
+        <p class="text-muted text-sm"><span class="font-semibold text-ink">Can't reach your projects right now.</span> Make sure the database is reachable.</p>
         <p class="mt-2 text-subtle text-xs">Nothing has been lost. Reload once the database is back.</p>
       </div>
     @endif
@@ -692,131 +963,98 @@ useEventListener('pageshow', () => searching.set(false))
     @endif
 
     @if (projectId)
-    <header class="flex flex-wrap gap-5 items-end justify-between mb-8">
-      {{-- flex-wrap, matching the header that contains it. Without it these six
-          controls — wordmark, project select, All apps, New app, theme, settings
-          — sat on one unbreakable 452px line, and the dashboard scrolled
-          sideways by 97px at 375px. Measured in a real browser, not inferred:
-          this div was the single outermost element whose right edge crossed the
-          viewport. The outer header already wrapped, which is what hid it. --}}
-      <div class="flex flex-wrap gap-3 items-center">
-        <StxLink to="/projects" class="wordmark-link"><h1 class="font-sans leading-none text-2xl md:text-[28px] wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</h1></StxLink>
-        @if (projects.length > 1)
-          <select @change="switchProject" aria-label="Switch project" class="px-3 py-1.5 font-mono text-muted text-sm app-panel tnum">
-            @foreach (projects as p)
-              <option value="{{ p.id }}" {{ p.id === projectId ? 'selected' : '' }}>{{ p.name }}{{ p.is_active === false ? ' (archived)' : '' }}</option>
-            @endforeach
-          </select>
-        @else
-          <span class="font-mono text-muted text-sm tnum">{{ activeProject?.name }}{{ activeProject?.is_active === false ? ' (archived)' : '' }}</span>
-        @endif
-        <StxLink to="/projects" class="px-3 py-1.5 font-medium text-muted text-sm border border-line pill">All apps</StxLink>
-        <StxLink to="/projects/new" class="px-3 py-1.5 font-medium text-muted text-sm border border-line pill">+ New app</StxLink>
-        <button class="icon-btn theme-btn" @click="toggleTheme" x-tooltip="Toggle theme" aria-label="Toggle theme">
-          <Icon name="lucide:sun" size="17" class="h-[17px] w-[17px] ic-sun" />
-          <Icon name="lucide:moon" size="17" class="h-[17px] w-[17px] ic-moon" />
-        </button>
-        {{-- x-tooltip lives on this WRAPPER, not on the StxLink, and that is
-            still load-bearing — but not for the reason this comment used to give,
-            so here is the current state measured on the installed 0.2.532.
-
-            WHAT WAS WRONG AND IS NOW FIXED. component-renderer rewrites any x-*
-            attribute on a COMPONENT to a `:` signal binding unless the name is in
-            its ALPINE_PASSTHROUGH set, and x-tooltip was not in that set even
-            though the runtime consumed it itself. So x-tooltip="Settings" became
-            :tooltip="Settings", stx evaluated the bare identifier, and the page
-            logged "hydration invariant failed after DOMContentLoaded: 1
-            expression(s) never evaluated — Settings is not defined". The two
-            lists agree now: ALPINE_PASSTHROUGH is built FROM
-            RUNTIME_HANDLED_X_ATTRS, which lists x-tooltip, so no rewrite happens
-            and the crash is gone.
-
-            WHAT IS STILL WRONG, AND IS QUIETER. The attribute escapes the
-            rewrite and then never reaches the element: processComponents emits it
-            only inside data-stx-props, while the tooltip runtime reads
-            el.getAttribute("x-tooltip"). So x-tooltip on a component now costs
-            the tooltip instead of the page. title and aria-label both forward to
-            the concrete root correctly (stx#2063); x-tooltip falls in the gap
-            between the two. Filed as stacksjs/stx#2077.
-
-            So the wrapper stays, and a plain element is still the only safe host
-            — for <Icon> and every other component too.
-
-            The span is inline-flex so it behaves as the same flex item the
-            anchor used to be, and the hover area is unchanged. --}}
-        <span class="inline-flex" x-tooltip="Settings">
-          <StxLink to="/settings" class="icon-btn" aria-label="Settings">
-            {{-- 17px to match the sun/moon beside it. The hand-pasted SVG this
-                replaced carried no width/height at all, so it sized itself from
-                the 34px button rather than from its siblings. --}}
-            <Icon name="lucide:settings" size="17" class="h-[17px] w-[17px]" />
-          </StxLink>
-        </span>
+    <div class="log-head">
+      <div class="min-w-0">
+        <h1 class="log-title">Logs</h1>
+        <p class="log-sub">{{ headline }}</p>
       </div>
       {{-- The router clears aria-current when pagination changes the URL. Keep
-          each selected filter in its accessible name across all pages. --}}
-      <nav class="flex flex-wrap gap-1.5 items-center" aria-label="Log filters">
-        {{-- `to` is interpolated raw here, and only here. Inside a loop the value
-            is escaped once by the loop and again when the component emits its
-            href, so `to="{{ … }}"` yields &amp;amp; and the browser sees a
-            literal "&amp;" in the query string — the second filter arrives as a
-            param named "amp;range". Outside a loop the same form is correct.
-            Safe because these hrefs come from pageUrl(), which builds them with
-            URLSearchParams: every value is already percent-encoded, so the only
-            literal ampersands are the separators and a quote cannot appear. --}}
-        @foreach (levelTabs as f)
-          <StxLink to="{!! f.href !!}"
-            class="px-3.5 py-1.5 font-medium text-sm border pill {{ f.key === levelFilter ? 'pill-on' : 'pill-off' }}"
-            aria-label="{{ f.label }}{{ f.key === levelFilter ? ', selected' : '' }}"
-            aria-current="{{ f.key === levelFilter ? 'page' : 'false' }}">{{ f.label }}</StxLink>
-        @endforeach
-        <span class="shrink-0 mx-1.5 h-4 w-px bg-line" aria-hidden="true"></span>
+          each selected filter in its accessible name across all pages.
+
+          `to` is interpolated raw here: inside a loop the value is escaped once
+          by the loop and again by the component, which turns & into &amp;amp;.
+          Safe because the hrefs come from pageUrl(), which builds them with
+          URLSearchParams. --}}
+      <nav class="range-seg" aria-label="Time range">
         @foreach (rangeTabs as r)
           <StxLink to="{!! r.href !!}"
-            class="px-3 py-1.5 font-medium text-xs border font-mono tnum pill {{ r.key === rangeFilter ? 'pill-on-soft' : 'pill-off-soft' }}"
+            class="range-seg-link {{ r.key === rangeFilter ? 'is-on' : '' }}"
             aria-label="{{ r.label }}{{ r.key === rangeFilter ? ', selected' : '' }}"
             aria-current="{{ r.key === rangeFilter ? 'page' : 'false' }}">{{ r.label }}</StxLink>
         @endforeach
       </nav>
-    </header>
-
-    {{-- Search: plain GET form, preserves level + range via hidden fields. --}}
-    <form method="get" action="/dashboard" @submit="markSearching" class="flex gap-2 items-center mb-6">
-      @if (levelFilter !== 'all')<input type="hidden" name="level" value="{{ levelFilter }}">@endif
-      @if (rangeFilter !== '24h')<input type="hidden" name="range" value="{{ rangeFilter }}">@endif
-      <input type="search" name="q" aria-label="Search log messages" value="{{ search }}" placeholder="Search log messages…" autocomplete="off"
-            class="flex-1 px-4 py-2.5 font-mono text-sm search-input tnum" />
-      <Button type="submit" variant="ghost" :loading="searching()" :label="searching() ? 'Searching…' : 'Search'" className="px-4 py-2.5 !text-accent-ink !text-sm bg-accent !rounded-full border border-accent pill">Search</Button>
-      @if (search)
-        <StxLink to="{{ pageUrl({ q: '', page: 1 }) }}" class="px-3 py-2.5 text-sm text-subtle border border-line pill">Clear</StxLink>
-      @endif
-    </form>
+    </div>
 
     @if (!live)
-      <div class="mb-8 px-4 py-3 text-muted text-sm app-panel reveal">
-        <span class="font-semibold text-ink">Waiting for data.</span> Make sure Postgres is provisioned.
+      <div class="mb-6 px-4 py-3 text-muted text-sm app-panel reveal">
+        <span class="font-semibold text-ink">Waiting for data.</span> Make sure the database is reachable.
       </div>
     @endif
 
-    {{-- Stats: hairline-separated, mono numerics. The dot + number tint go live
-        only on a non-zero count, so severity reads at a glance. --}}
-    <div class="grid grid-cols-3 mb-8 border-line divide-x app-panel reveal">
-      @foreach (stats as s)
-        <div class="px-5 py-5 border-line" data-tone="{{ s.tone }}">
-          <div class="flex gap-1.5 items-center mb-2">
-            @if (s.dot)<span class="inline-block shrink-0 h-1.5 w-1.5 rounded-full stat-dot"></span>@endif
-            <span class="font-medium text-subtle text-xs tracking-wider uppercase">{{ s.label }}</span>
+    {{-- Stat cards: a label with a severity dot, a large mono value, a sparkline
+        of the range, and the change on the window before. The dot and number
+        take their colour only when the count is non-zero. --}}
+    <section class="kpi-grid reveal" aria-label="Key numbers">
+      @foreach (kpis as k)
+        <div class="kpi-card" data-tone="{{ k.tone }}">
+          <div class="kpi-label"><span class="kpi-dot" aria-hidden="true"></span>{{ k.label }}</div>
+          <div class="kpi-row">
+            <div class="kpi-value tnum">{{ k.value }}</div>
+            @if (k.spark)
+              <div class="kpi-spark" aria-hidden="true">{!! k.spark !!}</div>
+            @endif
           </div>
-          <div class="font-mono font-semibold text-3xl tracking-tight stat-value tnum">{{ s.value }}</div>
+          @if (k.note)
+            <div class="kpi-note {{ k.noteTone }}">{{ k.note }}</div>
+          @endif
         </div>
       @endforeach
-    </div>
+    </section>
 
-    <section class="overflow-hidden app-panel reveal">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-line">
-        <span class="font-semibold text-subtle text-xs tracking-wider uppercase">Stream</span>
-        <span class="font-mono text-subtle text-xs tnum">{{ pager.total === 0 ? 'none' : `${pager.from}-${pager.to} of ${pager.total.toLocaleString()}` }}</span>
+    @if (volumeSvg)
+      <section class="vol-card reveal" aria-labelledby="vol-title">
+        <div class="vol-head">
+          <h2 id="vol-title" class="vol-title">Volume by level</h2>
+          <ul class="vol-legend" role="list">
+            <li><span class="vol-key vol-key-err" aria-hidden="true"></span>Errors</li>
+            <li><span class="vol-key vol-key-warn" aria-hidden="true"></span>Warnings</li>
+            <li><span class="vol-key vol-key-rest" aria-hidden="true"></span>Info and below</li>
+          </ul>
+        </div>
+        <div class="vol-chart" role="img" aria-label="{{ volumeSummary }}">{!! volumeSvg !!}</div>
+        <div class="vol-ticks tnum" aria-hidden="true">
+          @foreach (volumeTicks as t)
+            <span>{{ t }}</span>
+          @endforeach
+        </div>
+      </section>
+    @endif
+
+    <section class="stream reveal" aria-label="Log stream">
+      <div class="stream-bar">
+        <nav class="level-pills" aria-label="Level">
+          @foreach (levelPills as f)
+            <StxLink to="{!! f.href !!}"
+              class="level-pill {{ f.key === levelFilter ? 'is-on' : '' }}"
+              data-level="{{ f.dot }}"
+              aria-label="{{ f.label }}{{ f.count ? `, ${f.count} entries` : '' }}{{ f.key === levelFilter ? ', selected' : '' }}"
+              aria-current="{{ f.key === levelFilter ? 'page' : 'false' }}"><span class="level-pill-dot" aria-hidden="true"></span>{{ f.label }}@if (f.count)<span class="level-pill-count tnum">{{ f.count }}</span>@endif</StxLink>
+          @endforeach
+        </nav>
+        {{-- Search: plain GET form, preserves level + range via hidden fields. --}}
+        <form method="get" action="/dashboard" @submit="markSearching" class="stream-search" role="search">
+          @if (levelFilter !== 'all')<input type="hidden" name="level" value="{{ levelFilter }}">@endif
+          @if (rangeFilter !== '24h')<input type="hidden" name="range" value="{{ rangeFilter }}">@endif
+          <i class="stream-search-icon i-hugeicons-search-01" aria-hidden="true"></i>
+          <input type="search" name="q" aria-label="Search log messages" value="{{ search }}" placeholder="Search messages" autocomplete="off" class="font-mono search-input tnum" />
+          <Button type="submit" variant="ghost" :loading="searching()" :label="searching() ? 'Searching...' : 'Search'" className="!text-accent-ink !text-sm bg-accent !rounded-full border border-accent pill stream-search-go">Search</Button>
+          @if (search)
+            <StxLink to="{{ pageUrl({ q: '', page: 1 }) }}" class="px-3 py-2 text-sm text-subtle border border-line pill">Clear</StxLink>
+          @endif
+        </form>
       </div>
+
+      <div class="stream-cols" aria-hidden="true"><span>Time</span><span>Level</span><span>Channel</span><span>Message</span><span class="text-right">Host</span></div>
 
       @forelse (logs as entry)
         <details class="border-b border-line">
@@ -825,6 +1063,7 @@ useEventListener('pageshow', () => searching.set(false))
             <span class="inline-block px-1 py-0.5 font-mono font-semibold text-[11px] text-center whitespace-nowrap rounded log-level tnum">{{ chipLabel(entry.level) }}</span>
             <span class="font-mono text-[11px] text-subtle truncate tnum">{{ entry.channel || '' }}</span>
             <span class="min-w-0 font-mono text-ink text-sm truncate log-message tnum">{{ entry.message }}</span>
+            <span class="font-mono text-[11px] text-subtle text-right truncate log-host tnum">{{ entry.host || '' }}</span>
           </summary>
           <div class="pb-4 pt-1 px-5 bg-[color-mix(in_srgb,var(--accent)_3%,transparent)]">
             <div class="flex flex-wrap gap-x-5 gap-y-1 mb-3 font-mono text-subtle text-xs tnum">
@@ -845,7 +1084,7 @@ useEventListener('pageshow', () => searching.set(false))
                 explicitly. --}}
             @if (canFix(entry.level))
               <div class="mt-3.5">
-                <StxLink to="/fix?log={{ entry.id }}" class="inline-flex gap-1.5 items-center px-3 py-1.5 font-medium text-muted text-xs border border-line pill">
+                <StxLink to="/fix?log={{ entry.id }}" class="fix-link">
                   <i class="h-3.5 w-3.5 i-hugeicons-ai-magic"></i> Fix with AI
                 </StxLink>
               </div>
@@ -879,7 +1118,7 @@ useEventListener('pageshow', () => searching.set(false))
       @endforelse
 
       @if (isArchive && (pager.hasPrev || pager.hasNext))
-        <div class="flex items-center justify-between px-5 py-3.5">
+        <div class="flex flex-wrap gap-3 items-center justify-between px-5 py-3.5 border-t border-line">
           <span class="font-mono text-subtle text-xs tnum">{{ pager.to }} shown{{ archiveSummaryRow.archivedRows ? ` of ${archiveSummaryRow.archivedRows.toLocaleString()} archived` : '' }}</span>
           <div class="flex gap-2 items-center">
             @if (pager.hasPrev)
@@ -895,7 +1134,7 @@ useEventListener('pageshow', () => searching.set(false))
           </div>
         </div>
       @elseif (pager.pages > 1)
-        <div class="flex items-center justify-between px-5 py-3.5">
+        <div class="flex flex-wrap gap-3 items-center justify-between px-5 py-3.5 border-t border-line">
           <span class="font-mono text-subtle text-xs tnum">{{ pager.from }}-{{ pager.to }} of {{ pager.total.toLocaleString() }}</span>
           <div class="flex gap-2 items-center">
             @if (pager.hasPrev)
@@ -915,16 +1154,25 @@ useEventListener('pageshow', () => searching.set(false))
     </section>
     @else
       <div class="py-20 text-center">
-        <StxLink to="/projects" class="wordmark-link"><h1 class="mb-3 font-sans text-2xl wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</h1></StxLink>
         <p class="text-sm text-subtle">Accept an invitation above to get started, or <StxLink to="/projects/new" class="text-accent">create your own app</StxLink>.</p>
       </div>
     @endif
     @endif
+  </main>
 
-    <footer class="mt-12 text-center text-subtle text-xs">
-      Log streaming on Stacks and Postgres. <span class="font-font-mono [font-feature-settings:'tnum'_1] tnum">loghq.org</span>
-    </footer>
-
-  </div>
+  {{-- A slim footer in the app's own palette, the same row bughq and
+      analyticshq end on. --}}
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <span class="app-footer-brand"><img src="/brand-mark.svg" width="20" height="20" alt="">LogHQ</span>
+      <span>Log streaming on Stacks.</span>
+      <nav class="app-footer-links" aria-label="Product">
+        <StxLink to="/docs">Docs</StxLink>
+        <StxLink to="/pricing">Pricing</StxLink>
+        <StxLink to="/security">Security</StxLink>
+        <a href="https://github.com/hqorgs/loghq" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </footer>
 </div>
 @endsection
