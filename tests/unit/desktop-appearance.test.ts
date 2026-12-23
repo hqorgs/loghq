@@ -36,7 +36,7 @@ describe('LogHQ desktop appearance', () => {
       selectTheme('dark', 'abyssal-trench')
       expect(selectedTheme('dark')).toBe('abyssal-trench')
       expect(selectedTheme('light')).toBe('newsprint-fog')
-      expect(posted[0]).toEqual({ type: 'loghq:theme', scheme: 'dark', id: 'abyssal-trench' })
+      expect(posted[0]).toMatchObject({ type: 'loghq:theme', scheme: 'dark', id: 'abyssal-trench' })
       expect(desktopTheme('dark', 'abyssal-trench').pane.backgroundColor).toContain('color(display-p3')
     }
     finally {

@@ -677,7 +677,11 @@ async function testChannel(request: any): Promise<Response> {
 //
 // No endpoint here ever returns the token. `token_hint` (last four) is what the
 // settings page renders.
-async function saveRepository(request: any): Promise<Response> {
+// Named apart from the store's saveRepository/deleteRepository imported above.
+// These used to share those names, so the local function won and each route
+// called itself instead of the store: a connect never saved and a disconnect
+// never deleted.
+async function saveRepositoryRoute(request: any): Promise<Response> {
   const user = await currentUser(request)
   if (!user)
     return json({ error: 'unauthorized' }, 401)
@@ -760,7 +764,7 @@ async function verifyRepository(request: any): Promise<Response> {
   }
 }
 
-async function deleteRepository(request: any): Promise<Response> {
+async function deleteRepositoryRoute(request: any): Promise<Response> {
   const user = await currentUser(request)
   if (!user)
     return json({ error: 'unauthorized' }, 401)
@@ -793,9 +797,9 @@ const PROJECT_HANDLERS = {
   'channels.update': updateChannel,
   'channels.delete': deleteChannel,
   'channels.test': testChannel,
-  'repository.save': saveRepository,
+  'repository.save': saveRepositoryRoute,
   'repository.verify': verifyRepository,
-  'repository.delete': deleteRepository,
+  'repository.delete': deleteRepositoryRoute,
 } as const
 
 export type ProjectOperation = keyof typeof PROJECT_HANDLERS

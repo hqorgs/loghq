@@ -72,7 +72,9 @@ const config: PickierOptions = {
     // than scattering per-file disables.
     'shell/no-eval': 'off',
     // Model-driven migrations — define schemas in ./app/models and generate migrations via buddy
-    'pickier/no-handrolled-migrations': 'error',
+    // Allowed by name: these two were written by hand on purpose (each file
+    // says why at the top) and are already applied in production.
+    'pickier/no-handrolled-migrations': ['error', { allow: ['0000000029-create-usage_counters-table.sql', '0000000030-create-log_alert_states-table.sql'] }],
   },
 
   ignores: [

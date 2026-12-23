@@ -513,7 +513,7 @@ onMount(() => {
         </div>
 
         <ul class="mt-3" :show="hasTokens()">
-          <li x-for="t in readTokens()" class="flex gap-3 items-center justify-between py-2.5 [border-top:1px_solid_var(--border)]">
+          <li x-for="t in readTokens()" :key="t.id" class="flex gap-3 items-center justify-between py-2.5 [border-top:1px_solid_var(--border)]">
             <span class="min-w-0">
               <span class="block font-semibold text-sm truncate" x-text="t.name"></span>
               <span class="block mt-0.5 font-mono text-subtle text-xs" x-text="tokenMeta(t)"></span>
