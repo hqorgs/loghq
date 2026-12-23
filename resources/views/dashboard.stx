@@ -234,7 +234,9 @@ let logs: LogRow[] = []
 let counts = { total: 0, warnings: 0, errors: 0 }
 // The same three counts for the window before this one, for the stat cards'
 // deltas. Null for All time and Archive, which have no "before".
-let prevCounts: { total: number, warnings: number, errors: number } | null = null
+// Typed with `as` so the null start is not narrowed away: loadData() assigns
+// it, and the checker does not follow that call.
+let prevCounts = null as { total: number, warnings: number, errors: number } | null
 // Rows per level in the range, for the counts on the level pills.
 let levelCounts: Record<string, number> = {}
 // The range cut into equal slots, oldest first, for the stat-card sparklines
