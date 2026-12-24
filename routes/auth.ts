@@ -27,6 +27,10 @@ route.get('/api/me', 'Actions/MeAction').skipCsrf()
 route.post('/api/me/avatar', 'Actions/Account/UploadAvatarAction').middleware('auth').skipCsrf().rateLimit(20, 'minute')
 route.delete('/api/me/avatar', 'Actions/Account/DeleteAvatarAction').middleware('auth').skipCsrf().rateLimit(20, 'minute')
 route.get('/api/avatars/{userId}', 'Actions/Account/ShowAvatarAction').middleware('auth').skipCsrf()
+// The Rex theme picker on the account page posts here (hqorgs/loghq#67). A
+// display preference in a cookie, so no session is needed; the action checks
+// the origin itself.
+route.post('/api/theme', 'Actions/Account/SaveThemeAction').skipCsrf().rateLimit(30, 'minute')
 
 route.post('/api/auth/generate-two-factor-secret', 'Actions/Auth/GenerateTwoFactorSecretAction').middleware('auth').skipCsrf().rateLimit(10, 'minute')
 route.post('/api/auth/enable-two-factor', 'Actions/Auth/EnableTwoFactorAction').middleware('auth').skipCsrf().rateLimit(10, 'minute')
