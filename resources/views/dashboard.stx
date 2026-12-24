@@ -37,6 +37,13 @@ import { projectPlan } from '../../app/Archive/plan'
 import { utcIsoHoursAgo } from '../../app/Support/time'
 // The account pill's photo: an upload, then a social-login https URL, else ''.
 import { avatarFor } from '../../app/Support/avatars'
+import { themeHead, themeStyleTag } from '../../app/Support/web-theme'
+
+// Rex theme catalog (hqorgs/loghq#67): the chosen or default palette.
+// The style tag is printed at the top of the content (stx lifts it into the
+// head), so the first paint is already themed.
+useHead(themeHead(typeof cookies !== 'undefined' ? cookies : undefined))
+const themeStyle = themeStyleTag(typeof cookies !== 'undefined' ? cookies : undefined)
 
 // __stxServeSearch is a context local, injected onto THIS render's context by
 // the serve path immediately before the block runs — not a global to reach
@@ -829,6 +836,7 @@ useEventListener('pageshow', () => searching.set(false))
 @extends('layouts/default')
 
 @section('content')
+{!! themeStyle !!}
 {{-- No hand-written theme guard here. config/ui.ts declares app.colorMode, and
     stx emits the pre-paint boot script from that one declaration. --}}
 <script type="module" src="/launch-intro.js" data-dashboard-launch async></script>

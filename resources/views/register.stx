@@ -1,5 +1,12 @@
 <script server>
 import { connectReturn as __connectReturn } from '@stacksjs/hq/connect-return'
+import { themeHead, themeStyleTag } from '../../app/Support/web-theme'
+
+// Rex theme catalog (hqorgs/loghq#67): the chosen or default palette.
+// The style tag is printed at the top of the content (stx lifts it into the
+// head), so the first paint is already themed.
+useHead(themeHead(typeof cookies !== 'undefined' ? cookies : undefined))
+const themeStyle = themeStyleTag(typeof cookies !== 'undefined' ? cookies : undefined)
 
 // Show a provider's sign-in button only when it's actually configured, so the
 // buttons stay hidden until credentials are set (then reappear automatically —
@@ -104,6 +111,7 @@ async function onRegister(e: Event): Promise<void> {
 @extends('layouts/default')
 
 @section('content')
+{!! themeStyle !!}
 <div class="flex items-center justify-center px-5 py-12 min-h-[100dvh]">
   <div class="max-w-sm w-full">
     <div class="mb-8 text-center">

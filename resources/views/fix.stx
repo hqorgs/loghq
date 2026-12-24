@@ -17,6 +17,13 @@ import { sessionUser } from '../../app/Support/request-auth'
 import { analyzeEntry, fixableLevel, fixConfigured, fixEnabled, latestRunFor, parseAnalysis } from '../../app/Fix/analyze'
 import { fingerprintOf } from '../../app/Fix/fingerprint'
 import { logEntryFor } from '../../app/Support/access'
+import { themeHead, themeStyleTag } from '../../app/Support/web-theme'
+
+// Rex theme catalog (hqorgs/loghq#67): the chosen or default palette.
+// The style tag is printed at the top of the content (stx lifts it into the
+// head), so the first paint is already themed.
+useHead(themeHead(typeof cookies !== 'undefined' ? cookies : undefined))
+const themeStyle = themeStyleTag(typeof cookies !== 'undefined' ? cookies : undefined)
 
 useSeoMeta({
   title: 'Fix with AI - loghq',
@@ -185,6 +192,7 @@ useEventListener('pageshow', () => sending.set(false))
 @extends('layouts/default')
 
 @section('content')
+{!! themeStyle !!}
 <div class="mx-auto px-5 py-10 max-w-3xl">
 
   <div class="mb-8">

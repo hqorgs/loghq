@@ -20,6 +20,13 @@ import { authCookieName } from '@stacksjs/auth/cookie'
 // `user = null`, which renders as signed-out rather than as an error.
 import { sessionUser } from '../../../app/Support/request-auth'
 import { db as __db } from '@stacksjs/database'
+import { themeHead, themeStyleTag } from '../../../app/Support/web-theme'
+
+// Rex theme catalog (hqorgs/loghq#67): the chosen or default palette.
+// The style tag is printed at the top of the content (stx lifts it into the
+// head), so the first paint is already themed.
+useHead(themeHead(typeof cookies !== 'undefined' ? cookies : undefined))
+const themeStyle = themeStyleTag(typeof cookies !== 'undefined' ? cookies : undefined)
 
 // `__`-prefixed so the server→client bridge cannot publish it — see the note in
 // settings.stx. This page does not leak today only because the word "token"
@@ -104,6 +111,7 @@ function logout(): void {
 @extends('layouts/default')
 
 @section('content')
+{!! themeStyle !!}
 {{-- No hand-written theme guard here. config/ui.ts declares app.colorMode, and
     stx emits the pre-paint boot script from that one declaration — first inside
     <head>, above every stylesheet, reading the same loghq_theme key and setting

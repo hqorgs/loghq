@@ -38,6 +38,13 @@ import { archiveConfig } from '../../app/Archive/config'
 import { projectPlan } from '../../app/Archive/plan'
 import { archiveSummary } from '../../app/Archive/query'
 import { alertDelivery } from '../../app/Errors/log-alerts'
+import { themeHead, themeStyleTag } from '../../app/Support/web-theme'
+
+// Rex theme catalog (hqorgs/loghq#67): the chosen or default palette.
+// The style tag is printed at the top of the content (stx lifts it into the
+// head), so the first paint is already themed.
+useHead(themeHead(typeof cookies !== 'undefined' ? cookies : undefined))
+const themeStyle = themeStyleTag(typeof cookies !== 'undefined' ? cookies : undefined)
 // APP_BASE is the web app (join links); INGEST_BASE is where /logs is served
 // (a separate host in local dev). Both are absolute and env-driven, falling
 // back to the local servers. See app/Support/urls.ts.
@@ -1315,6 +1322,7 @@ onMount(() => {
 @extends('layouts/default')
 
 @section('content')
+{!! themeStyle !!}
 {{-- No hand-written theme guard here. config/ui.ts declares app.colorMode, and
     stx emits the pre-paint boot script from that one declaration — first inside
     <head>, above every stylesheet, reading the same loghq_theme key and setting
