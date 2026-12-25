@@ -21,6 +21,9 @@ import { SETTINGS_READ_KEY_NAME } from '../Support/read-key'
 import { mintProjectToken, PROJECT_SCOPES, projectTokens, revokeProjectTokens } from '../Support/project-tokens'
 import { MAX_READ_TOKENS_PER_USER, READ_SCOPE, readTokenExpiry, readTokenName } from '../Support/read-token'
 import { utcNow } from '../Support/time'
+import { isPro } from '../Billing/pro'
+import { retentionDays } from '../Billing/plans'
+import { allowRetention, effectiveRetentionDays, parseRetentionDays } from '../Billing/project-retention'
 import { GitHubRequestError, verifyAccess } from '../Fix/github'
 import {
   deleteRepository,
@@ -122,6 +125,7 @@ async function listProjects(request: any): Promise<Response> {
     return json({ error: 'unauthorized' }, 401)
   const rows = await db.unsafe(
     `SELECT DISTINCT p.id, p.name, p.platform, p.ingest_key, p.is_active, p.created_at,
+            p.retention_days, p.owner_id,
             (p.owner_id = $1) AS is_owner
     FROM projects p
     LEFT JOIN project_members m ON m.project_id = p.id AND lower(m.email) = $2
@@ -131,10 +135,17 @@ async function listProjects(request: any): Promise<Response> {
   )
   // Whether a read key exists, never the key: it is a secret, shown once when
   // it is issued and stored only as a hash (app/Support/project-tokens.ts).
-  const projects = await Promise.all((rows ?? []).map(async (row: any) => ({
-    ...row,
-    has_read_key: (await projectTokens(String(row.id), PROJECT_SCOPES.read)).length > 0,
-  })))
+  // The retention in force is the shorter of the plan's and the project's own
+  // (#48). The owner's id is read for that and not handed out.
+  const projects = await Promise.all((rows ?? []).map(async (raw: any) => {
+    const { owner_id: ownerId, ...row } = raw
+    return {
+      ...row,
+      retention_days: row.retention_days == null ? null : Number(row.retention_days),
+      effective_retention_days: effectiveRetentionDays(await isPro(ownerId == null ? null : Number(ownerId)), row.retention_days),
+      has_read_key: (await projectTokens(String(row.id), PROJECT_SCOPES.read)).length > 0,
+    }
+  }))
   return json({ projects })
 }
 
@@ -195,6 +206,35 @@ async function rotateKey(request: any): Promise<Response> {
   const key = newIngestKey()
   await db.unsafe('UPDATE projects SET ingest_key = $1, updated_at = $3 WHERE id = $2', [key, projectId, utcNow()])
   return json({ ingest_key: key })
+}
+
+// Set how long this project keeps its logs (#48). Owner-only.
+//
+// `retention_days` may be shorter than the plan's window, never longer, and
+// null goes back to the plan's. The nightly PruneProjectRetention job enforces
+// it on hot storage and the archive.
+async function saveRetention(request: any): Promise<Response> {
+  const user = await currentUser(request)
+  if (!user)
+    return json({ error: 'unauthorized' }, 401)
+  const projectId = request.params.projectId
+  if (!(await ownsProject(user, projectId)))
+    return json({ error: 'not found' }, 404)
+
+  const parsed = parseRetentionDays((request.jsonBody ?? {}).retention_days)
+  if (!parsed.ok)
+    return json({ error: parsed.error }, 422)
+  const pro = await isPro(Number(user.id))
+  const refused = allowRetention(pro, parsed.days)
+  if (refused)
+    return json({ error: refused }, 422)
+
+  await db.unsafe('UPDATE projects SET retention_days = $1, updated_at = $3 WHERE id = $2', [parsed.days, projectId, utcNow()])
+  return json({
+    retention_days: parsed.days,
+    plan_retention_days: retentionDays(pro),
+    effective_retention_days: effectiveRetentionDays(pro, parsed.days),
+  })
 }
 
 // Issue (or replace) a project's read key. Owner-only.
@@ -780,6 +820,7 @@ const PROJECT_HANDLERS = {
   'list': listProjects,
   'create': createProject,
   'rotate-key': rotateKey,
+  'retention.save': saveRetention,
   'read-key.issue': issueReadKey,
   'read-key.revoke': revokeReadKey,
   'read-tokens.list': listReadTokens,

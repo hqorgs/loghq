@@ -23,6 +23,7 @@ import { claimTail, SSE_HEADERS, tailStart, tailStream } from '../Logs/tail'
 import { ownsProject } from '../Support/access'
 import { clientIp } from '../Support/client-ip'
 import { projectReadAccess } from '../Support/request-auth'
+import { effectiveRetentionDays } from '../Billing/project-retention'
 
 // Ingest abuse bounds. The public key gate is not enough on its own — a script
 // with the key (readable from any bundle) could flood the ingest. Per-entry
@@ -82,10 +83,10 @@ async function ingestLogs(request: any): Promise<Response> {
   const requestedProject = body.project ?? body.p ?? null
   let project = null
   if (requestedProject) {
-    project = (await db.unsafe('SELECT id, ingest_key, is_active, owner_id FROM projects WHERE id = $1 LIMIT 1', [String(requestedProject)]))?.[0] ?? null
+    project = (await db.unsafe('SELECT id, ingest_key, is_active, owner_id, retention_days FROM projects WHERE id = $1 LIMIT 1', [String(requestedProject)]))?.[0] ?? null
   }
   else if (providedKey) {
-    project = (await db.unsafe('SELECT id, ingest_key, is_active, owner_id FROM projects WHERE ingest_key = $1 LIMIT 1', [String(providedKey)]))?.[0] ?? null
+    project = (await db.unsafe('SELECT id, ingest_key, is_active, owner_id, retention_days FROM projects WHERE ingest_key = $1 LIMIT 1', [String(providedKey)]))?.[0] ?? null
   }
   const auth = authorizeIngest(project, providedKey)
   if (!auth.ok)
@@ -134,7 +135,11 @@ async function ingestLogs(request: any): Promise<Response> {
   // `dropped` (over MAX_BATCH), `skipped` (no usable message) and `sampled`
   // (over the plan's allowance) are always reported: a client that believes it
   // delivered 600 entries has no other way to notice that 100 never landed.
-  return json({ ok: true, stored: kept.length, dropped, skipped, sampled: verdict.sampled }, 201, verdict.headers)
+  // `retention_days` is the window in force for these lines, the shorter of
+  // the plan's and the project's own, or null when nothing ages them out
+  // (#48). A client can check it against the retention it promises.
+  const retention = effectiveRetentionDays(pro, project.retention_days)
+  return json({ ok: true, stored: kept.length, dropped, skipped, sampled: verdict.sampled, retention_days: retention }, 201, verdict.headers)
 }
 
 // ---------------------------------------------------------------------------

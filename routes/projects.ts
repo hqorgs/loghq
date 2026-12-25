@@ -7,6 +7,7 @@ import { projectAction } from '../app/Actions/Projects/ProjectAction'
 route.get('/api/projects', projectAction('list', 'GET'))
 route.post('/api/projects', projectAction('create', 'POST')).skipCsrf()
 route.post('/api/projects/{projectId}/rotate-key', projectAction('rotate-key', 'POST')).skipCsrf()
+route.patch('/api/projects/{projectId}/retention', projectAction('retention.save', 'PATCH')).skipCsrf()
 route.post('/api/projects/{projectId}/read-key', projectAction('read-key.issue', 'POST')).skipCsrf()
 route.delete('/api/projects/{projectId}/read-key', projectAction('read-key.revoke', 'DELETE')).skipCsrf()
 route.delete('/api/projects/{projectId}', projectAction('delete', 'DELETE')).skipCsrf()
