@@ -33,6 +33,10 @@ mkdirSync(output, { recursive: true })
 const port = 15000 + Math.floor(Math.random() * 1000)
 const url = target || `http://127.0.0.1:${port}/`
 const server = target ? undefined : Bun.spawn(['bun', 'node_modules/@stacksjs/buddy/dist/cli.js', 'serve', '--port', String(port)], {
+  // Stacks 0.76 sends X-Robots-Tag: noindex from every APP_ENV but local,
+  // test and production. The example env says development, so audit as the
+  // live site runs or SEO scores a header production never sends.
+  env: { ...process.env, APP_ENV: 'production' },
   stdout: 'ignore',
   stderr: 'inherit',
 })
