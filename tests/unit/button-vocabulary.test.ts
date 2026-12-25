@@ -158,6 +158,8 @@ describe('settings Button adoption', () => {
     { paint: 'btn-danger btn-sm', name: 'Revoke', bindings: ['loading'] },
     { paint: 'btn-cta btn-solid', name: 'Invite', bindings: ['loading'] },
     { paint: 'btn-cta btn-solid', name: 'Add channel', bindings: ['loading'] },
+    // The retention window's Save (#48).
+    { paint: 'btn-quiet btn-sm', name: 'Save', bindings: ['loading'] },
     { paint: 'flex-none whitespace-nowrap btn-cta btn-danger', name: '', bindings: ['loading'] },
     // The type-to-confirm gate is independent of busy state, so this one is the
     // documented three-prop combination: a reactive label, a reactive loading
@@ -188,7 +190,7 @@ describe('settings Button adoption', () => {
     for (const [i, call] of calls.entries()) {
       const dependencies = new Set<string>()
       const html = await processComponents(call, {
-        __stx_client_signal_names: ['rotating', 'inviting', 'adding', 'archiving', 'modalBusy', 'modalReady', 'modalConfirmLabel', 'readKeyBusy', 'hasReadKey'],
+        __stx_client_signal_names: ['rotating', 'inviting', 'adding', 'archiving', 'modalBusy', 'modalReady', 'modalConfirmLabel', 'readKeyBusy', 'hasReadKey', 'retentionBusy'],
         __importedComponents: new Map([['button', resolve(ROOT, 'node_modules/@stacksjs/components/src/ui/button/Button.stx')]]),
       }, FILE, { componentsDir: resolve(ROOT, 'resources/components') }, dependencies)
 

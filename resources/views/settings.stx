@@ -38,6 +38,8 @@ import { archiveConfig } from '../../app/Archive/config'
 import { projectPlan } from '../../app/Archive/plan'
 import { archiveSummary } from '../../app/Archive/query'
 import { alertDelivery } from '../../app/Errors/log-alerts'
+import { FREE_RETENTION_DAYS } from '../../app/Billing/plans'
+import { MAX_RETENTION_DAYS } from '../../app/Billing/project-retention'
 import { themeHead, themeStyleTag } from '../../app/Support/web-theme'
 
 // Rex theme catalog (hqorgs/loghq#67): the chosen or default palette.
@@ -125,7 +127,7 @@ if (user) {
   try {
     // Owned projects only — settings is the owner's admin surface.
     __projectRows = (await __db.unsafe(
-      'SELECT id, name, platform, ingest_key, is_active FROM projects WHERE owner_id = $1 ORDER BY created_at DESC NULLS LAST, id',
+      'SELECT id, name, platform, ingest_key, is_active, retention_days FROM projects WHERE owner_id = $1 ORDER BY created_at DESC NULLS LAST, id',
       [Number(user.id)],
     )) as unknown as ProjectRow[] ?? []
     if (__projectRows.length === 0)
@@ -232,6 +234,14 @@ function formatBytes(n: number): string {
 }
 
 const retentionBytesLabel = formatBytes(retention.archivedBytes)
+
+// The window this project set for itself (#48): shorter than the plan's,
+// never longer. Empty means the plan's own. The input's ceiling is the plan's
+// window on Free and the overall maximum on Pro.
+const retentionOwnInitial = activeProject?.retention_days == null ? '' : String(activeProject.retention_days)
+const retentionMaxDays = retention.plan === 'pro' ? MAX_RETENTION_DAYS : FREE_RETENTION_DAYS
+const retentionPlanLabel = retention.plan === 'pro' ? 'kept until you delete them' : `${FREE_RETENTION_DAYS} days`
+const retentionInForceInitial = retentionOwnInitial ? `${retentionOwnInitial} ${retentionOwnInitial === '1' ? 'day' : 'days'}, set for this project` : `The plan's window: ${retentionPlanLabel}`
 
 const ownerEmail = (user && user.email) || ''
 
@@ -566,6 +576,8 @@ defineClientPayload({
   initialKeyFull: keyFull,
   initialKeyMask: keyMask,
   readKeyCountInitial,
+  retentionOwnInitial,
+  retentionPlanLabel,
   // The Repository section's client state starts from this. It was read by the
   // client block but never listed, so `state(repository || null)` threw
   // `ReferenceError: repository is not defined` and stopped every handler after
@@ -875,6 +887,39 @@ async function rotateKey(): Promise<void> {
   catch {
     rotating.set(false)
     note(keyNote, keyNoteOk, 'Network error.', false)
+  }
+}
+
+// ---- retention window (#48) ----
+const retentionInput = state(retentionOwnInitial)
+const retentionSaved = state(retentionOwnInitial)
+const retentionBusy = state(false)
+const retentionNote = state('')
+const retentionNoteOk = state(true)
+const retentionInForce = (): string => {
+  const own = retentionSaved()
+  return own ? `${own} ${own === '1' ? 'day' : 'days'}, set for this project` : `The plan's window: ${retentionPlanLabel}`
+}
+
+async function saveRetention(): Promise<void> {
+  const text = String(retentionInput() ?? '').trim()
+  retentionBusy.set(true)
+  try {
+    const res = await apiFetch(`${projUrl}/retention`, { method: 'PATCH', body: JSON.stringify({ retention_days: text === '' ? null : Number(text) }) })
+    const body = await readJson(res)
+    retentionBusy.set(false)
+    if (!res.ok) {
+      note(retentionNote, retentionNoteOk, body.error || 'Could not save.', false)
+      return
+    }
+    const saved = body.retention_days == null ? '' : String(body.retention_days)
+    retentionSaved.set(saved)
+    retentionInput.set(saved)
+    note(retentionNote, retentionNoteOk, saved ? 'Saved. Older entries go at the next nightly run.' : 'Saved. This project now follows the plan.', true)
+  }
+  catch {
+    retentionBusy.set(false)
+    note(retentionNote, retentionNoteOk, 'Network error.', false)
   }
 }
 
@@ -1695,7 +1740,7 @@ onMount(() => {
               @if (retention.plan === 'pro')
                 <p class="leading-relaxed text-subtle text-xs">
                   After that they move to long-term storage and stay searchable from the
-                  <StxLink to="/dashboard?range=archive" class="text-accent">Archive</StxLink> tab. Nothing is deleted.
+                  <StxLink to="/dashboard?range=archive" class="text-accent">Archive</StxLink> tab. Nothing is deleted unless you set a shorter window below.
                 </p>
               @else
                 <p class="leading-relaxed text-subtle text-xs">
@@ -1704,6 +1749,20 @@ onMount(() => {
               @endif
             </div>
             <span class="shrink-0 px-[9px] py-0.5 font-semibold text-[11px] text-accent tracking-[0.02em] bg-[color-mix(in_srgb,var(--accent)_14%,var(--panel))] rounded-[999px]">{{ retention.plan === 'pro' ? 'Pro' : 'Free' }}</span>
+          </div>
+
+          <div class="pb-4 pt-4 border-line border-t">
+            <label for="retention-days" class="block mb-1 font-medium text-sm">Keep this project's logs for</label>
+            <p class="mb-3 leading-relaxed text-subtle text-xs">
+              Set a window when you promise your own users one. It can be shorter than your plan's, never longer. Each night, entries stored before it are deleted, and so are archived days. Leave it empty to follow the plan.
+            </p>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="retention-days" :model="retentionInput" type="number" inputmode="numeric" min="1" max="{{ retentionMaxDays }}" step="1" placeholder="Plan default" class="px-3.5 py-2.5 w-[9rem] font-mono text-ink text-sm bg-canvas border border-line rounded-[10px] focus:border-[color-mix(in_srgb,var(--accent)_55%,var(--border))] focus:outline-none">
+              <span class="text-sm text-subtle">days</span>
+              <Button variant="ghost" @click="saveRetention" :loading="retentionBusy()" className="btn-quiet btn-sm">Save</Button>
+            </div>
+            <p class="mt-2.5 text-muted text-xs">In force: <span :text="retentionInForce()">{{ retentionInForceInitial }}</span></p>
+            <span class="mt-2 text-ok text-xs" :show="!!retentionNote()" :class="retentionNoteOk() ? 'mt-2 text-xs text-ok' : 'mt-2 text-xs text-accent'">{{ retentionNote() }}</span>
           </div>
 
           @if (retention.available && (retention.partitions > 0 || retention.prunedRows > 0))

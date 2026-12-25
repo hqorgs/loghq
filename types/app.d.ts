@@ -69,6 +69,8 @@ declare global {
     ingest_key: string
     is_active?: boolean
     created_at?: string | null
+    /** The window the project set for itself, in days; null follows the plan (#48). */
+    retention_days?: number | null
   }
 
   /**
