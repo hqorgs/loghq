@@ -21,6 +21,7 @@ import { SETTINGS_READ_KEY_NAME } from '../Support/read-key'
 import { mintProjectToken, PROJECT_SCOPES, projectTokens, revokeProjectTokens } from '../Support/project-tokens'
 import { MAX_READ_TOKENS_PER_USER, READ_SCOPE, readTokenExpiry, readTokenName } from '../Support/read-token'
 import { utcNow } from '../Support/time'
+import { checkInput } from '../Support/action-input'
 import { isPro } from '../Billing/pro'
 import { retentionDays } from '../Billing/plans'
 import { allowRetention, effectiveRetentionDays, parseRetentionDays } from '../Billing/project-retention'
@@ -38,7 +39,6 @@ function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
-const CHANNEL_TYPES = new Set<ChannelType>(['slack', 'discord'])
 
 /** True when `user` owns the project. Channels inherit the project's owner. */
 async function ownsProject(user: any, projectId: string): Promise<boolean> {
@@ -156,11 +156,10 @@ async function createProject(request: any): Promise<Response> {
     return json({ error: 'unauthorized' }, 401)
 
   const body = request.jsonBody ?? {}
-  const name = String(body.name ?? '').trim()
-  if (!name)
-    return json({ error: 'Project name is required.' }, 400)
-  if (name.length > 255)
-    return json({ error: 'Project name is too long.' }, 400)
+  const checked = await checkInput<{ name: string }>({ name: body.name }, { name: 'ProjectName' })
+  if (!checked.ok)
+    return json({ error: checked.message }, 400)
+  const { name } = checked.value
 
   // Same rule the create form enforces: one app of a given name per account.
   // lower(), not ILIKE, because ILIKE is Postgres-only and this also runs on
@@ -458,9 +457,10 @@ async function inviteMember(request: any): Promise<Response> {
   if (!(await ownsProject(user, projectId)))
     return json({ error: 'not found' }, 404)
 
-  const email = String((request.jsonBody ?? {}).email ?? '').trim().toLowerCase()
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return json({ error: 'Enter a valid email address.' }, 400)
+  const invite = await checkInput<{ email: string }>({ email: (request.jsonBody ?? {}).email }, { email: 'ContactEmail' })
+  if (!invite.ok)
+    return json({ error: invite.message }, 400)
+  const { email } = invite.value
   if (email.length > 255)
     return json({ error: 'Email is too long.' }, 400)
 
@@ -469,7 +469,7 @@ async function inviteMember(request: any): Promise<Response> {
   if (project) {
     const ownerRow = (await db.unsafe('SELECT lower(email) AS email FROM users WHERE id = $1 LIMIT 1', [Number(project.owner_id)]))?.[0]
     if (ownerRow && ownerRow.email === email)
-      return json({ error: 'That is the owner — they already have access.' }, 400)
+      return json({ error: 'That is the owner. They already have access.' }, 400)
   }
   const already = (await db.unsafe(
     'SELECT id FROM project_members WHERE project_id = $1 AND lower(email) = $2 LIMIT 1',
@@ -621,9 +621,10 @@ async function createChannel(request: any): Promise<Response> {
     return json({ error: 'not found' }, 404)
 
   const body = request.jsonBody ?? {}
-  const type = String(body.type ?? '').toLowerCase() as ChannelType
-  if (!CHANNEL_TYPES.has(type))
-    return json({ error: 'Channel type must be slack or discord.' }, 400)
+  const channel = await checkInput<{ type: ChannelType }>({ type: body.type }, { type: 'ChannelType' })
+  if (!channel.ok)
+    return json({ error: channel.message }, 400)
+  const { type } = channel.value
   const webhookUrl = String(body.webhook_url ?? '').trim()
   const valid = validateWebhook(type, webhookUrl)
   if (!valid.ok)
