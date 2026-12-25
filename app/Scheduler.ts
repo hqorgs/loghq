@@ -38,6 +38,15 @@ export default function () {
     .setTimeZone('UTC')
     .withoutOverlapping(60)
 
+  // Hold each project to the retention window it set for itself (#48), hot
+  // and archived. After both runs above, so it never races either.
+  schedule
+    .job('PruneProjectRetention')
+    .daily()
+    .at('04:10')
+    .setTimeZone('UTC')
+    .withoutOverlapping(60)
+
   // Run a custom action every five minutes
   // schedule.action('CleanupTempFiles').everyFiveMinutes()
 
