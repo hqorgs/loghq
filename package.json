@@ -92,7 +92,7 @@
     "bun-plugin-stx": "0.2.1077",
     "bun-query-builder": "^0.2.57",
     "craft-native": "^0.0.592",
-    "stacks": "^0.75.886",
+    "stacks": "^0.76.10",
     "stripe": "23.0.0"
   },
   "devDependencies": {
