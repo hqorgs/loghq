@@ -29,5 +29,8 @@ export default defineModel({
     ingest_key: { fillable: true, validation: { rule: schema.string().optional() }, factory: () => globalThis.crypto.randomUUID().replace(/-/g, '') },
     owner_id: { fillable: true, validation: { rule: schema.number().optional() } },
     is_active: { fillable: true, validation: { rule: schema.boolean().optional() }, factory: () => true },
+    // Days of logs this project keeps, shorter than its plan's window, never
+    // longer. NULL keeps the plan's (app/Billing/project-retention.ts, #48).
+    retention_days: { fillable: false, validation: { rule: schema.number().optional() } },
   },
 })
