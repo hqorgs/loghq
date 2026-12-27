@@ -91,7 +91,7 @@
     "@ts-analytics/tracking": "^0.1.15",
     "bun-plugin-stx": "0.2.1077",
     "bun-query-builder": "^0.2.57",
-    "craft-native": "^0.0.592",
+    "craft-native": "^0.0.614",
     "stacks": "^0.76.10",
     "stripe": "23.0.0"
   },
