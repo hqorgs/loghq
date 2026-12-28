@@ -67,6 +67,8 @@ export function effectiveRetentionDays(pro: boolean, projectDays: number | null 
 export interface ProjectWindow {
   projectId: string
   days: number
+  /** The owner whose plan caps the window. Null for a project nobody owns. */
+  ownerId?: number | null
 }
 
 export interface ArchivedDay {
@@ -92,6 +94,14 @@ export interface ProjectPruneOptions {
   store: ProjectRetentionStore
   /** Absent when the archive is off: there is nothing archived to expire. */
   archive?: ArchiveExpiry | null
+  /**
+   * The owner's plan: true for Pro, false for Free, null when it cannot be
+   * read. With it, a stored window wider than the plan (a Pro project set to a
+   * year, then downgraded) is cut to the plan's here, whether or not the Free
+   * prune is switched on. Without it, or when the plan is unknown, the stored
+   * window is used, which can only be narrower than what the plan allows.
+   */
+  planOf?: (ownerId: number) => Promise<boolean | null>
   now?: Date
   batchSize?: number
   maxRows?: number
@@ -116,9 +126,19 @@ export async function pruneProjectRetention(options: ProjectPruneOptions): Promi
   const maxRows = Math.max(1, options.maxRows ?? PRUNE_MAX_ROWS)
   const summary: ProjectPruneSummary = { projects: [], rows: 0, archivedDays: 0, archiveFailures: 0, capped: false }
 
-  for (const { projectId, days } of await store.projectsWithWindow()) {
-    if (!Number.isInteger(days) || days < 1)
+  const plans = new Map<number, boolean | null>()
+  for (const project of await store.projectsWithWindow()) {
+    const { projectId } = project
+    if (!Number.isInteger(project.days) || project.days < 1)
       continue
+    let days = project.days
+    if (options.planOf && project.ownerId != null) {
+      if (!plans.has(project.ownerId))
+        plans.set(project.ownerId, await options.planOf(project.ownerId).catch(() => null))
+      const pro = plans.get(project.ownerId)
+      if (pro != null)
+        days = effectiveRetentionDays(pro, days) ?? days
+    }
     // The first UTC day kept. A line stored before it is out of the window.
     const cutoff = cutoffDay(now, days)
 
@@ -165,8 +185,12 @@ async function rows(client: SqlClient, sql: string, params: unknown[]): Promise<
 
 /** The projects that set a window, over `projects.retention_days`. */
 export async function projectsWithWindow(client: SqlClient): Promise<ProjectWindow[]> {
-  const found = await rows(client, 'SELECT id, retention_days FROM projects WHERE retention_days IS NOT NULL ORDER BY id', [])
-  return found.map(row => ({ projectId: String(row.id), days: Number(row.retention_days) }))
+  const found = await rows(client, 'SELECT id, retention_days, owner_id FROM projects WHERE retention_days IS NOT NULL ORDER BY id', [])
+  return found.map(row => ({
+    projectId: String(row.id),
+    days: Number(row.retention_days),
+    ownerId: row.owner_id == null ? null : Number(row.owner_id),
+  }))
 }
 
 /**

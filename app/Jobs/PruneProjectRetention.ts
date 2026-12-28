@@ -4,6 +4,7 @@ import { Job } from '@stacksjs/queue'
 import { archiveConfig, archiveReady } from '../Archive/config'
 import { archiveClient } from '../Archive/storage'
 import { projectsWithWindow, pruneProjectRetention, sqlArchiveLedger } from '../Billing/project-retention'
+import { planForPrune } from '../Billing/pro'
 import { sqlRetentionStore } from '../Billing/retention'
 import { utcNow } from '../Support/time'
 
@@ -48,7 +49,7 @@ export default new Job({
       : null
 
     const store = { ...sqlRetentionStore(db), projectsWithWindow: () => projectsWithWindow(db) }
-    const summary = await pruneProjectRetention({ store, archive })
+    const summary = await pruneProjectRetention({ store, archive, planOf: planForPrune })
 
     log.info(`[retention] project windows: ${summary.rows} lines and ${summary.archivedDays} archived days removed from ${summary.projects.length} projects`)
     for (const p of summary.projects)

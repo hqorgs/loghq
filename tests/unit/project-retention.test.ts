@@ -1,5 +1,7 @@
 import type { SqlClient } from '@stacksjs/hq/meter'
 import { Database } from 'bun:sqlite'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 import { partitionsToExport, TERMINAL_STATUSES } from '../../app/Archive/partitions'
 import { FREE_RETENTION_DAYS } from '../../app/Billing/plans'
@@ -13,6 +15,7 @@ import {
   sqlArchiveLedger,
 } from '../../app/Billing/project-retention'
 import { sqlRetentionStore } from '../../app/Billing/retention'
+import { checkInput } from '../../app/Support/action-input'
 
 const NOW = new Date('2026-03-31T09:00:00.000Z')
 
@@ -154,5 +157,72 @@ describe('the nightly prune (#48)', () => {
     const summary = await pruneProjectRetention({ store: w.store, archive: null, now: NOW, batchSize: 2, maxRows: 3 })
     expect(summary).toMatchObject({ rows: 3, capped: true })
     expect(hot(w.db, 'big')).toHaveLength(2)
+  })
+})
+
+describe('a window the plan no longer allows (#48 audit)', () => {
+  test('a Pro project set to a year is held to 30 days once its owner is on Free', async () => {
+    const w = world()
+    project(w.db, 'downgraded', 365, ['2026-01-10T00:00:00Z', '2026-03-30T00:00:00Z'], ['2026-01-10'])
+    const summary = await pruneProjectRetention({ store: w.store, archive: w.archive, now: NOW, planOf: async () => false })
+    expect(hot(w.db, 'downgraded')).toEqual(['2026-03-30'])
+    expect(ledger(w.db, 'downgraded')[0]!.status).toBe('expired')
+    expect(summary.projects[0]).toMatchObject({ projectId: 'downgraded', days: FREE_RETENTION_DAYS })
+  })
+
+  test('on Pro the stored window stands', async () => {
+    const w = world()
+    project(w.db, 'pro', 365, ['2026-01-10T00:00:00Z'])
+    await pruneProjectRetention({ store: w.store, archive: w.archive, now: NOW, planOf: async () => true })
+    expect(hot(w.db, 'pro')).toEqual(['2026-01-10'])
+  })
+
+  test('a plan that cannot be read never widens or narrows the stored window', async () => {
+    const w = world()
+    project(w.db, 'unknown', 365, ['2026-01-10T00:00:00Z'])
+    let asked = 0
+    await pruneProjectRetention({ store: w.store, archive: w.archive, now: NOW, planOf: async () => { asked++; throw new Error('db down') } })
+    expect(hot(w.db, 'unknown')).toEqual(['2026-01-10'])
+    expect(asked).toBe(1)
+  })
+
+  test('each owner\'s plan is read once per run', async () => {
+    const w = world()
+    project(w.db, 'a', 365, [])
+    project(w.db, 'b', 365, [])
+    let asked = 0
+    await pruneProjectRetention({ store: w.store, archive: null, now: NOW, planOf: async () => { asked++; return false } })
+    expect(asked).toBe(1)
+  })
+
+  test('the nightly job passes the owner\'s plan', () => {
+    const job = readFileSync(join(import.meta.dir, '../../app/Jobs/PruneProjectRetention.ts'), 'utf8')
+    expect(job).toContain('planOf: planForPrune')
+    expect(job).not.toContain('retentionMode')
+  })
+})
+
+describe('setting the window (#48 audit)', () => {
+  const check = (value: unknown) => checkInput<{ retention_days: number | null }>({ retention_days: value }, { retention_days: 'RetentionDays' })
+
+  test('RetentionDays takes whole days from 1 to 3650, digits, or nothing for the default', async () => {
+    for (const [value, days] of [[30, 30], ['7', 7], [null, null], ['', null], [undefined, null], [MAX_RETENTION_DAYS, MAX_RETENTION_DAYS]] as const) {
+      const result = await check(value)
+      expect(result.ok).toBe(true)
+      if (result.ok)
+        expect(result.value.retention_days ?? null).toBe(days)
+    }
+    for (const value of [0, -1, 1.5, 'thirty', MAX_RETENTION_DAYS + 1, true])
+      expect((await check(value)).ok).toBe(false)
+  })
+
+  test('the action validates through RetentionDays and logs who changed what', () => {
+    const http = readFileSync(join(import.meta.dir, '../../app/Projects/http.ts'), 'utf8')
+    const start = http.indexOf('async function saveRetention')
+    const body = http.slice(start, http.indexOf('\n}\n', start))
+    expect(body).toContain(`{ retention_days: 'RetentionDays' }`)
+    expect(body).toContain('SELECT retention_days FROM projects WHERE id = $1')
+    expect(body).toMatch(/log\.info\(`\[retention\] project \$\{projectId\} window changed from .* by user \$\{user\.id\}`\)/)
+    expect(body.indexOf('ownsProject')).toBeLessThan(body.indexOf('checkInput'))
   })
 })
