@@ -24,7 +24,7 @@ import { utcNow } from '../Support/time'
 import { checkInput } from '../Support/action-input'
 import { isPro } from '../Billing/pro'
 import { retentionDays } from '../Billing/plans'
-import { allowRetention, effectiveRetentionDays, parseRetentionDays } from '../Billing/project-retention'
+import { allowRetention, effectiveRetentionDays } from '../Billing/project-retention'
 import { GitHubRequestError, verifyAccess } from '../Fix/github'
 import {
   deleteRepository,
@@ -207,6 +207,11 @@ async function rotateKey(request: any): Promise<Response> {
   return json({ ingest_key: key })
 }
 
+/** "30 days" or "the plan default", for the retention audit line. */
+function describeWindow(days: number | null | undefined): string {
+  return days == null ? 'the plan default' : `${days} days`
+}
+
 // Set how long this project keeps its logs (#48). Owner-only.
 //
 // `retention_days` may be shorter than the plan's window, never longer, and
@@ -220,19 +225,30 @@ async function saveRetention(request: any): Promise<Response> {
   if (!(await ownsProject(user, projectId)))
     return json({ error: 'not found' }, 404)
 
-  const parsed = parseRetentionDays((request.jsonBody ?? {}).retention_days)
-  if (!parsed.ok)
-    return json({ error: parsed.error }, 422)
+  const checked = await checkInput<{ retention_days: number | null }>(
+    { retention_days: (request.jsonBody ?? {}).retention_days },
+    { retention_days: 'RetentionDays' },
+  )
+  if (!checked.ok)
+    return json({ error: checked.message }, 422)
+  const days = checked.value.retention_days ?? null
   const pro = await isPro(Number(user.id))
-  const refused = allowRetention(pro, parsed.days)
+  const refused = allowRetention(pro, days)
   if (refused)
     return json({ error: refused }, 422)
 
-  await db.unsafe('UPDATE projects SET retention_days = $1, updated_at = $3 WHERE id = $2', [parsed.days, projectId, utcNow()])
+  // Read before writing, so the audit line below names what this replaced.
+  // (SQLite's RETURNING cannot see the old row, which is why it is two steps.)
+  const before = await db.unsafe('SELECT retention_days FROM projects WHERE id = $1', [projectId]) as Array<{ retention_days: number | null }>
+  const previous = before?.[0]?.retention_days ?? null
+  await db.unsafe('UPDATE projects SET retention_days = $1, updated_at = $3 WHERE id = $2', [days, projectId, utcNow()])
+  // The audit trail for a GDPR setting: who changed which project's window,
+  // from what to what. A shorter window deletes data on the next nightly run.
+  log.info(`[retention] project ${projectId} window changed from ${describeWindow(previous)} to ${describeWindow(days)} by user ${user.id}`)
   return json({
-    retention_days: parsed.days,
+    retention_days: days,
     plan_retention_days: retentionDays(pro),
-    effective_retention_days: effectiveRetentionDays(pro, parsed.days),
+    effective_retention_days: effectiveRetentionDays(pro, days),
   })
 }
 
