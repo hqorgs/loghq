@@ -258,14 +258,14 @@ export function dressedDesktopTheme(
   const base = desktopTheme(scheme, themeId)
   const palette = paletteFor(scheme, themeId)
   const solidBases = [palette.backgroundHex, palette.surfaceRaised, palette.terminalBackground]
-  const goodColor = ensureReadableStatusColor(palette.success, palette.content, solidBases, palette.successContainer)
-  const warningColor = ensureReadableStatusColor(palette.warning, palette.content, solidBases, palette.warningContainer)
-  const dangerColor = ensureReadableStatusColor(palette.danger, palette.content, solidBases, palette.dangerContainer)
-  const infoColor = ensureReadableStatusColor(palette.info, palette.content, solidBases, palette.infoContainer)
+  const goodColor = ensureReadableStatusColor(palette.success, palette.content, solidBases, base.successTint.backgroundColor)
+  const warningColor = ensureReadableStatusColor(palette.warning, palette.content, solidBases, base.warningTint.backgroundColor)
+  const dangerColor = ensureReadableStatusColor(palette.danger, palette.content, solidBases, base.dangerTint.backgroundColor)
+  const infoColor = ensureReadableStatusColor(palette.info, palette.content, solidBases, base.infoTint.backgroundColor)
   const matchColor = ensureReadableStatusColor(palette.accent, palette.content, solidBases, palette.accentContainer)
-  const selectedBg = palette.accentContainer
-  const selectedBorder = palette.accentBorder
-  const selectedTextColor = ensureReadableStatusColor(palette.content, palette.foregroundHex, [palette.backgroundHex, palette.surfaceRaised], selectedBg)
+  const selectedBg = base.selected.backgroundColor
+  const selectedBorder = base.selected.borderColor
+  const selectedTextColor = ensureReadableStatusColor(palette.content, palette.foregroundHex, solidBases, selectedBg)
 
   const tintWindow = opts?.tintWindow !== false
   return {
@@ -283,14 +283,14 @@ export function dressedDesktopTheme(
     selectedBg,
     selectedBorder,
     selectedTextColor,
-    matchChip: { backgroundColor: palette.accentContainer, borderColor: palette.accentBorder },
+    matchChip: { backgroundColor: palette.accentContainer, borderColor: selectedBorder },
     matchText: { color: matchColor },
-    dangerChip: { backgroundColor: palette.dangerContainer, borderColor: palette.dangerBorder },
-    warnChip: { backgroundColor: palette.warningContainer, borderColor: palette.warningBorder },
-    infoChip: { backgroundColor: palette.infoContainer, borderColor: palette.infoBorder },
-    goodChip: { backgroundColor: palette.successContainer, borderColor: palette.successBorder },
+    dangerChip: base.dangerTint,
+    warnChip: base.warningTint,
+    infoChip: base.infoTint,
+    goodChip: base.successTint,
     debugChip: { backgroundColor: palette.surfaceRaised, borderColor: palette.strokeSubtle },
-    selectedRow: { backgroundColor: selectedBg, borderColor: selectedBorder },
+    selectedRow: base.selected,
   }
 }
 
@@ -334,14 +334,16 @@ export interface MobileAppearance {
 
 export function mobileAppearance(dark: boolean, themeId?: string | null): MobileAppearance {
   const scheme: DesktopScheme = dark ? 'dark' : 'light'
-  const palette = paletteFor(scheme, themeId ?? selectedTheme(scheme))
+  const resolvedId = themeId ?? selectedTheme(scheme)
+  const base = desktopTheme(scheme, resolvedId)
+  const palette = paletteFor(scheme, resolvedId)
   const solidBases = [palette.backgroundHex, palette.surfaceRaised, palette.terminalBackground]
-  const goodColor = ensureReadableStatusColor(palette.success, palette.content, solidBases, palette.successContainer)
-  const warningColor = ensureReadableStatusColor(palette.warning, palette.content, solidBases, palette.warningContainer)
-  const dangerColor = ensureReadableStatusColor(palette.danger, palette.content, solidBases, palette.dangerContainer)
-  const infoColor = ensureReadableStatusColor(palette.info, palette.content, solidBases, palette.infoContainer)
+  const goodColor = ensureReadableStatusColor(palette.success, palette.content, solidBases, base.successTint.backgroundColor)
+  const warningColor = ensureReadableStatusColor(palette.warning, palette.content, solidBases, base.warningTint.backgroundColor)
+  const dangerColor = ensureReadableStatusColor(palette.danger, palette.content, solidBases, base.dangerTint.backgroundColor)
+  const infoColor = ensureReadableStatusColor(palette.info, palette.content, solidBases, base.infoTint.backgroundColor)
   const accentTextColor = ensureReadableStatusColor(palette.accent, palette.content, solidBases, palette.accentContainer)
-  const selectedTextColor = ensureReadableStatusColor(palette.content, palette.foregroundHex, solidBases, palette.accentContainer)
+  const selectedTextColor = ensureReadableStatusColor(palette.content, palette.foregroundHex, solidBases, base.selected.backgroundColor)
 
   return {
     scheme,
@@ -361,18 +363,18 @@ export function mobileAppearance(dark: boolean, themeId?: string | null): Mobile
     field: { backgroundColor: palette.terminalBackground, borderColor: palette.strokeSubtle, color: palette.content },
     chip: { backgroundColor: palette.surfaceRaised, borderColor: palette.strokeSubtle },
     chipActive: { backgroundColor: palette.accentSolid, borderColor: palette.accentSolid },
-    accentChip: { backgroundColor: palette.accentContainer, borderColor: palette.accentBorder },
-    matchChip: { backgroundColor: palette.accentContainer, borderColor: palette.accentBorder },
+    accentChip: { backgroundColor: palette.accentContainer, borderColor: base.selected.borderColor },
+    matchChip: { backgroundColor: palette.accentContainer, borderColor: base.selected.borderColor },
     matchText: { color: accentTextColor },
-    selectedRow: { backgroundColor: palette.accentContainer, borderColor: palette.accentBorder },
+    selectedRow: base.selected,
     selectedText: { color: selectedTextColor },
-    goodChip: { backgroundColor: palette.successContainer, borderColor: palette.successBorder },
+    goodChip: base.successTint,
     goodText: { color: goodColor },
-    warnChip: { backgroundColor: palette.warningContainer, borderColor: palette.warningBorder },
+    warnChip: base.warningTint,
     warnText: { color: warningColor },
-    dangerChip: { backgroundColor: palette.dangerContainer, borderColor: palette.dangerBorder },
+    dangerChip: base.dangerTint,
     dangerText: { color: dangerColor },
-    infoChip: { backgroundColor: palette.infoContainer, borderColor: palette.infoBorder },
+    infoChip: base.infoTint,
     infoText: { color: infoColor },
     dotSuccess: { backgroundColor: palette.success },
     dotWarning: { backgroundColor: palette.warning },
