@@ -1,6 +1,7 @@
 <script client>
 import type { LaunchSplashFrame, LaunchSplashPhase } from '@stacksjs/stx/native/desktop'
 import { computeLaunchSplashVisuals, playLaunchSplash, takeLaunchSplash } from '@stacksjs/stx/native/desktop'
+import { usePreferredReducedMotion } from '@stacksjs/stx/composables/use-media-query'
 import { useInterval } from '@stacksjs/stx/composables/use-timer'
 import type { LogEntry, LogProfile, LogUsageMeter } from '../log-client'
 import {
@@ -27,24 +28,36 @@ import {
   getDesktopUpdateStatus,
   getRefreshIntervalSec,
   onDesktopCommand,
-  onDesktopMessage,
   onDesktopCommandKey,
+  onDesktopMessage,
   onDesktopScheme,
   onDesktopUpdateChange,
   setNativeAppMenus,
   sourceLabel,
 } from '../desktop-sync'
-import { desktopTheme, selectedSidebarIconMode, selectedTheme, sidebarIconPath, sidebarIconStroke, sidebarIconFrameStyle, sidebarIconScreenStyle } from './appearance'
+import {
+  dressedDesktopTheme,
+  lookFromMessage,
+  resolveScheme,
+  selectedLook,
+  selectedSidebarPosition,
+  settleAppearanceMode,
+  sidebarIconFrameStyle,
+  sidebarIconPath,
+  sidebarIconScreenStyle,
+  sidebarIconStroke,
+} from './appearance'
 
-const scheme = state(desktopScheme())
+const systemScheme = state(desktopScheme())
 const commandHeld = state(false)
-const lightThemeId = state(selectedTheme('light'))
-const darkThemeId = state(selectedTheme('dark'))
-const iconMode = state(selectedSidebarIconMode())
-const theme = derived(() => {
-  const s = scheme()
-  return desktopTheme(s, s === 'dark' ? darkThemeId() : lightThemeId())
-})
+const look = state(selectedLook())
+const sidebarPosition = state(selectedSidebarPosition())
+const scheme = derived(() => resolveScheme(look().appearanceMode, systemScheme()))
+const activeThemeId = derived(() => (scheme() === 'dark' ? look().dark : look().light))
+const iconMode = derived(() => look().iconMode)
+const showHints = derived(() => look().shortcutHintMode === 'always' || (look().shortcutHintMode === 'command' && commandHeld()))
+const sidebarRowClass = derived(() => (look().compactSidebar ? 'h-[28px]' : 'h-[34px]'))
+const theme = derived(() => dressedDesktopTheme(scheme(), activeThemeId(), { tintWindow: look().tintWindow }))
 
 type Section = 'overview' | 'stream' | 'channels' | 'quotas' | 'settings'
 
@@ -180,6 +193,52 @@ const selectedChannel = derived(() => selectedLog()?.channel || 'app')
 const selectedEnv = derived(() => selectedLog()?.environment || 'production')
 const selectedHost = derived(() => selectedLog()?.host || 'unknown')
 const selectedTimestamp = derived(() => selectedLog()?.timestamp || '')
+const hasSearchQuery = derived(() => searchQuery().trim().length > 0)
+
+function isErrorLevel(level: string): boolean {
+  const l = String(level || '').toLowerCase()
+  return l === 'error' || l === 'fatal' || l === 'critical'
+}
+
+function isWarnLevel(level: string): boolean {
+  const l = String(level || '').toLowerCase()
+  return l === 'warn' || l === 'warning'
+}
+
+function isDebugLevel(level: string): boolean {
+  const l = String(level || '').toLowerCase()
+  return l === 'debug' || l === 'trace'
+}
+
+function severityDotStyle(level: string): Record<string, unknown> {
+  if (isErrorLevel(level))
+    return theme().dotDanger
+  if (isWarnLevel(level))
+    return theme().dotWarning
+  if (isDebugLevel(level))
+    return theme().dotMuted
+  return theme().dotInfo
+}
+
+function severityChipStyle(level: string): Record<string, unknown> {
+  if (isErrorLevel(level))
+    return theme().dangerChip
+  if (isWarnLevel(level))
+    return theme().warnChip
+  if (isDebugLevel(level))
+    return theme().debugChip
+  return theme().infoChip
+}
+
+function severityTextStyle(level: string): Record<string, unknown> {
+  if (isErrorLevel(level))
+    return theme().alert
+  if (isWarnLevel(level))
+    return theme().caution
+  if (isDebugLevel(level))
+    return theme().secondary
+  return theme().infoText
+}
 
 function sectionTitle(): string {
   const s = activeSection()
@@ -392,7 +451,7 @@ function disconnectProfile(id: string): void {
 
 
 
-const _initialLaunchSplash = takeLaunchSplash()
+const _initialLaunchSplash = takeLaunchSplash() && !usePreferredReducedMotion().matches
 const _splashPhase = state<LaunchSplashPhase>(_initialLaunchSplash ? 'full' : 'done')
 const _splashCollapse = state(_initialLaunchSplash ? 0 : 1)
 const _splashOpacity = state(_initialLaunchSplash ? 1 : 0)
@@ -431,6 +490,7 @@ onMount(() => {
   })
 })
 onMount(() => {
+  settleAppearanceMode()
   setNativeAppMenus([
     {
       label: 'Go',
@@ -440,7 +500,9 @@ onMount(() => {
         { id: 'nav-channels', label: 'Channels', shortcut: 'cmd+3', icon: 'square.stack.3d.up.fill' },
         { id: 'nav-quotas', label: 'Quotas', shortcut: 'cmd+4', icon: 'gauge.with.dots.needle.67percent' },
         { separator: true },
-        { id: 'switcher', label: 'Switch Project…', shortcut: 'cmd+k', icon: 'folder.fill' },
+        { id: 'find', label: 'Search Logs...', shortcut: 'cmd+f', icon: 'magnifyingglass' },
+        { id: 'toggle-tail', label: 'Toggle Live Tail', shortcut: 'cmd+t', icon: 'dot.radiowaves.left.and.right' },
+        { id: 'switcher', label: 'Switch Project...', shortcut: 'cmd+k', icon: 'folder.fill' },
         { id: 'refresh', label: 'Refresh Data', shortcut: 'cmd+r', icon: 'arrow.clockwise' },
         { id: 'open-web', label: 'Open Web Dashboard', shortcut: 'cmd+shift+o', icon: 'safari' },
       ],
@@ -459,6 +521,27 @@ onMount(() => {
       void refresh()
     else if (id === 'switcher')
       toggleSwitcher()
+    else if (id === 'find') {
+      switcherOpen.set(false)
+      activeSection.set('stream')
+    }
+    else if (id === 'toggle-tail') {
+      switcherOpen.set(false)
+      activeSection.set('stream')
+      toggleTail()
+    }
+    else if (id === 'escape') {
+      if (switcherOpen()) {
+        switcherOpen.set(false)
+        projectSearch.set('')
+      }
+      else if (selectedLog()) {
+        selectedLog.set(null)
+      }
+      else if (searchQuery()) {
+        searchQuery.set('')
+      }
+    }
     else if (id === 'open-web')
       openExternalUrl(profileDashboardUrl())
     else if (id === 'nav-overview') {
@@ -480,15 +563,14 @@ onMount(() => {
   })
   const stopModifiers = onDesktopCommandKey(held => commandHeld.set(held))
   const stopScheme = onDesktopScheme((next) => {
-    scheme.set(next)
-    lightThemeId.set(selectedTheme('light'))
-    darkThemeId.set(selectedTheme('dark'))
+    systemScheme.set(next)
+    look.set(selectedLook())
   })
   const stopMessages = onDesktopMessage((msg) => {
-    if (msg.type === 'loghq:theme') {
-      lightThemeId.set(selectedTheme('light'))
-      darkThemeId.set(selectedTheme('dark'))
-      iconMode.set(selectedSidebarIconMode())
+    const patch = lookFromMessage(msg)
+    if (patch) {
+      look.set({ ...look(), ...patch })
+      sidebarPosition.set(selectedSidebarPosition())
     }
     if (msg.type === 'hq:sync') {
       const store = loadProfiles()
@@ -521,13 +603,15 @@ onMount(() => {
 </script>
 
 <DesktopWindow testID="loghq-main">
-  <DesktopLayout :style="dashboardShellStyle()">
+  <DesktopLayout :class="sidebarPosition() === 'right' ? 'flex-row-reverse' : 'flex-row'" :style="dashboardShellStyle()">
     <DesktopSidebar class="w-[220px] justify-between pt-[46px] pb-[14px] px-[12px]">
       <View class="flex-col">
         <!-- Top-Left Switcher -->
         <View class="flex-col mb-[10px]">
           <Pressable
             testID="project-switcher"
+            accessibilityRole="button"
+            :accessibilityLabel="profile() ? ('Switch project, current ' + profileName()) : 'Connect Project'"
             class="flex-row items-center gap-[8px] h-[36px] px-[10px] rounded-[10px] border"
             :style="theme().card"
             @click="toggleSwitcher()"
@@ -536,7 +620,7 @@ onMount(() => {
               <Icon symbol="folder.fill" class="w-[11px] h-[11px]" :style="theme().link" />
             </View>
             <Text class="flex-1 text-[12px] font-semibold" :style="theme().text" :numberOfLines="1" :text="profile() ? profileName() : 'Connect Project'" />
-            <Text :if="commandHeld()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘K'" />
+            <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘K'" />
             <Icon :symbol="switcherOpen() ? 'chevron.up' : 'chevron.up.chevron.down'" class="w-[10px] h-[10px]" :style="theme().caption" />
           </Pressable>
 
@@ -594,19 +678,22 @@ onMount(() => {
         </View>
         <DesktopSidebarItem
           testID="nav-overview"
-          class="h-[34px]"
+          accessibilityRole="button"
+          accessibilityLabel="Overview"
+          :accessibilityState="{ selected: activeSection() === 'overview' }"
+          :class="sidebarRowClass()"
           :style="activeSection() === 'overview' ? theme().selection : theme().plain"
           @click="switcherOpen.set(false); activeSection.set('overview')"
         >
-          <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'overview')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'overview')">
+          <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')">
+  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')">
     <svg testID="sidebar-icon-overview" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('overview')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'overview')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path :d="sidebarIconPath('overview')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </View>
 </View>
           <DesktopSidebarLabel :style="activeSection() === 'overview' ? theme().text : theme().sidebarText" :text="'Overview'" />
-          <Text :if="commandHeld()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘1'" />
+          <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘1'" />
         </DesktopSidebarItem>
 
         <View class="h-[1px] my-[10px] mx-[4px]" :style="theme().track" />
@@ -614,14 +701,17 @@ onMount(() => {
         <DesktopSidebarList>
           <DesktopSidebarItem
             testID="nav-stream"
-            class="h-[34px]"
+            accessibilityRole="button"
+            accessibilityLabel="Live Stream"
+            :accessibilityState="{ selected: activeSection() === 'stream' }"
+            :class="sidebarRowClass()"
             :style="activeSection() === 'stream' ? theme().selection : theme().plain"
             @click="switcherOpen.set(false); activeSection.set('stream')"
           >
-            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'stream')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'stream')">
+            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')">
+  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')">
     <svg testID="sidebar-icon-stream" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('stream')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'stream')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path :d="sidebarIconPath('stream')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </View>
 </View>
@@ -629,41 +719,47 @@ onMount(() => {
             <View :if="counts().error > 0" class="min-w-[20px] h-[18px] px-[6px] rounded-full items-center justify-center" :style="theme().primary">
               <Text class="text-[10px] font-bold text-center" :style="theme().onPrimary" :text="formatCount(counts().error)" />
             </View>
-            <Text :if="commandHeld() && (counts().error === 0)" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘2'" />
+            <Text :if="showHints() && (counts().error === 0)" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘2'" />
           </DesktopSidebarItem>
 
           <DesktopSidebarItem
             testID="nav-channels"
-            class="h-[34px]"
+            accessibilityRole="button"
+            accessibilityLabel="Channels"
+            :accessibilityState="{ selected: activeSection() === 'channels' }"
+            :class="sidebarRowClass()"
             :style="activeSection() === 'channels' ? theme().selection : theme().plain"
             @click="switcherOpen.set(false); activeSection.set('channels')"
           >
-            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'channels')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'channels')">
+            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')">
+  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')">
     <svg testID="sidebar-icon-channels" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('channels')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'channels')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path :d="sidebarIconPath('channels')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </View>
 </View>
             <DesktopSidebarLabel :style="activeSection() === 'channels' ? theme().text : theme().sidebarText" :text="'Channels'" />
-            <Text :if="commandHeld()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘3'" />
+            <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘3'" />
           </DesktopSidebarItem>
 
           <DesktopSidebarItem
             testID="nav-quotas"
-            class="h-[34px]"
+            accessibilityRole="button"
+            accessibilityLabel="Quotas"
+            :accessibilityState="{ selected: activeSection() === 'quotas' }"
+            :class="sidebarRowClass()"
             :style="activeSection() === 'quotas' ? theme().selection : theme().plain"
             @click="switcherOpen.set(false); activeSection.set('quotas')"
           >
-            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'quotas')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'quotas')">
+            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')">
+  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')">
     <svg testID="sidebar-icon-quotas" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('quotas')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode(), activeSection() === 'quotas')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path :d="sidebarIconPath('quotas')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </View>
 </View>
             <DesktopSidebarLabel :style="activeSection() === 'quotas' ? theme().text : theme().sidebarText" :text="'Quotas'" />
-            <Text :if="commandHeld()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘4'" />
+            <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘4'" />
           </DesktopSidebarItem>
         </DesktopSidebarList>
       </View>
@@ -671,7 +767,10 @@ onMount(() => {
       <!-- Sidebar Footer -->
       <View class="flex-col gap-[8px]">
         <DesktopSidebarItem
-          class="h-[32px]"
+          testID="nav-settings"
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          :class="look().compactSidebar ? 'h-[28px]' : 'h-[32px]'"
           :style="activeSection() === 'settings' ? theme().selection : theme().plain"
           @click="openSettings(hasPendingUpdate() ? 'general' : 'workspaces')"
         >
@@ -680,7 +779,7 @@ onMount(() => {
           </View>
           <DesktopSidebarLabel :style="theme().sidebarText" :text="'Settings'" />
           <View :if="hasPendingUpdate()" class="w-[7px] h-[7px] rounded-full" :style="theme().dotWarning" />
-          <Text :if="commandHeld()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘,'" />
+          <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘,'" />
         </DesktopSidebarItem>
 
         <View class="h-[1px] mx-[4px]" :style="theme().track" />
@@ -959,14 +1058,19 @@ onMount(() => {
             <Pressable
               :for="entry in logs().slice(0, 5)"
               :key="entry.id"
+              accessibilityRole="button"
+              :accessibilityLabel="entry.level + ': ' + entry.message"
               class="flex-row items-center justify-between py-[10px] px-[10px] rounded-[10px]"
+              :style="theme().plain"
               @click="inspectLog(entry)"
             >
               <View class="flex-col flex-1 min-w-0 pr-[12px]">
-                <Text class="text-[13px] font-semibold" :style="theme().text" :numberOfLines="1" :text="entry.message" />
+                <Text class="text-[12px] font-mono font-medium" :style="theme().text" :numberOfLines="1" :text="entry.message" />
                 <Text class="text-[11px]" :style="theme().secondary" :numberOfLines="1" :text="entry.channel + ' · ' + entry.environment + ' · ' + formatRelativeTime(entry.timestamp)" />
               </View>
-              <Text class="text-[11px] font-bold" :style="theme().text" :text="entry.level.toUpperCase()" />
+              <View class="px-[8px] py-[2px] rounded-full border shrink-0" :style="severityChipStyle(entry.level)">
+                <Text class="text-[10px] font-mono font-bold" :style="severityTextStyle(entry.level)" :text="entry.level.toUpperCase()" />
+              </View>
             </Pressable>
           </View>
         </View>
@@ -994,29 +1098,34 @@ onMount(() => {
       </View>
     </View>
 
-    <!-- STREAM SECTION (Cobalt Blue Accent - Master-Detail) -->
+    <!-- STREAM SECTION (Master-Detail) -->
     <View :if="activeSection() === 'stream'" class="flex-1 flex-col min-h-0">
       <View class="px-[20px] py-[12px] flex-row items-center justify-between gap-[12px] border-b shrink-0" :style="theme().line">
         <View class="flex-row items-center gap-[6px]">
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'all' ? theme().primary : theme().button" @click="levelFilter.set('all')">
+          <Pressable testID="filter-all" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'all' }" class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'all' ? theme().primary : theme().button" @click="levelFilter.set('all')">
             <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'all' ? theme().onPrimary : theme().text" :text="'All (' + counts().total + ')'" />
           </Pressable>
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'error' ? theme().primary : theme().button" @click="levelFilter.set('error')">
+          <Pressable testID="filter-error" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'error' }" class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'error' ? theme().primary : theme().button" @click="levelFilter.set('error')">
             <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'error' ? theme().onPrimary : theme().text" :text="'Error (' + counts().error + ')'" />
           </Pressable>
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'warn' ? theme().primary : theme().button" @click="levelFilter.set('warn')">
+          <Pressable testID="filter-warn" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'warn' }" class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'warn' ? theme().primary : theme().button" @click="levelFilter.set('warn')">
             <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'warn' ? theme().onPrimary : theme().text" :text="'Warn (' + counts().warn + ')'" />
           </Pressable>
-          <Pressable class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'info' ? theme().primary : theme().button" @click="levelFilter.set('info')">
+          <Pressable testID="filter-info" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'info' }" class="px-[12px] h-[28px] rounded-full items-center justify-center border" :style="levelFilter() === 'info' ? theme().primary : theme().button" @click="levelFilter.set('info')">
             <Text class="text-[12px] font-semibold text-center" :style="levelFilter() === 'info' ? theme().onPrimary : theme().text" :text="'Info'" />
           </Pressable>
         </View>
-        <View class="flex-row items-center gap-[6px] w-[256px] h-[30px] px-[10px] rounded-[8px] border" :style="theme().card">
-          <Icon symbol="magnifyingglass" class="w-[12px] h-[12px]" :style="theme().secondary" />
-          <TextInput class="flex-1 h-[20px] text-[12px]" :bordered="false" placeholder="Search message, channel, host..." :value="searchQuery()" @input="searchQuery.set(readEventText($event))" />
-          <Pressable :if="searchQuery().length > 0" class="w-[16px] h-[16px] rounded-full items-center justify-center" style="background-color: #80808028" @click="searchQuery.set('')">
-            <Icon symbol="xmark" class="w-[8px] h-[8px]" :style="theme().secondary" />
-          </Pressable>
+        <View class="flex-row items-center gap-[8px]">
+          <View :if="hasSearchQuery()" testID="stream-match-count" class="h-[24px] px-[9px] rounded-full border items-center justify-center" :style="theme().matchChip">
+            <Text class="text-[11px] font-mono font-semibold" :style="theme().matchText" :text="filteredLogs().length + ' match' + (filteredLogs().length === 1 ? '' : 'es')" />
+          </View>
+          <View class="flex-row items-center gap-[6px] w-[256px] h-[30px] px-[10px] rounded-[8px] border" :style="theme().field">
+            <Icon symbol="magnifyingglass" class="w-[12px] h-[12px]" :style="theme().secondary" />
+            <TextInput testID="stream-search" accessibilityLabel="Search logs" class="flex-1 h-[20px] text-[12px] font-mono" :style="theme().text" :bordered="false" placeholder="Search message, channel, host..." :value="searchQuery()" @input="searchQuery.set(readEventText($event))" />
+            <Pressable :if="hasSearchQuery()" testID="stream-search-clear" accessibilityRole="button" accessibilityLabel="Clear log search" class="w-[16px] h-[16px] rounded-full items-center justify-center" :style="theme().button" @click="searchQuery.set('')">
+              <Icon symbol="xmark" class="w-[8px] h-[8px]" :style="theme().text" />
+            </Pressable>
+          </View>
         </View>
       </View>
 
@@ -1030,27 +1139,38 @@ onMount(() => {
             <Pressable
               :for="entry in filteredLogs()"
               :key="entry.id"
-              class="flex-row items-center justify-between px-[12px] py-[10px] rounded-[10px]"
-              :style="selectedLog()?.id === entry.id ? 'background-color: #869abc1c' : 'background-color: transparent'"
+              :testID="'log-row-' + entry.id"
+              accessibilityRole="button"
+              :accessibilityLabel="entry.level + ', ' + entry.channel + ', ' + entry.message"
+              :accessibilityState="{ selected: selectedLog()?.id === entry.id }"
+              class="flex-row items-center justify-between px-[12px] py-[10px] rounded-[10px] border"
+              :style="selectedLog()?.id === entry.id ? theme().selectedRow : { backgroundColor: 'transparent', borderColor: 'transparent' }"
               @click="inspectLog(entry)"
             >
               <View class="flex-row items-center gap-[10px] flex-1 min-w-0 pr-[12px]">
-                <View class="w-[8px] h-[8px] rounded-full shrink-0" :style="entry.level === 'error' || entry.level === 'fatal' ? 'background-color: #dc2626' : (entry.level === 'warn' || entry.level === 'warning' ? 'background-color: #d97706' : 'background-color: #059669')" />
+                <View class="w-[8px] h-[8px] rounded-full shrink-0" :style="severityDotStyle(entry.level)" />
                 <View class="flex-col flex-1 min-w-0 gap-[2px]">
-                  <Text class="text-[12px] font-mono font-medium" :style="theme().text" :numberOfLines="1" :text="entry.message" />
-                  <Text class="text-[11px]" :style="theme().secondary" :numberOfLines="1" :text="entry.channel + ' · ' + entry.environment + (entry.host ? (' · ' + entry.host) : '')" />
+                  <Text class="text-[12px] font-mono font-medium" :style="selectedLog()?.id === entry.id ? { color: theme().selectedTextColor } : theme().text" :numberOfLines="1" :text="entry.message" />
+                  <Text class="text-[11px] font-mono" :style="theme().secondary" :numberOfLines="1" :text="entry.channel + ' · ' + entry.environment + (entry.host ? (' · ' + entry.host) : '')" />
                 </View>
               </View>
-              <View class="flex-col items-end shrink-0 gap-[2px]">
-                <Text class="text-[10px] font-bold" :style="theme().text" :text="entry.level.toUpperCase()" />
-                <Text class="text-[10px]" :style="theme().secondary" :text="formatRelativeTime(entry.timestamp)" />
+              <View class="flex-row items-center shrink-0 gap-[8px]">
+                <View :if="hasSearchQuery()" class="px-[6px] py-[2px] rounded-[5px] border" :style="theme().matchChip">
+                  <Text class="text-[9px] font-mono font-bold" :style="theme().matchText" :text="'MATCH'" />
+                </View>
+                <View class="flex-col items-end shrink-0 gap-[2px]">
+                  <View class="px-[7px] py-[1px] rounded-full border" :style="severityChipStyle(entry.level)">
+                    <Text class="text-[10px] font-mono font-bold" :style="severityTextStyle(entry.level)" :text="entry.level.toUpperCase()" />
+                  </View>
+                  <Text class="text-[10px] font-mono" :style="theme().secondary" :text="formatRelativeTime(entry.timestamp)" />
+                </View>
               </View>
             </Pressable>
           </View>
         </ScrollView>
 
         <!-- Right Log Inspector -->
-        <View class="w-[380px] shrink-0 flex-col border-l" :style="theme().card">
+        <View testID="log-inspector-panel" class="w-[380px] shrink-0 flex-col border-l" :style="theme().card">
           <View :if="!selectedLog()" class="flex-1 items-center justify-center p-[24px] gap-[8px]">
             <Icon symbol="doc.plaintext" class="w-[26px] h-[26px]" :style="theme().secondary" />
             <Text class="text-[13px] font-semibold text-center" :style="theme().text" :text="'Select a log line to inspect'" />
@@ -1060,10 +1180,10 @@ onMount(() => {
           <ScrollView :if="selectedLog()" class="flex-1">
             <View class="flex-col gap-[12px] p-[18px]">
               <View class="flex-row items-center justify-between">
-                <View class="h-[22px] px-[9px] rounded-full items-center justify-center" style="background-color: #869abc1e">
-                  <Text class="text-[11px] font-bold text-center" :style="theme().text" :text="selectedLevel()" />
+                <View class="h-[22px] px-[9px] rounded-full border items-center justify-center" :style="severityChipStyle(selectedLog()?.level || 'info')">
+                  <Text class="text-[11px] font-mono font-bold text-center" :style="severityTextStyle(selectedLog()?.level || 'info')" :text="selectedLevel()" />
                 </View>
-                <Pressable accessibilityLabel="Close log details" tooltip="Close log details" @click="selectedLog.set(null)">
+                <Pressable testID="log-inspector-close" accessibilityRole="button" accessibilityLabel="Close log details" tooltip="Close log details" @click="selectedLog.set(null)">
                   <Icon symbol="xmark" class="w-[12px] h-[12px]" :style="theme().secondary" />
                 </Pressable>
               </View>
@@ -1073,26 +1193,26 @@ onMount(() => {
               </View>
 
               <View class="flex-row gap-[8px]">
-                <View class="flex-1 p-[10px] rounded-[10px] border" :style="theme().card">
+                <View class="flex-1 min-w-0 p-[10px] rounded-[10px] border" :style="theme().card">
                   <Text class="text-[10px]" :style="theme().secondary" :text="'CHANNEL'" />
-                  <Text class="text-[12px] font-semibold pt-[2px]" :style="theme().text" :text="selectedChannel()" />
+                  <Text class="text-[12px] font-mono font-semibold pt-[2px]" :style="theme().text" :numberOfLines="1" :text="selectedChannel()" />
                 </View>
-                <View class="flex-1 p-[10px] rounded-[10px] border" :style="theme().card">
+                <View class="flex-1 min-w-0 p-[10px] rounded-[10px] border" :style="theme().card">
                   <Text class="text-[10px]" :style="theme().secondary" :text="'ENVIRONMENT'" />
-                  <Text class="text-[12px] font-semibold pt-[2px]" :style="theme().text" :text="selectedEnv()" />
+                  <Text class="text-[12px] font-mono font-semibold pt-[2px]" :style="theme().text" :numberOfLines="1" :text="selectedEnv()" />
                 </View>
               </View>
 
               <View class="p-[10px] rounded-[10px] border" :style="theme().card">
                 <Text class="text-[10px]" :style="theme().secondary" :text="'HOST & TIMESTAMP'" />
-                <Text class="text-[11px] font-medium pt-[2px]" :style="theme().text" :text="selectedHost() + ' · ' + selectedTimestamp()" />
+                <Text class="text-[11px] font-mono font-medium pt-[2px]" :style="theme().text" :text="selectedHost() + ' · ' + selectedTimestamp()" />
               </View>
 
               <View class="flex-col gap-[6px]">
                 <Text class="text-[11px] font-semibold" :style="theme().secondary" :text="'STRUCTURED CONTEXT'" />
-                <View class="p-[12px] rounded-[10px] border" :style="theme().card">
+                <View class="p-[12px] rounded-[10px] border" :style="{ backgroundColor: theme().terminalBackground, borderColor: theme().strokeSubtle }">
                   <Text :if="detailLoading()" class="text-[12px]" :style="theme().secondary" :text="'Loading context...'" />
-                  <Text :if="!detailLoading() && selectedContext()" class="text-[11px] font-mono" :style="theme().text" :text="selectedContext()" />
+                  <Text :if="!detailLoading() && selectedContext()" testID="log-inspector-json" class="text-[11px] font-mono" :style="theme().text" :text="selectedContext()" />
                   <Text :if="!detailLoading() && !selectedContext()" class="text-[12px]" :style="theme().secondary" :text="'No additional JSON context attached.'" />
                 </View>
               </View>
@@ -1102,20 +1222,20 @@ onMount(() => {
       </View>
     </View>
 
-    <!-- CHANNELS SECTION (Violet Accent) -->
+    <!-- CHANNELS SECTION -->
     <ScrollView :if="activeSection() === 'channels'" class="flex-1">
       <View class="flex-col gap-[16px] p-[24px]">
         <View class="flex-row gap-[16px]">
           <View class="flex-1 flex-col gap-[10px] p-[18px] rounded-[12px] border" :style="theme().card">
             <Text class="text-[14px] font-semibold" :style="theme().text" :text="'Top Channels'" />
             <Text :if="channelBreakdown().length === 0" class="text-[13px]" :style="theme().secondary" :text="'No log channels seen yet.'" />
-            <Pressable :for="row in channelBreakdown()" :key="row.name" class="flex-col gap-[5px] py-[6px]" @click="filterByChannel(row.name)">
+            <Pressable :for="row in channelBreakdown()" :key="row.name" accessibilityRole="button" class="flex-col gap-[5px] py-[6px]" @click="filterByChannel(row.name)">
               <View class="flex-row items-center justify-between">
-                <Text class="text-[13px] font-medium" :style="theme().text" :text="row.name" />
-                <Text class="text-[12px] font-semibold" :style="theme().text" :text="row.total + ' logs (' + row.errors + ' err)'" />
+                <Text class="text-[13px] font-mono font-medium" :style="theme().text" :text="row.name" />
+                <Text class="text-[12px] font-mono font-semibold" :style="theme().text" :text="row.total + ' logs (' + row.errors + ' err)'" />
               </View>
-              <View class="h-[6px] rounded-full overflow-hidden" :style="{ backgroundColor: theme().terminalBackground }">
-                <View class="h-[6px] rounded-full" :style="'background-color: #465b7a; width: ' + row.pct + '%'" />
+              <View class="h-[6px] rounded-full overflow-hidden" :style="theme().track">
+                <View class="h-[6px] rounded-full" :style="{ backgroundColor: theme().accentSolid, width: row.pct + '%' }" />
               </View>
             </Pressable>
           </View>
@@ -1123,13 +1243,13 @@ onMount(() => {
           <View class="flex-1 flex-col gap-[10px] p-[18px] rounded-[12px] border" :style="theme().card">
             <Text class="text-[14px] font-semibold" :style="theme().text" :text="'Environments'" />
             <Text :if="envBreakdown().length === 0" class="text-[13px]" :style="theme().secondary" :text="'No environments seen yet.'" />
-            <Pressable :for="row in envBreakdown()" :key="row.name" class="flex-col gap-[5px] py-[6px]" @click="filterByChannel(row.name)">
+            <Pressable :for="row in envBreakdown()" :key="row.name" accessibilityRole="button" class="flex-col gap-[5px] py-[6px]" @click="filterByChannel(row.name)">
               <View class="flex-row items-center justify-between">
-                <Text class="text-[13px] font-medium" :style="theme().text" :text="row.name" />
-                <Text class="text-[12px] font-semibold" :style="theme().text" :text="row.total + ' logs'" />
+                <Text class="text-[13px] font-mono font-medium" :style="theme().text" :text="row.name" />
+                <Text class="text-[12px] font-mono font-semibold" :style="theme().text" :text="row.total + ' logs'" />
               </View>
-              <View class="h-[6px] rounded-full overflow-hidden" :style="{ backgroundColor: theme().terminalBackground }">
-                <View class="h-[6px] rounded-full" :style="'background-color: #465b7a; width: ' + row.pct + '%'" />
+              <View class="h-[6px] rounded-full overflow-hidden" :style="theme().track">
+                <View class="h-[6px] rounded-full" :style="{ backgroundColor: theme().accentSolid, width: row.pct + '%' }" />
               </View>
             </Pressable>
           </View>
@@ -1137,7 +1257,7 @@ onMount(() => {
       </View>
     </ScrollView>
 
-    <!-- QUOTAS SECTION (Emerald Accent) -->
+    <!-- QUOTAS SECTION -->
     <ScrollView :if="activeSection() === 'quotas'" class="flex-1">
       <View class="flex-col gap-[16px] p-[24px]">
         <!-- Workspace Telemetry Summary Strip -->
@@ -1156,7 +1276,7 @@ onMount(() => {
             <View class="flex-row items-center justify-between">
               <Text class="text-[10px] font-bold tracking-wider" :style="theme().secondary" :text="'SYNC SCHEDULE'" />
               <Pressable @click="openSettings('general')">
-                <Text class="text-[11px] font-semibold" :style="theme().text" :text="'Configure'" />
+                <Text class="text-[11px] font-semibold" :style="theme().link" :text="'Configure'" />
               </Pressable>
             </View>
             <Text class="text-[16px] font-bold" :style="theme().text" :text="refreshIntervalLabel()" />
@@ -1170,17 +1290,17 @@ onMount(() => {
           <View :for="m in usage()" :key="m.label" class="flex-col gap-[6px] py-[8px] border-t" :style="theme().line">
             <View class="flex-row items-center justify-between">
               <Text class="text-[13px] font-semibold" :style="theme().text" :text="m.label" />
-              <Text class="text-[12px] font-semibold" :style="theme().text" :text="m.limit !== null ? (formatCount(m.used) + ' / ' + formatCount(m.limit)) : formatCount(m.used)" />
+              <Text class="text-[12px] font-mono font-semibold" :style="theme().text" :text="m.limit !== null ? (formatCount(m.used) + ' / ' + formatCount(m.limit)) : formatCount(m.used)" />
             </View>
-            <View class="h-[7px] rounded-full overflow-hidden" :style="{ backgroundColor: theme().terminalBackground }">
-              <View class="h-[7px] rounded-full" :style="'background-color: #465b7a; width: ' + (m.limit ? Math.min(100, Math.max(4, Math.round((m.used / m.limit) * 100))) : 20) + '%'" />
+            <View class="h-[7px] rounded-full overflow-hidden" :style="theme().track">
+              <View class="h-[7px] rounded-full" :style="{ backgroundColor: theme().accentSolid, width: (m.limit ? Math.min(100, Math.max(4, Math.round((m.used / m.limit) * 100))) : 20) + '%' }" />
             </View>
           </View>
         </View>
       </View>
     </ScrollView>
 
-    <!-- SETTINGS SECTION (Crimson Rose Accent) -->
+    <!-- SETTINGS FALLBACK SECTION -->
     <ScrollView :if="activeSection() === 'settings'" class="flex-1">
       <View class="flex-col gap-[16px] p-[24px] max-w-[740px]">
         <View class="flex-row items-center justify-between p-[18px] rounded-[12px] border" :style="theme().card">
@@ -1188,9 +1308,9 @@ onMount(() => {
             <Text class="text-[14px] font-semibold" :style="theme().text" :text="'Browser Sign-In'" />
             <Text class="text-[12px]" :style="theme().secondary" :text="'Approve LogHQ Desktop in your browser with one click, no keys to copy.'" />
           </View>
-          <Pressable class="flex-row items-center justify-center gap-[6px] h-[34px] px-[16px] rounded-full" style="background-color: #e11d48" @click="beginConnect()">
-            <Icon symbol="safari.fill" class="w-[13px] h-[13px]" style="color: #ffffff" />
-            <Text class="text-[12px] font-semibold text-center" style="color: #ffffff" :text="connectCode() ? ('Code: ' + connectCode()) : 'Sign In with Browser'" />
+          <Pressable class="flex-row items-center justify-center gap-[6px] h-[34px] px-[16px] rounded-full" :style="theme().primary" @click="beginConnect()">
+            <Icon symbol="safari.fill" class="w-[13px] h-[13px]" :style="theme().onPrimary" />
+            <Text class="text-[12px] font-semibold text-center" :style="theme().onPrimary" :text="connectCode() ? ('Code: ' + connectCode()) : 'Sign In with Browser'" />
           </Pressable>
         </View>
 
@@ -1199,27 +1319,27 @@ onMount(() => {
           <View class="flex-row gap-[12px]">
             <View class="flex-1 flex-col gap-[4px]">
               <Text class="text-[11px] font-medium" :style="theme().secondary" :text="'Host URL'" />
-              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" placeholder="https://loghq.org" :value="formUrl()" @input="formUrl.set(readEventText($event))" />
+              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" :style="theme().field" placeholder="https://loghq.org" :value="formUrl()" @input="formUrl.set(readEventText($event))" />
             </View>
             <View class="flex-1 flex-col gap-[4px]">
               <Text class="text-[11px] font-medium" :style="theme().secondary" :text="'Project Slug'" />
-              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" placeholder="my-app" :value="formProject()" @input="formProject.set(readEventText($event))" />
+              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" :style="theme().field" placeholder="my-app" :value="formProject()" @input="formProject.set(readEventText($event))" />
             </View>
           </View>
           <View class="flex-row gap-[12px]">
             <View class="flex-1 flex-col gap-[4px]">
               <Text class="text-[11px] font-medium" :style="theme().secondary" :text="'Read Key'" />
-              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" placeholder="lhq_read_..." :value="formKey()" @input="formKey.set(readEventText($event))" />
+              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" :style="theme().field" placeholder="lhq_read_..." :value="formKey()" @input="formKey.set(readEventText($event))" />
             </View>
             <View class="flex-1 flex-col gap-[4px]">
               <Text class="text-[11px] font-medium" :style="theme().secondary" :text="'Display Label (optional)'" />
-              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" placeholder="Production Logs" :value="formName()" @input="formName.set(readEventText($event))" />
+              <TextInput class="h-[34px] px-[10px] rounded-[8px] text-[13px]" :style="theme().field" placeholder="Production Logs" :value="formName()" @input="formName.set(readEventText($event))" />
             </View>
           </View>
           <View class="flex-row items-center justify-between pt-[6px]">
             <Text class="text-[12px]" :style="theme().text" :text="formNotice()" />
-            <Pressable class="h-[34px] px-[18px] rounded-full items-center justify-center" style="background-color: #465b7a" @click="saveManualKey()">
-              <Text class="text-[12px] font-semibold" style="color: #ffffff" :text="'Save & Connect'" />
+            <Pressable class="h-[34px] px-[18px] rounded-full items-center justify-center" :style="theme().primary" @click="saveManualKey()">
+              <Text class="text-[12px] font-semibold" :style="theme().onPrimary" :text="'Save & Connect'" />
             </Pressable>
           </View>
         </View>
@@ -1230,18 +1350,18 @@ onMount(() => {
             <View class="flex-col gap-[2px]">
               <View class="flex-row items-center gap-[8px]">
                 <Text class="text-[13px] font-semibold" :style="theme().text" :text="item.name" />
-                <View :if="profile()?.id === item.id" class="px-[7px] py-[2px] rounded-full" style="background-color: #869abc1e">
-                  <Text class="text-[10px] font-bold" :style="theme().text" :text="'ACTIVE'" />
+                <View :if="profile()?.id === item.id" class="px-[7px] py-[2px] rounded-full" :style="theme().tint">
+                  <Text class="text-[10px] font-bold" :style="theme().link" :text="'ACTIVE'" />
                 </View>
               </View>
-              <Text class="text-[11px]" :style="theme().secondary" :text="item.project + ' · ' + maskLogKey(item.readKey)" />
+              <Text class="text-[11px] font-mono" :style="theme().secondary" :text="item.project + ' · ' + maskLogKey(item.readKey)" />
             </View>
             <View class="flex-row gap-[8px]">
               <Pressable :if="profile()?.id !== item.id" class="px-[12px] h-[28px] rounded-[7px] border items-center justify-center" :style="theme().line" @click="chooseProfile(item.id)">
                 <Text class="text-[12px] font-medium" :style="theme().text" :text="'Switch'" />
               </Pressable>
-              <Pressable class="px-[12px] h-[28px] rounded-[7px] items-center justify-center" style="background-color: #869abc18" @click="disconnectProfile(item.id)">
-                <Text class="text-[12px] font-medium" style="color: #dc4545" :text="'Remove'" />
+              <Pressable class="px-[12px] h-[28px] rounded-[7px] border items-center justify-center" :style="theme().dangerChip" @click="disconnectProfile(item.id)">
+                <Text class="text-[12px] font-medium" :style="theme().alert" :text="'Remove'" />
               </Pressable>
             </View>
           </View>
