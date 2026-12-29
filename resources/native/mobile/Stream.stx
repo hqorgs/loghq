@@ -1,16 +1,28 @@
 <script client>
+import type { DesktopScheme } from '@stacksjs/stx/native/desktop'
+import { usePreferredReducedMotion } from '@stacksjs/stx/composables/use-media-query'
+import { useInterval } from '@stacksjs/stx/composables/use-timer'
+import { desktopScheme, navigateMobileTab, onDesktopScheme } from '../desktop-sync'
+import { mobileAppearance, onAppearanceChange, resolveScheme, selectedMobileLook } from '../desktop/appearance'
 import { playLaunch, takeLaunch } from '../launch-intro'
 import type { LogEntry, LogProfile } from '../log-client'
 import {
   activeProfile,
   DEFAULT_LOG_URL,
   fetchLogDashboard,
+  fetchLogDetail,
   formatCount,
   formatRelativeTime,
+  onProfileChange,
   openExternalUrl,
   readEventText,
   triggerHaptic,
 } from '../log-client'
+
+const systemScheme = state<DesktopScheme>(desktopScheme())
+const look = state(selectedMobileLook())
+const activeScheme = derived<DesktopScheme>(() => resolveScheme(look().appearanceMode, systemScheme()))
+const mTheme = derived(() => mobileAppearance(activeScheme() === 'dark', look()[activeScheme()]))
 
 const profile = state<LogProfile | null>(activeProfile())
 const loading = state(false)
@@ -18,10 +30,24 @@ const errorText = state('')
 const fetchedAt = state('')
 const logs = state<LogEntry[]>([])
 const counts = state({ total: 0, error: 0, warn: 0, info: 0 })
-const levelFilter = state<'all' | 'error' | 'warn'>('all')
+const levelFilter = state<'all' | 'error' | 'warn' | 'info'>('all')
 const searchQuery = state('')
+const liveTail = state(false)
+const selectedId = state<string | null>(null)
+const selectedContext = state('')
+const detailLoading = state(false)
+let tailTimer: ReturnType<typeof useInterval> | null = null
 
-const filteredLogs = derived(() => {
+const hasSearch = derived(() => searchQuery().trim().length > 0)
+
+const selectedLog = derived<LogEntry | null>(() => {
+  const id = selectedId()
+  if (!id)
+    return null
+  return logs().find(item => item.id === id) ?? null
+})
+
+const filteredLogs = derived<LogEntry[]>(() => {
   const f = levelFilter()
   const q = searchQuery().trim().toLowerCase()
   return logs().filter((item) => {
@@ -29,18 +55,110 @@ const filteredLogs = derived(() => {
       return false
     if (f === 'warn' && !['warn', 'warning'].includes(item.level))
       return false
-    if (q && !`${item.message} ${item.channel}`.toLowerCase().includes(q))
+    if (f === 'info' && !['info', 'debug', 'trace'].includes(item.level))
+      return false
+    if (q && !`${item.message} ${item.channel} ${item.environment} ${item.host}`.toLowerCase().includes(q))
       return false
     return true
   })
 })
 
+function isErrorLevel(level: string): boolean {
+  const l = String(level || '').toLowerCase()
+  return l === 'error' || l === 'fatal' || l === 'critical'
+}
+
+function isWarnLevel(level: string): boolean {
+  const l = String(level || '').toLowerCase()
+  return l === 'warn' || l === 'warning'
+}
+
+function isDebugLevel(level: string): boolean {
+  const l = String(level || '').toLowerCase()
+  return l === 'debug' || l === 'trace'
+}
+
+function severityDotStyle(level: string): Record<string, unknown> {
+  if (isErrorLevel(level))
+    return mTheme().dotDanger
+  if (isWarnLevel(level))
+    return mTheme().dotWarning
+  if (isDebugLevel(level))
+    return mTheme().dotMuted
+  return mTheme().dotInfo
+}
+
+function severityChipStyle(level: string): Record<string, unknown> {
+  if (isErrorLevel(level))
+    return mTheme().dangerChip
+  if (isWarnLevel(level))
+    return mTheme().warnChip
+  if (isDebugLevel(level))
+    return mTheme().chip
+  return mTheme().infoChip
+}
+
+function severityTextStyle(level: string): Record<string, unknown> {
+  if (isErrorLevel(level))
+    return mTheme().dangerText
+  if (isWarnLevel(level))
+    return mTheme().warnText
+  if (isDebugLevel(level))
+    return mTheme().secondary
+  return mTheme().infoText
+}
+
+function stopTail(): void {
+  if (tailTimer) {
+    tailTimer.pause()
+    tailTimer = null
+  }
+  liveTail.set(false)
+}
+
+function toggleTail(): void {
+  triggerHaptic('selection')
+  if (liveTail()) {
+    stopTail()
+    return
+  }
+  liveTail.set(true)
+  void refresh()
+  tailTimer = useInterval(() => {
+    if (profile() && !loading())
+      void refresh()
+  }, 4000)
+}
+
+async function inspectEntry(entry: LogEntry): Promise<void> {
+  triggerHaptic('selection')
+  selectedId.set(entry.id)
+  selectedContext.set('')
+  const current = profile()
+  if (!current || !entry.id)
+    return
+  detailLoading.set(true)
+  try {
+    const detail = await fetchLogDetail(current, entry.id)
+    selectedContext.set(detail.contextJson)
+  }
+  catch {
+    selectedContext.set('')
+  }
+  finally {
+    detailLoading.set(false)
+  }
+}
+
 async function refresh(): Promise<void> {
   triggerHaptic('selection')
   const current = activeProfile()
   profile.set(current)
-  if (!current)
+  if (!current) {
+    logs.set([])
+    selectedId.set(null)
     return
+  }
   loading.set(true)
   errorText.set('')
   try {
@@ -59,7 +177,7 @@ async function refresh(): Promise<void> {
   }
 }
 
-const launchPhase = state(takeLaunch() ? 'start' : 'done')
+const launchPhase = state(takeLaunch() && !usePreferredReducedMotion().matches ? 'start' : 'done')
 onMount(() => {
   if (launchPhase() !== 'done')
     return playLaunch(phase => launchPhase.set(phase))
@@ -68,100 +186,272 @@ onMount(() => {
 onMount(() => {
   if (profile())
     void refresh()
+  const stopScheme = onDesktopScheme(next => systemScheme.set(next))
+  const stopAppearance = onAppearanceChange(() => look.set(selectedMobileLook()))
+  const stopProfile = onProfileChange(() => {
+    const next = activeProfile()
+    const changed = next?.id !== profile()?.id
+    profile.set(next)
+    if (changed) {
+      selectedId.set(null)
+      selectedContext.set('')
+      void refresh()
+    }
+  })
+  return () => {
+    stopTail()
+    stopScheme()
+    stopAppearance()
+    stopProfile()
+  }
 })
 </script>
 
-<View class="flex-1">
-<scroll-view class="flex-1 bg-[#f8f7f3] dark:bg-[#131a27]">
-  <view class="px-4 pt-5 pb-5 bg-gradient-to-br from-[#394965] via-[#26344a] to-[#141c2b]">
-    <view class="flex-row items-center justify-between">
-      <view>
-        <text class="font-bold text-2xl text-white">LogHQ</text>
-        <text class="text-xs text-white/80" :text="fetchedAt() ? ('Updated ' + fetchedAt()) : (profile()?.project || 'Structured live log stream')"></text>
+<View testID="mobile-stream-root" class="flex-1" :style="mTheme().canvas">
+  <scroll-view class="flex-1" :style="mTheme().canvas" :refreshing="loading()" @refresh="refresh">
+    <view class="pb-4 pt-4 px-4 border-b" :style="mTheme().header">
+      <view class="flex-row items-center justify-between gap-3">
+        <view class="flex-1 min-w-0">
+          <text class="font-bold text-2xl" :style="mTheme().text" :numberOfLines="1">LogHQ</text>
+          <text class="mt-0.5 text-xs" :style="mTheme().secondary" :numberOfLines="1" :text="fetchedAt() ? ('Updated ' + fetchedAt()) : (profile()?.project || 'Structured live log stream')"></text>
+        </view>
+        <view class="flex-row items-center gap-2 shrink-0">
+          @if(profile())
+            <a
+              testID="mobile-stream-tail"
+              accessibilityRole="button"
+              accessibilityLabel="Toggle live tail"
+              :accessibilityState="{ selected: liveTail() }"
+              class="items-center justify-center min-h-[44px] px-3.5 border rounded-xl"
+              :style="liveTail() ? mTheme().chipActive : mTheme().chip"
+              @click="toggleTail"
+            >
+              <text class="font-semibold text-xs" :style="liveTail() ? mTheme().onPrimary : mTheme().text" :text="liveTail() ? 'Tail On' : 'Tail'"></text>
+            </a>
+          @endif
+          <a
+            testID="mobile-stream-refresh"
+            accessibilityRole="button"
+            accessibilityLabel="Refresh log stream"
+            class="items-center justify-center min-h-[44px] px-4 rounded-xl"
+            :style="mTheme().primaryBtn"
+            @click="refresh"
+          >
+            <text class="font-semibold text-xs" :style="mTheme().onPrimary" :text="loading() ? 'Syncing...' : 'Refresh'"></text>
+          </a>
+        </view>
       </view>
-      <a class="px-3.5 py-2 bg-white/20 rounded-full" @click="refresh">
-        <text class="font-semibold text-xs text-white" :text="loading() ? 'Syncing...' : 'Refresh'"></text>
-      </a>
+
+      @if(profile() && !selectedLog())
+        <view class="flex-row gap-2.5 mt-4">
+          <view class="flex-1 p-3 border rounded-xl" :style="mTheme().surface">
+            <text class="text-xs" :style="mTheme().secondary">Errors</text>
+            <text class="mt-1 font-mono font-bold text-xl" :style="counts().error > 0 ? mTheme().dangerText : mTheme().text" :text="formatCount(counts().error)"></text>
+          </view>
+          <view class="flex-1 p-3 border rounded-xl" :style="mTheme().surface">
+            <text class="text-xs" :style="mTheme().secondary">Warnings</text>
+            <text class="mt-1 font-mono font-bold text-xl" :style="counts().warn > 0 ? mTheme().warnText : mTheme().text" :text="formatCount(counts().warn)"></text>
+          </view>
+          <view class="flex-1 p-3 border rounded-xl" :style="mTheme().surface">
+            <text class="text-xs" :style="mTheme().secondary">Total</text>
+            <text class="mt-1 font-mono font-bold text-xl" :style="mTheme().text" :text="formatCount(counts().total)"></text>
+          </view>
+        </view>
+      @endif
     </view>
 
-    @if(profile())
-      <view class="flex-row gap-2.5 mt-4">
-        <view class="flex-1 p-3.5 bg-white/15 rounded-2xl">
-          <text class="text-xs text-white/75">Errors</text>
-          <text class="mt-1 font-bold text-2xl text-white" :text="formatCount(counts().error)"></text>
+    <view class="gap-3 pb-8 pt-4 px-4">
+      @if(errorText())
+        <view class="p-3.5 border rounded-xl" :style="mTheme().dangerChip">
+          <text class="text-xs" :style="mTheme().dangerText" :text="errorText()"></text>
         </view>
-        <view class="flex-1 p-3.5 bg-white/15 rounded-2xl">
-          <text class="text-xs text-white/75">Warnings</text>
-          <text class="mt-1 font-bold text-2xl text-white" :text="formatCount(counts().warn)"></text>
-        </view>
-        <view class="flex-1 p-3.5 bg-white/15 rounded-2xl">
-          <text class="text-xs text-white/75">Total</text>
-          <text class="mt-1 font-bold text-2xl text-white" :text="formatCount(counts().total)"></text>
-        </view>
-      </view>
-    @endif
-  </view>
+      @endif
 
-  <view class="px-4 pt-4 pb-6">
-    @if(errorText())
-      <view class="mb-3 p-3.5 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-2xl">
-        <text class="text-xs text-red-700 dark:text-red-200" :text="errorText()"></text>
-      </view>
-    @endif
-
-    @if(!profile())
-      <view class="p-5 bg-white dark:bg-[#1d2636] rounded-2xl gap-2.5">
-        <text class="font-semibold text-base text-neutral-900 dark:text-white">Connect LogHQ</text>
-        <text class="text-sm text-[#58657a] dark:text-[#b3bed0]">Open Settings to sign in via browser or paste a project slug and read key.</text>
-        <a class="mt-2 items-center py-3 bg-[#394965] rounded-xl" @click="openExternalUrl(DEFAULT_LOG_URL)">
-          <text class="font-semibold text-sm text-white">Open loghq.org</text>
-        </a>
-      </view>
-    @else
-      <view class="flex-row gap-2 mb-3">
-        <a class="px-3.5 py-2 rounded-full" :class="levelFilter() === 'all' ? 'bg-[#394965]' : 'bg-white dark:bg-[#1d2636]'" @click="levelFilter.set('all')">
-          <text class="text-xs font-semibold" :class="levelFilter() === 'all' ? 'text-white' : 'text-neutral-700 dark:text-neutral-200'">All</text>
-        </a>
-        <a class="px-3.5 py-2 rounded-full" :class="levelFilter() === 'error' ? 'bg-[#394965]' : 'bg-white dark:bg-[#1d2636]'" @click="levelFilter.set('error')">
-          <text class="text-xs font-semibold" :class="levelFilter() === 'error' ? 'text-white' : 'text-neutral-700 dark:text-neutral-200'">Error</text>
-        </a>
-        <a class="px-3.5 py-2 rounded-full" :class="levelFilter() === 'warn' ? 'bg-[#394965]' : 'bg-white dark:bg-[#1d2636]'" @click="levelFilter.set('warn')">
-          <text class="text-xs font-semibold" :class="levelFilter() === 'warn' ? 'text-white' : 'text-neutral-700 dark:text-neutral-200'">Warn</text>
-        </a>
-      </view>
-
-      <text-input class="mb-3 px-3.5 py-2.5 text-sm text-neutral-900 dark:text-neutral-100 bg-white dark:bg-[#1d2636] rounded-xl" placeholder="Filter logs..." :value="searchQuery()" @change="searchQuery.set(readEventText($event))"></text-input>
-
-      <view class="bg-white dark:bg-[#1d2636] rounded-2xl overflow-hidden">
-        @if(filteredLogs().length === 0)
-          <view class="p-4">
-            <text class="text-sm text-[#58657a] dark:text-[#b3bed0]">No matching logs.</text>
+      @if(!profile())
+        <view class="gap-3 p-5 border rounded-2xl" :style="mTheme().card">
+          <text class="font-semibold text-base" :style="mTheme().text">Connect LogHQ</text>
+          <text class="text-sm" :style="mTheme().secondary">Open Settings to sign in via browser or paste a project slug and read key.</text>
+          <view class="flex-row gap-2 mt-1">
+            <a
+              testID="mobile-open-settings"
+              accessibilityRole="button"
+              accessibilityLabel="Open Settings"
+              class="flex-1 items-center justify-center min-h-[44px] px-4 rounded-xl"
+              :style="mTheme().primaryBtn"
+              @click="navigateMobileTab('/settings')"
+            >
+              <text class="font-semibold text-sm" :style="mTheme().onPrimary">Open Settings</text>
+            </a>
+            <a
+              accessibilityRole="button"
+              accessibilityLabel="Open loghq.org in browser"
+              class="items-center justify-center min-h-[44px] px-4 border rounded-xl"
+              :style="mTheme().chip"
+              @click="openExternalUrl(DEFAULT_LOG_URL)"
+            >
+              <text class="font-medium text-xs" :style="mTheme().text">Web</text>
+            </a>
           </view>
-        @else
-          @foreach(filteredLogs() as entry)
-            <view class="px-4 py-3 border-b border-neutral-100 dark:border-neutral-800 flex-row items-center justify-between">
-              <view class="flex-1 pr-3">
-                <text class="font-medium text-sm text-neutral-900 dark:text-white" :text="entry.message"></text>
-                <text class="text-xs text-[#58657a] dark:text-[#b3bed0]" :text="entry.channel + ' · ' + formatRelativeTime(entry.timestamp)"></text>
+        </view>
+      @endif
+
+      @if(profile() && selectedLog())
+        <view testID="mobile-log-detail" class="gap-3">
+          <a
+            testID="mobile-log-back"
+            accessibilityRole="button"
+            accessibilityLabel="Back to live stream"
+            class="flex-row gap-2 items-center self-start px-3.5 min-h-[44px] border rounded-xl"
+            :style="mTheme().chip"
+            @click="selectedId.set(null); selectedContext.set('')"
+          >
+            <text class="font-semibold text-xs" :style="mTheme().text">Back to Stream</text>
+          </a>
+
+          <view class="gap-3 p-4 border rounded-2xl" :style="mTheme().card">
+            <view class="flex-row items-center justify-between gap-2">
+              <view class="px-2.5 py-1 border rounded-full" :style="severityChipStyle(selectedLog()?.level || 'info')">
+                <text class="font-mono font-bold text-xs uppercase" :style="severityTextStyle(selectedLog()?.level || 'info')" :text="(selectedLog()?.level || 'info').toUpperCase()"></text>
               </view>
-              <text class="text-xs font-bold text-[#394965] dark:text-[#f4dfbc]" :text="entry.level.toUpperCase()"></text>
+              <text class="font-mono text-xs" :style="mTheme().secondary" :text="formatRelativeTime(selectedLog()?.timestamp)"></text>
             </view>
-          @endforeach
-        @endif
-      </view>
-    @endif
-  </view>
-</scroll-view>
+
+            <view class="p-3 border rounded-xl" :style="mTheme().surface">
+              <text class="font-mono text-xs" :style="mTheme().text" :text="selectedLog()?.message || ''"></text>
+            </view>
+
+            <view class="flex-row gap-2.5">
+              <view class="flex-1 min-w-0 p-3 border rounded-xl" :style="mTheme().surface">
+                <text class="text-[11px]" :style="mTheme().secondary">Channel</text>
+                <text class="mt-1 font-mono font-semibold text-xs" :style="mTheme().text" :numberOfLines="1" :text="selectedLog()?.channel || 'app'"></text>
+              </view>
+              <view class="flex-1 min-w-0 p-3 border rounded-xl" :style="mTheme().surface">
+                <text class="text-[11px]" :style="mTheme().secondary">Environment</text>
+                <text class="mt-1 font-mono font-semibold text-xs" :style="mTheme().text" :numberOfLines="1" :text="selectedLog()?.environment || 'production'"></text>
+              </view>
+            </view>
+
+            @if(selectedLog()?.host)
+              <view class="p-3 border rounded-xl" :style="mTheme().surface">
+                <text class="text-[11px]" :style="mTheme().secondary">Host</text>
+                <text class="mt-1 font-mono text-xs" :style="mTheme().text" :text="selectedLog()?.host || ''"></text>
+              </view>
+            @endif
+
+            <view class="gap-1.5">
+              <text class="px-0.5 font-medium text-xs tracking-wide uppercase" :style="mTheme().secondary">Structured Context</text>
+              <view class="p-3 border rounded-xl" :style="mTheme().surface">
+                <text
+                  testID="mobile-log-context"
+                  class="font-mono text-xs"
+                  :style="selectedContext() ? mTheme().text : mTheme().secondary"
+                  :text="detailLoading() ? 'Loading JSON context...' : (selectedContext() || 'No additional JSON context attached.')"
+                ></text>
+              </view>
+            </view>
+
+            <a
+              accessibilityRole="button"
+              accessibilityLabel="Open LogHQ web dashboard"
+              class="items-center justify-center min-h-[44px] mt-1 px-4 rounded-xl"
+              :style="mTheme().primaryBtn"
+              @click="openExternalUrl((profile()?.url || DEFAULT_LOG_URL) + '/dashboard')"
+            >
+              <text class="font-semibold text-sm" :style="mTheme().onPrimary">Open Web Dashboard</text>
+            </a>
+          </view>
+        </view>
+      @endif
+
+      @if(profile() && !selectedLog())
+        <view class="gap-3">
+          <view class="flex-row gap-2 items-center">
+            <text-input
+              testID="mobile-stream-search"
+              accessibilityLabel="Search logs, channels, or hosts"
+              class="flex-1 h-[44px] px-3.5 font-mono text-sm border rounded-xl"
+              :style="mTheme().field"
+              placeholder="Search message, channel, host..."
+              :value="searchQuery()"
+              @input="searchQuery.set(readEventText($event))"
+            ></text-input>
+            @if(hasSearch())
+              <a
+                testID="mobile-stream-search-clear"
+                accessibilityRole="button"
+                accessibilityLabel="Clear log search"
+                class="items-center justify-center min-h-[44px] px-3.5 border rounded-xl"
+                :style="mTheme().chip"
+                @click="searchQuery.set('')"
+              >
+                <text class="font-medium text-xs" :style="mTheme().text">Clear</text>
+              </a>
+            @endif
+          </view>
+
+          <view class="flex-row flex-wrap items-center gap-2">
+            <a testID="mobile-filter-all" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'all' }" class="items-center justify-center min-h-[38px] px-3.5 border rounded-full" :style="levelFilter() === 'all' ? mTheme().chipActive : mTheme().chip" @click="levelFilter.set('all')">
+              <text class="font-semibold text-xs" :style="levelFilter() === 'all' ? mTheme().onPrimary : mTheme().text" :text="'All (' + counts().total + ')'"></text>
+            </a>
+            <a testID="mobile-filter-error" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'error' }" class="items-center justify-center min-h-[38px] px-3.5 border rounded-full" :style="levelFilter() === 'error' ? mTheme().chipActive : mTheme().chip" @click="levelFilter.set('error')">
+              <text class="font-semibold text-xs" :style="levelFilter() === 'error' ? mTheme().onPrimary : mTheme().text" :text="'Error (' + counts().error + ')'"></text>
+            </a>
+            <a testID="mobile-filter-warn" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'warn' }" class="items-center justify-center min-h-[38px] px-3.5 border rounded-full" :style="levelFilter() === 'warn' ? mTheme().chipActive : mTheme().chip" @click="levelFilter.set('warn')">
+              <text class="font-semibold text-xs" :style="levelFilter() === 'warn' ? mTheme().onPrimary : mTheme().text" :text="'Warn (' + counts().warn + ')'"></text>
+            </a>
+            <a testID="mobile-filter-info" accessibilityRole="button" :accessibilityState="{ selected: levelFilter() === 'info' }" class="items-center justify-center min-h-[38px] px-3.5 border rounded-full" :style="levelFilter() === 'info' ? mTheme().chipActive : mTheme().chip" @click="levelFilter.set('info')">
+              <text class="font-semibold text-xs" :style="levelFilter() === 'info' ? mTheme().onPrimary : mTheme().text">Info</text>
+            </a>
+            @if(hasSearch())
+              <view testID="mobile-stream-match-count" class="px-2.5 py-1 border rounded-full" :style="mTheme().matchChip">
+                <text class="font-mono font-bold text-xs" :style="mTheme().matchText" :text="filteredLogs().length + ' match' + (filteredLogs().length === 1 ? '' : 'es')"></text>
+              </view>
+            @endif
+          </view>
+
+          <text class="px-1 font-medium text-xs tracking-wide uppercase" :style="mTheme().secondary">Live Stream</text>
+          <view class="overflow-hidden border rounded-2xl" :style="mTheme().card">
+            @if(filteredLogs().length === 0)
+              <view class="p-4">
+                <text class="text-sm" :style="mTheme().secondary" :text="logs().length === 0 ? 'No log entries recorded yet.' : 'No logs match your filter.'"></text>
+              </view>
+            @endif
+            @foreach(filteredLogs() as entry)
+              <a
+                :testID="'mobile-log-row-' + entry.id"
+                accessibilityRole="button"
+                :accessibilityLabel="entry.level + ', ' + entry.channel + ', ' + entry.message"
+                class="flex-row items-center justify-between min-h-[56px] px-4 py-3 border-b"
+                :style="mTheme().line"
+                @click="inspectEntry(entry)"
+              >
+                <view class="flex-row items-center gap-3 flex-1 min-w-0 pr-3">
+                  <view class="h-2.5 w-2.5 rounded-full shrink-0" :style="severityDotStyle(entry.level)"></view>
+                  <view class="flex-1 min-w-0">
+                    <text class="font-mono font-medium text-xs" :style="mTheme().text" :numberOfLines="1" :text="entry.message"></text>
+                    <text class="mt-0.5 font-mono text-[11px]" :style="mTheme().secondary" :numberOfLines="1" :text="entry.channel + ' · ' + entry.environment + ' · ' + formatRelativeTime(entry.timestamp)"></text>
+                  </view>
+                </view>
+                <view class="px-2.5 py-1 border rounded-full shrink-0" :style="severityChipStyle(entry.level)">
+                  <text class="font-mono font-bold text-[11px]" :style="severityTextStyle(entry.level)" :text="entry.level.toUpperCase()"></text>
+                </view>
+              </a>
+            @endforeach
+          </view>
+        </view>
+      @endif
+    </view>
+  </scroll-view>
   <View
     :if="launchPhase() !== 'done'"
     testID="launch-intro"
     :accessibilityHidden="true"
-    class="absolute inset-0 items-center justify-center bg-[#f8f7f3] dark:bg-[#131a27]"
-    :style="launchPhase() === 'fade' ? 'opacity: 0' : 'opacity: 1'"
+    class="absolute inset-0 items-center justify-center"
+    :style="{ backgroundColor: mTheme().backgroundHex, opacity: launchPhase() === 'fade' ? 0 : 1 }"
   >
     <View class="flex-row items-center" :style="launchPhase() === 'start' ? 'opacity: 0.45' : 'opacity: 1'">
-      <Text class="font-bold text-[#151921] text-[39px] tracking-[-1.3px] dark:text-[#f7f8fb]" :text="'Log'"></Text>
-      <Text class="font-bold text-[#495e80] text-[39px] tracking-[-1.3px] dark:text-[#afc9ef]" :text="'HQ'"></Text>
+      <Text class="font-bold text-[39px] tracking-[-1.3px]" :style="mTheme().text" :text="'Log'"></Text>
+      <Text class="font-bold text-[39px] tracking-[-1.3px]" :style="mTheme().accentText" :text="'HQ'"></Text>
     </View>
   </View>
 </View>
