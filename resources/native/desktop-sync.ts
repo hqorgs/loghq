@@ -353,6 +353,10 @@ export async function copyToClipboard(text: string): Promise<boolean> {
       await clip.writeText(value)
       return true
     }
+    if (typeof clip?.write === 'function') {
+      await clip.write(value)
+      return true
+    }
     if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
       await navigator.clipboard.writeText(value)
       return true
@@ -474,6 +478,12 @@ export function desktopScheme(): 'light' | 'dark' {
   }
   catch {}
   try {
+    const raw = craftHandle()?.appearance?.colorScheme?.()
+    if (raw === 'light' || raw === 'dark')
+      return raw
+  }
+  catch {}
+  try {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function')
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   }
@@ -482,6 +492,7 @@ export function desktopScheme(): 'light' | 'dark' {
 }
 
 export function onDesktopScheme(handler: (scheme: 'light' | 'dark') => void): () => void {
+  const stops: Array<() => void> = []
   try {
     const register = craftHandle()?.desktop?.onAppearanceChange
     if (typeof register === 'function') {
@@ -490,11 +501,80 @@ export function onDesktopScheme(handler: (scheme: 'light' | 'dark') => void): ()
           handler(next)
       })
       if (typeof stop === 'function')
-        return stop
+        stops.push(stop)
     }
   }
   catch {}
-  return () => {}
+  try {
+    const register = craftHandle()?.appearance?.onChange
+    if (typeof register === 'function') {
+      const stop = register((next: unknown) => {
+        const value = (next && typeof next === 'object' && 'colorScheme' in next)
+          ? (next as { colorScheme?: unknown }).colorScheme
+          : next
+        if (value === 'light' || value === 'dark')
+          handler(value)
+      })
+      if (typeof stop === 'function')
+        stops.push(stop)
+    }
+  }
+  catch {}
+  return () => {
+    for (const stop of stops) {
+      try {
+        stop()
+      }
+      catch {}
+    }
+  }
+}
+
+export function getNativeAppearance(): 'system' | 'light' | 'dark' | null {
+  try {
+    const raw = craftHandle()?.desktop?.appearance?.get?.()
+    if (raw === 'system' || raw === 'light' || raw === 'dark')
+      return raw
+  }
+  catch {}
+  try {
+    const raw = craftHandle()?.appearance?.get?.()
+    if (raw === 'system' || raw === 'light' || raw === 'dark')
+      return raw
+  }
+  catch {}
+  return null
+}
+
+export function setNativeAppearance(mode: 'system' | 'light' | 'dark'): void {
+  try {
+    const setDesktop = craftHandle()?.desktop?.appearance?.set
+    if (typeof setDesktop === 'function')
+      void setDesktop(mode)
+  }
+  catch {}
+  try {
+    const setApp = craftHandle()?.appearance?.set
+    if (typeof setApp === 'function')
+      void setApp(mode)
+  }
+  catch {}
+}
+
+export function navigateMobileTab(path: string): boolean {
+  try {
+    const nav = craftHandle()?.navigation
+    if (typeof nav?.selectTab === 'function') {
+      void nav.selectTab(path)
+      return true
+    }
+    if (typeof nav?.navigate === 'function') {
+      void nav.navigate(path)
+      return true
+    }
+  }
+  catch {}
+  return false
 }
 
 export function onDesktopCommandKey(handler: (held: boolean) => void): () => void {

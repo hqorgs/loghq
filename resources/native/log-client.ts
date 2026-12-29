@@ -98,8 +98,25 @@ export function loadProfiles(): StoredProfiles {
   }
 }
 
+const profileListeners = new Set<() => void>()
+
+function emitProfileChange(): void {
+  for (const listener of profileListeners) {
+    try {
+      listener()
+    }
+    catch {}
+  }
+}
+
+export function onProfileChange(listener: () => void): () => void {
+  profileListeners.add(listener)
+  return () => profileListeners.delete(listener)
+}
+
 export function saveProfiles(store: StoredProfiles): void {
   writeRawStorage(STORAGE_KEY, JSON.stringify(store))
+  emitProfileChange()
 }
 
 export function activeProfile(): LogProfile | null {
@@ -251,17 +268,21 @@ export function triggerHaptic(kind: 'selection' | 'success' | 'error' = 'selecti
 
 export function openExternalUrl(url: string): void {
   try {
+    const parsed = new URL(String(url ?? '').trim())
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')
+      return
+    const safeUrl = parsed.toString()
     const craft = craftHandle()
     if (craft?.browser?.open) {
-      craft.browser.open(url)
+      craft.browser.open(safeUrl)
       return
     }
     if (craft?.shell?.openExternal) {
-      craft.shell.openExternal(url)
+      craft.shell.openExternal(safeUrl)
       return
     }
     if (typeof window !== 'undefined' && window.open)
-      window.open(url, '_blank')
+      window.open(safeUrl, '_blank', 'noopener,noreferrer')
   }
   catch {}
 }
