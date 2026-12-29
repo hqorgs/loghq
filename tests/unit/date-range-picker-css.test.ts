@@ -50,8 +50,8 @@ describe('date range picker CSS reaches the generated sheet', () => {
     expect(merged.includePreflight).toBe(true)
     // The picker, the design tokens, the syntax-highlighting colours, the app
     // chrome, the dashboard layout, marketing, select caret, error shell,
-    // desktop views, and local fonts.
-    expect(appPreflights.length).toBe(10)
+    // desktop views, local fonts, and the homepage bento.
+    expect(appPreflights.length).toBe(11)
     expect(picker).toBeDefined()
     // Plus the engine's own reset, which is a preflight too.
     expect(merged.config.preflights.length).toBeGreaterThan(appPreflights.length)

@@ -2,35 +2,6 @@
 
 <script server>
 import { authCookieName } from '@stacksjs/auth/cookie'
-const snippet = `// config/logging.php
-'channels' => [
-  'loghq' => ['driver' => 'loghq'],
-  'stack' => ['channels' => ['single', 'loghq']],
-]
-
-// then log as you already do
-Log::info('order placed', ['order_id' => 42])
-Log::warning('inventory low', ['sku' => 'ABC-1'])
-
-// every line streams to loghq: searchable, filterable, live`
-
-const featureCells = [
-  { slug: 'capture', icon: 'i-hugeicons-activity-01', cls: 'cell feature', title: 'Every level, captured', body: 'One log channel ships debug through emergency: all eight severities, with their structured context.' },
-  { slug: 'grouping', icon: 'i-hugeicons-filter', cls: 'cell', title: 'Filter by severity', body: 'Set a minimum level to see warnings, errors, and more severe events.' },
-  { slug: 'releases', icon: 'i-hugeicons-layers-01', cls: 'cell tint', title: 'Releases and environments', body: 'Tag entries with a build and environment to see where each message came from.' },
-  { slug: 'stack-traces', icon: 'i-hugeicons-source-code', cls: 'cell', title: 'Structured context', body: 'Expand a log entry to inspect IDs, timings, and payloads in formatted JSON.' },
-  { slug: 'alerts', icon: 'i-hugeicons-search-01', cls: 'cell tint', title: 'Search log messages', body: 'Find a word or phrase in log messages, then narrow the results by level and time.' },
-  { slug: 'self-host', icon: 'i-hugeicons-server-stack-01', cls: 'cell', title: 'Self-hosting', body: 'Run LogHQ on your own infrastructure with a Postgres database you manage.' },
-]
-
-// No hand-carried ordinal. The loop already knows which iteration it is on, and
-// a `num` field in the data is a second source of truth that silently goes
-// wrong the moment a step is inserted or reordered.
-const steps = [
-  { verb: 'Install', body: 'Add the LogHQ channel to your app. One line in your logging config wires up the stream.' },
-  { verb: 'Log', body: 'Keep logging exactly as you do today. Every Log call is shipped to LogHQ in the background.' },
-  { verb: 'Stream', body: 'Watch lines land live, filter by level and time, search messages, and inspect structured context.' },
-]
 
 useSeoMeta({
   ogImage: 'https://loghq.org/og.png',
@@ -41,180 +12,323 @@ useSeoMeta({
 })
 useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/' }] })
 
-// Auth-aware CTAs, decided on the server for the same reason as SiteNav and
-// SiteFooter: a client-evaluated branch is cloaked until hydration. The hero CTA
-// is the page's primary call to action, so it is the last thing that should wait
-// for JS or be invisible to a crawler.
-//
-// This also settles ch.9.1. Both CTAs were plain `<a href>` carrying a `:href`
-// binding, which is a same-origin navigation done as a full document load. They
-// are `<StxLink>` now — one branch, one destination, no binding to override it.
+// Auth-aware CTAs, decided on the server like SiteNav and SiteFooter: a
+// client-evaluated branch is cloaked until hydration, and the hero CTA is the
+// last thing that should wait for JS or be invisible to a crawler.
 const pageAuthed = typeof cookies !== 'undefined' && !!cookies[authCookieName()]
-// Highlighted on the server (app/Support/highlight.ts), so the page ships no highlighter.
+
+// Everything below is computed here, so the page ships finished markup and no
+// client script: the hero timeline, the tabs, the accordion and the FAQ are
+// HTML inputs and CSS (app/Support/home/styles.ts). The one script, the nav
+// observer, is printed as text at the end (app/Support/home/nav.ts).
+const scene = await import('../../app/Support/home/scene')
+const { highlightCli } = await import('../../app/Support/home/highlight')
+const { homeNavScript } = await import('../../app/Support/home/nav')
 const { highlightCode } = await import('../../app/Support/highlight')
-const snippetHtml = await highlightCode(snippet, 'php')
-</script>
 
-<script client>
+const serverRows = scene.heroServerRows()
+const tailRows = scene.heroTailRows()
+const filterRows = scene.heroFilterRows()
+const phoneFilter = { ...scene.phoneFilter, html: scene.heroFilterQueryHtml(scene.phoneFilter.query), cls: scene.delayClass(scene.phoneFilter.delayMs) }
+const phoneAlert = { ...scene.phoneAlert, cls: scene.delayClass(scene.phoneAlert.delayMs) }
+const phoneRetention = { ...scene.phoneRetention, cls: scene.delayClass(scene.phoneRetention.delayMs) }
+const installHtml = highlightCli(scene.installCommand)
+const heroPlatforms = scene.heroPlatforms
 
-// Launch-updates capture. The form posts on its own with scripting off (it
-// carries action and method); this upgrades it to an inline reply so the
-// visitor is not dropped on a JSON body.
-const email = state('')
-const status = state('')
-const failed = state(false)
+const ingestRows = await Promise.all(scene.ingestTabs.map(async (tab, i) => ({
+  ...tab,
+  first: i === 0,
+  inputId: `ingest-${tab.id}`,
+  html: await highlightCode(tab.code, tab.language),
+})))
 
-// The framework's own signup action: rate limited, CSRF-skipped, and it owns the
-// Subscriber model including the unsubscribe token the footer link needs. A
-// hand-rolled endpoint beside it would be a second writer to the same table with
-// none of that.
-//
-// This form still posts on its own with scripting off — it carries action and
-// method — and useMutation only changes the enhanced path.
-const subscribeMutation = useMutation('/api/email/subscribe', {
-  onError(err: { data?: { message?: string } }) {
-    failed.set(true)
-    // The address is not lost to the visitor: the field keeps its value, so a
-    // retry is one click and not a retype.
-    status.set(err.data?.message || 'That did not send. Please try again in a moment.')
-  },
-  onSuccess() {
-    status.set('You are on the list. We will be in touch when LogHQ is ready.')
-    email.set('')
-  },
-})
+const flowRows = scene.flowStepRows().map((step, i) => ({
+  ...step,
+  first: i === 0,
+  inputId: `flow-${step.id}`,
+  num: String(i + 1).padStart(2, '0'),
+  lines: step.outputHtml.map((html, j) => ({ html, cls: `dl-${j * 2 + 1}` })),
+}))
 
-async function subscribe() {
-  if (subscribeMutation.loading())
-    return
-  status.set('')
-  failed.set(false)
-  await subscribeMutation.mutate({ email: email(), source: 'marketing-home' }).catch(() => {})
+const corePillars = scene.corePillars
+const ctaNote = scene.ctaNote
+const faqRows = scene.faqs.map((faq, i) => ({ ...faq, first: i === 0 }))
+
+const softwareApplication = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  'name': 'LogHQ',
+  'applicationCategory': 'DeveloperApplication',
+  'operatingSystem': 'Cross-platform',
+  'url': 'https://loghq.org/',
+  'description': 'Stream, search, and filter your application logs in a fast, live UI instead of tailing a file.',
+  'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
+}
+const faqPage = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': scene.faqs.map(faq => ({
+    '@type': 'Question',
+    'name': faq.question,
+    'acceptedAnswer': { '@type': 'Answer', 'text': faq.answer },
+  })),
 }
 </script>
 
-
 @section('content')
-<section class="moon-hero" aria-labelledby="loghq-title">
-  <picture class="moon-landscape" aria-hidden="true">
-    <source media="(max-width: 980px)" srcset="/moon-haze-small.webp">
-    <img src="/moon-haze.webp" width="2160" height="900" alt="" fetchpriority="high">
-  </picture>
-  <div class="shell">
-    <div class="moon-copy">
-      <h1 id="loghq-title" class="moon-title">Your logs, finally worth reading.</h1>
-      <p class="moon-sub">Stream your application logs in real time. Filter by severity, search messages, and inspect the context behind every event.</p>
-      <div class="hero-actions">
-        @if (pageAuthed)
-          <StxLink class="btn primary" to="/dashboard">Go to dashboard</StxLink>
-        @else
-          <StxLink class="btn primary" to="/register">
-            Get started
-            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
-          </StxLink>
-        @endif
-        <a class="btn ghost" href="https://github.com/hqorgs/loghq">View source</a>
+@structuredData(softwareApplication)
+@structuredData(faqPage)
+
+<div class="home-bento">
+  <section class="home-hero" aria-labelledby="loghq-title">
+    <input type="checkbox" id="hero-pause" class="sr-only hero-pause-input">
+
+    <div class="hero-pitch pane">
+      <img class="hero-mark" src="/brand-mark.svg" width="52" height="52" alt="LogHQ">
+      <div class="hero-pitch-main">
+        <h1 id="loghq-title" class="hero-title">Your logs, finally worth reading.</h1>
+        <p class="hero-sub">Stream, filter and search your application logs live. Quiet until something breaks, then exactly where it broke.</p>
+        <div class="home-actions">
+          @if (pageAuthed)
+            <StxLink class="pill-btn primary" to="/dashboard">Go to dashboard <i class="h-4 w-4 i-hugeicons-arrow-right-02" aria-hidden="true"></i></StxLink>
+          @else
+            <StxLink class="pill-btn primary" to="/register">Get started <i class="h-4 w-4 i-hugeicons-arrow-right-02" aria-hidden="true"></i></StxLink>
+          @endif
+          <StxLink class="ghost pill-btn" to="/docs">Docs</StxLink>
+        </div>
+        <div class="install-bar" aria-label="Install command">
+          <span class="lt-punc" aria-hidden="true">$</span>
+          <code>{!! installHtml !!}</code>
+        </div>
+        <ul class="hero-platforms" aria-label="Ways to send logs">
+          @foreach (heroPlatforms as platform)
+            <li title="{{ platform.label }}"><i class="w-5 h-5 {{ platform.icon }}" aria-hidden="true"></i><span class="sr-only">{{ platform.label }}</span></li>
+          @endforeach
+        </ul>
       </div>
     </div>
-  </div>
-</section>
 
-<div class="shell">
-  @include('ProductPreview')
+    <div class="hero-desktop-card" aria-label="A log line travelling from the app to the live tail, a filter and an alert">
+      <label for="hero-pause" class="hero-pause-btn">
+        <span class="when-playing"><i class="h-[14px] w-[14px] i-hugeicons-pause" aria-hidden="true"></i>Pause</span>
+        <span class="when-paused"><i class="h-[14px] w-[14px] i-hugeicons-play" aria-hidden="true"></i>Play</span>
+      </label>
+      <div class="hero-desk">
+        <div class="win win-server">
+          <div class="win-bar"><i class="h-[14px] w-[14px] i-hugeicons-command-line" aria-hidden="true"></i><span>~/shop  server.ts</span></div>
+          <div class="win-body">
+            @foreach (serverRows as row)
+              <div class="term-row term-line term-anim row-{{ row.kind }} {{ row.cls }}">
+                @if (row.kind === 'cmd')
+                  <span class="lt-gutter">$</span><span class="term-type term-anim {{ row.cls }}">{!! row.html !!}</span>
+                @elseif (row.kind === 'code')
+                  <span class="lt-gutter">&gt;</span><span class="term-type term-anim {{ row.cls }}">{!! row.html !!}</span>
+                @elseif (row.kind === 'ok')
+                  <span class="lt-check">ok</span><span>{!! row.html !!}</span>
+                @else
+                  <span>{!! row.html !!}</span>
+                @endif
+              </div>
+            @endforeach
+          </div>
+        </div>
 
-  <section id="features" class="reveal section" aria-labelledby="features-heading">
-    <div class="section-head">
-      <h2 id="features-heading" class="section-title">From scattered log files to one live stream.</h2>
+        <div class="hero-desk-right">
+          <div class="win win-tail">
+            <div class="win-bar"><i class="h-[14px] w-[14px] i-hugeicons-activity-01" aria-hidden="true"></i><span>Live tail, api</span><span class="tail-live">live</span></div>
+            <div class="win-body">
+              @foreach (tailRows as row)
+                <div class="tail-row term-line term-anim {{ row.cls }}">
+                  <span class="sev sev-{{ row.level }}">{{ row.label }}</span>
+                  <span class="tail-msg">{{ row.message }}</span>
+                  @if (row.slow)
+                    <span class="lat slow">{{ row.ms }}</span>
+                  @else
+                    <span class="lat">{{ row.ms }}</span>
+                  @endif
+                </div>
+              @endforeach
+            </div>
+          </div>
+
+          <div class="win win-filter">
+            <div class="win-bar"><i class="h-[14px] w-[14px] i-hugeicons-filter" aria-hidden="true"></i><span>Filter</span></div>
+            <div class="win-body">
+              @foreach (filterRows as row)
+                <div class="filter-row term-line term-anim row-{{ row.kind }} {{ row.cls }}">
+                  @if (row.kind === 'query')
+                    <i class="h-[14px] w-[14px] i-hugeicons-search-01" aria-hidden="true"></i><span class="term-type term-anim {{ row.cls }}">{!! row.html !!}</span>
+                  @elseif (row.kind === 'alert')
+                    <i class="h-[14px] w-[14px] i-hugeicons-notification-03" aria-hidden="true"></i><span>{{ row.html }}</span>
+                  @elseif (row.kind === 'retain')
+                    <i class="h-[14px] w-[14px] i-hugeicons-checkmark-circle-02" aria-hidden="true"></i><span>{{ row.html }}</span>
+                  @else
+                    <i class="h-[14px] w-[14px] i-hugeicons-filter" aria-hidden="true"></i><span>{{ row.html }}</span>
+                  @endif
+                </div>
+              @endforeach
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="bento">
-      @foreach (featureCells as cell)
-        <StxLink class="{{ cell.cls }}" to="/features/{{ cell.slug }}">
-          <span aria-hidden="true" class="feature-glyph {{ cell.icon }}"></span>
-          <h3>{{ cell.title }}</h3>
-          <p>{{ cell.body }}</p>
-          <span class="cell-more">View feature</span>
+
+    <div class="hero-phone-card" aria-label="The same stream and alert on a phone">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-head">
+            <img src="/brand-mark.svg" width="26" height="26" alt="">
+            <div><strong>shop</strong><span>production, live</span></div>
+          </div>
+          <div class="phone-list">
+            @foreach (tailRows as row)
+              <div class="phone-row term-line term-anim {{ row.cls }}">
+                <span class="sev sev-{{ row.level }}">{{ row.label }}</span>
+                <span class="tail-msg">{{ row.message }}</span>
+                @if (row.slow)
+                  <span class="lat slow">{{ row.ms }}</span>
+                @else
+                  <span class="lat">{{ row.ms }}</span>
+                @endif
+              </div>
+            @endforeach
+          </div>
+          <div class="phone-filter term-line term-anim {{ phoneFilter.cls }}">
+            <i class="h-[14px] w-[14px] i-hugeicons-search-01" aria-hidden="true"></i><span>{!! phoneFilter.html !!}</span><span class="phone-filter-count">{{ phoneFilter.result }}</span>
+          </div>
+          <div class="phone-alert term-line term-anim {{ phoneAlert.cls }}">
+            <strong><i class="h-[14px] w-[14px] i-hugeicons-alert-02" aria-hidden="true"></i>{{ phoneAlert.title }}</strong>
+            <span>{{ phoneAlert.detail }}</span>
+          </div>
+          <div class="phone-status term-line term-anim {{ phoneRetention.cls }}">
+            <i class="h-[14px] w-[14px] i-hugeicons-checkmark-circle-02" aria-hidden="true"></i><span>{{ phoneRetention.text }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="pane rise" aria-labelledby="features-heading">
+    <div class="band-head inline-lead">
+      <h2 id="features-heading">From scattered log files to one live stream.</h2>
+      <p>Pick how your app talks to LogHQ. Every path lands in the same searchable stream.</p>
+    </div>
+
+    @foreach (ingestRows as tab)
+      @if (tab.first)
+        <input type="radio" name="ingest-tab" id="{{ tab.inputId }}" class="sr-only ingest-input" checked>
+      @else
+        <input type="radio" name="ingest-tab" id="{{ tab.inputId }}" class="sr-only ingest-input">
+      @endif
+    @endforeach
+    <div class="ingest-tablist">
+      @foreach (ingestRows as tab)
+        <label for="{{ tab.inputId }}"><i class="w-4 h-4 {{ tab.icon }}" aria-hidden="true"></i>{{ tab.label }}</label>
+      @endforeach
+    </div>
+    <div class="ingest-panels">
+      @foreach (ingestRows as tab)
+        <div class="ingest-panel">
+          <div class="ingest-grid">
+            <div class="code-win">
+              <div class="win-bar"><i class="h-[14px] w-[14px] i-hugeicons-source-code" aria-hidden="true"></i><span>{{ tab.file }}</span></div>
+              <pre class="code-body"><code>{!! tab.html !!}</code></pre>
+            </div>
+            <div class="ingest-note">
+              <i class="w-[22px] h-[22px] {{ tab.icon }}" aria-hidden="true"></i>
+              <p>{{ tab.note }}</p>
+              <StxLink to="/docs">Read the ingest guide <i class="h-4 w-4 i-hugeicons-arrow-right-01" aria-hidden="true"></i></StxLink>
+            </div>
+          </div>
+        </div>
+      @endforeach
+    </div>
+  </section>
+
+  <section class="pane rise" aria-labelledby="flow-heading">
+    <h2 id="flow-heading" class="band-title">First line to fixed, in six steps.</h2>
+    <div class="flow-grid">
+      @foreach (flowRows as step)
+        @if (step.first)
+          <input type="radio" name="flow-step" id="{{ step.inputId }}" class="sr-only flow-input" checked>
+        @else
+          <input type="radio" name="flow-step" id="{{ step.inputId }}" class="sr-only flow-input">
+        @endif
+      @endforeach
+      <div class="flow-list">
+        @foreach (flowRows as step)
+          <div class="flow-item">
+            <label for="{{ step.inputId }}" class="flow-head"><span class="flow-index">{{ step.num }}</span><span>{{ step.title }}</span><i class="h-[18px] w-[18px] i-hugeicons-arrow-right-01" aria-hidden="true"></i></label>
+            <div class="flow-body">
+              <p>{{ step.body }}</p>
+              <code>{!! step.commandHtml !!}</code>
+            </div>
+          </div>
+        @endforeach
+      </div>
+      <div class="flow-stage">
+        @foreach (flowRows as step)
+          <div class="flow-term win">
+            <div class="win-bar"><i class="h-[14px] w-[14px] i-hugeicons-command-line" aria-hidden="true"></i><span>{{ step.pane }}</span></div>
+            <div class="win-body">
+              @foreach (step.lines as line)
+                <div class="term-row term-line {{ line.cls }}">{!! line.html !!}</div>
+              @endforeach
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+  </section>
+
+  <section class="pane rise" aria-labelledby="pillars-heading">
+    <h2 id="pillars-heading" class="band-title">Everything a log stream should do, and nothing it should not.</h2>
+    <div class="pillars">
+      @foreach (corePillars as pillar)
+        <StxLink class="pillar" to="{{ pillar.href }}">
+          <i class="w-[26px] h-[26px] {{ pillar.icon }}" aria-hidden="true"></i>
+          <h3>{{ pillar.title }}</h3>
+          <p>{{ pillar.body }}</p>
         </StxLink>
       @endforeach
     </div>
   </section>
 
-  <section class="reveal section" aria-labelledby="how-heading">
-    <div class="section-head">
-      <h2 id="how-heading" class="section-title">Live in three steps.</h2>
-    </div>
-    <div class="install-grid">
-      <div class="flow">
-        @foreach (steps as step)
-          <div class="flow-step">
-            <span class="flow-num">{{ String(loop.iteration).padStart(2, '0') }}</span>
-            <div>
-              <h3>{{ step.verb }}</h3>
-              <p>{{ step.body }}</p>
-            </div>
-          </div>
-        @endforeach
-      </div>
-      <div class="overflow-hidden bg-[var(--code-bg)] border border-line rounded-[var(--r)] install-code">
-        <div class="flex gap-[0.55rem] items-center px-4 py-[0.8rem] [border-bottom:1px_solid_rgba(148,163,184,0.14)] code-bar">
-          <span class="h-[9px] w-[9px] bg-accent rounded-[999px]" aria-hidden="true"></span>
-          <span class="chart-cap">config/logging.php</span>
-        </div>
-        <pre class="code-body"><code>{!! snippetHtml !!}</code></pre>
-      </div>
-    </div>
-  </section>
-
-  <section class="reveal section" aria-label="Open source and self-hosting">
-    <div class="flex flex-wrap gap-5 items-center justify-between px-8 py-7 bg-[var(--surface)] border border-line rounded-[var(--r)]">
-      <p class="m-0 max-w-[52ch] leading-[1.55] text-[1rem] text-muted"><strong class="font-semibold text-ink">Open source, and yours to run.</strong> Host LogHQ on your own Postgres so sensitive log data never leaves your infrastructure, or start on the hosted tier in a minute.</p>
-      <StxLink class="btn ghost" to="/features/self-host">Read about self-hosting</StxLink>
-    </div>
-  </section>
-
-  <section class="reveal section" aria-label="Get started">
-    <div class="cta-band">
-      <h2>Stop tailing log files.</h2>
-      <div class="cta-actions">
-        {{-- Label and href carry their logged-OUT state statically: that is the
-            SSR truth, it is what a crawler and a first-time visitor see, and it
-            works with no JavaScript. The bindings upgrade it for a signed-in
-            visitor after hydration. As `{{ }}` in the body this button was
-            cloaked, display:none until the runtime booted. --}}
-        @if (pageAuthed)
-          <StxLink class="btn primary" to="/dashboard">Go to dashboard</StxLink>
+  <div class="faq-band rise">
+    <section id="faq" class="pane" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="band-title">Questions, answered.</h2>
+      <p class="m-0 max-w-[36ch] leading-[1.6] text-[var(--bento-muted)]">Open source, and yours to run. Host it on your own database, or start on the hosted tier in a minute.</p>
+    </section>
+    <div class="faq-list pane">
+      @foreach (faqRows as faq)
+        @if (faq.first)
+          <details name="home-faq" open>
+            <summary>{{ faq.question }}<i class="h-[18px] w-[18px] i-hugeicons-add-01" aria-hidden="true"></i></summary>
+            <p>{{ faq.answer }}</p>
+          </details>
         @else
-          <StxLink class="btn primary" to="/register">Get started</StxLink>
+          <details name="home-faq">
+            <summary>{{ faq.question }}<i class="h-[18px] w-[18px] i-hugeicons-add-01" aria-hidden="true"></i></summary>
+            <p>{{ faq.answer }}</p>
+          </details>
         @endif
-        <StxLink class="btn ghost" to="/use-cases">See use cases</StxLink>
-      </div>
+      @endforeach
     </div>
-  </section>
+  </div>
 
-  {{-- Launch updates. A separate intent from the buttons above: the band asks
-      you to start now, this asks nothing of you but an address. Hidden from a
-      signed-in visitor, who has already done more than subscribe. --}}
-  @if (!pageAuthed)
-  <section class="reveal section" aria-labelledby="updates-heading">
-    <div class="cta-band">
-      <h2 id="updates-heading">Not ready to sign up?</h2>
-      <p class="sub-note">Leave an address and we will send a note when LogHQ is ready. No newsletter, no drip sequence.</p>
-      <form class="sub-form" action="/api/email/subscribe" method="POST" @submit.prevent="subscribe()">
-        <label class="sr-only" for="subscribe-email">Email address</label>
-        <input
-          id="subscribe-email"
-          class="sub-field"
-          type="email"
-          name="email"
-          autocomplete="email"
-          placeholder="you@company.com"
-          required
-          x-model="email"
-        >
-        <button class="btn primary" type="submit" :disabled="subscribeMutation.loading()" :aria-busy="subscribeMutation.loading()" :text="subscribeMutation.loading() ? 'Sending' : 'Keep me posted'">Keep me posted</button>
-      </form>
-      <p class="sub-status" role="status" aria-live="polite" :data-state="failed() ? 'error' : ''" :text="status()"></p>
+  <section class="home-cta rise" aria-labelledby="cta-heading">
+    <h2 id="cta-heading">Stop tailing log files.</h2>
+    <p>{{ ctaNote }}</p>
+    <div class="home-actions">
+      @if (pageAuthed)
+        <StxLink class="pill-btn primary" to="/dashboard">Go to dashboard</StxLink>
+      @else
+        <StxLink class="pill-btn primary" to="/register">Start free</StxLink>
+      @endif
+      <StxLink class="ghost pill-btn" to="/pricing">Compare plans</StxLink>
     </div>
   </section>
-  @endif
 </div>
+
+{!! homeNavScript !!}
 @endsection

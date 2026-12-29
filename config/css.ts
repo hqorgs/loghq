@@ -1,5 +1,6 @@
 import type { CrosswindConfig, Theme } from '@cwcss/crosswind'
 import { SYNTAX_DARK, SYNTAX_LIGHT, syntaxTokenRules, syntaxVariables } from '@stacksjs/components'
+import { HOME_CSS } from '../app/Support/home/styles'
 
 /**
  * Crosswind (utility CSS) config.
@@ -1780,6 +1781,9 @@ export default {
     // Scoped to the marketing layout group; everything above is site-wide.
     // After TOKENS so its own --sans wins where the two differ.
     { getCSS: () => MARKETING },
+    // The homepage bento, rooted in .home-bento so it reaches nothing else
+    // (app/Support/home/styles.ts). After MARKETING, whose .nav it repositions.
+    { getCSS: () => HOME_CSS },
     { getCSS: () => DATE_RANGE_PICKER_CSS },
     // Last, so it is the final word on a <select>'s arrow (see SELECT_CARET_CSS).
     { getCSS: () => SELECT_CARET_CSS },
