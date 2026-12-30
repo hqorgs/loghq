@@ -1,6 +1,7 @@
 import type { CrosswindConfig, Theme } from '@cwcss/crosswind'
 import { SYNTAX_DARK, SYNTAX_LIGHT, syntaxTokenRules, syntaxVariables } from '@stacksjs/components'
 import { HOME_CSS } from '../app/Support/home/styles'
+import { INTERACTION_CSS, INTERACTION_SHORTCUTS } from '../app/Support/interaction-css'
 
 /**
  * Crosswind (utility CSS) config.
@@ -1774,6 +1775,9 @@ export default {
     // In the order the three stylesheets they came from were linked:
     // tokens, then the app chrome that reads them, then page CSS.
     { getCSS: () => TOKENS },
+    // Hover, press and focus easing for every link and control. Zero
+    // specificity, so anything below that names its own transition wins.
+    { getCSS: () => INTERACTION_CSS },
     // Syntax-highlighting colours, beside the palette they theme with.
     { getCSS: () => SYNTAX },
     { getCSS: () => APP_CHROME },
@@ -1942,6 +1946,8 @@ export default {
    * exists; the failure mode is silence, not an error.
    */
   shortcuts: {
+    // link-underline, link-quiet, link-fade: see app/Support/interaction-css.ts.
+    ...INTERACTION_SHORTCUTS,
     'wordmark': 'font-bold tracking-[-0.03em]',
     'auth-mark': 'flex items-center justify-center w-11 h-11 rounded-[12px] border border-[color-mix(in_srgb,var(--accent)_36%,transparent)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] text-[var(--accent)] text-[24px] font-mono font-bold leading-none select-none',
 

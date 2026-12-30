@@ -82,8 +82,10 @@ describe('the claim that kept them out of the config', () => {
     expect(CHROME).not.toBe('')
     expect(MARKETING).not.toBe('')
     // Those three, the dashboard layout, highlighting, date picker, select
-    // caret, errors, desktop views, fonts, and the homepage bento.
-    expect(ENTRIES).toHaveLength(11)
+    // caret, errors, desktop views, fonts, the homepage bento, and the
+    // interaction baseline.
+    expect(ENTRIES).toHaveLength(12)
+    expect(ENTRIES.some(css => css.includes('--t-interactive: 150ms ease-in-out'))).toBe(true)
     expect(ENTRIES.some(css => css.includes('.home-bento'))).toBe(true)
     expect(ENTRIES.some(css => css.includes('.kpi-card'))).toBe(true)
     expect(ENTRIES.some(css => css.includes('.hq-error-page'))).toBe(true)
