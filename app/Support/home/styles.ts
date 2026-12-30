@@ -404,10 +404,46 @@ ${B} .home-cta .pill-btn.ghost:hover { background: rgba(255, 250, 240, 0.1); }
   ${B} .pillars { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Interaction: how the homepage's controls answer a pointer. After the rules
+   above so it wins at equal specificity, before reduced motion so that still
+   has the last word. Colours stay where they are; this adds depth, press and
+   motion, and movement only runs when reduced motion is not asked for. */
+${B} .pill-btn { transition: color var(--t-interactive, 150ms ease-in-out), background-color var(--t-interactive, 150ms ease-in-out), box-shadow var(--t-interactive, 150ms ease-in-out), translate var(--t-interactive, 150ms ease-in-out), scale var(--t-interactive, 150ms ease-in-out); }
+${B} .pill-btn:active { transform: none; }
+${B} .pill-btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--bento-ink), 0 8px 20px -14px rgba(0, 0, 0, 0.5); }
+${B} .home-cta .pill-btn.ghost:hover { box-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.7); }
+${B} .pill-btn i, ${B} .pill-btn svg { transition: translate var(--t-interactive, 150ms ease-in-out); }
+${B} .hero-pause-btn { transition: background-color var(--t-interactive, 150ms ease-in-out), box-shadow var(--t-interactive, 150ms ease-in-out), translate var(--t-interactive, 150ms ease-in-out), scale var(--t-interactive, 150ms ease-in-out); }
+${B} .hero-pause-btn:hover { background: #1f2937; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34); }
+${B} .ingest-tablist label { transition: color var(--t-interactive, 150ms ease-in-out), background-color var(--t-interactive, 150ms ease-in-out), box-shadow var(--t-interactive, 150ms ease-in-out), scale var(--t-interactive, 150ms ease-in-out); }
+${B} .ingest-tablist label:hover { box-shadow: inset 0 0 0 1px var(--bento-muted); }
+${B} .ingest-note a { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: transparent; transition: text-decoration-color var(--t-interactive, 150ms ease-in-out); }
+${B} .ingest-note a:hover { text-decoration-color: currentColor; }
+${B} .pillar h3 { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: transparent; transition: text-decoration-color var(--t-interactive, 150ms ease-in-out); }
+${B} .pillar:hover h3 { text-decoration-color: currentColor; }
+${B} .pillar i { transition: translate var(--t-interactive, 150ms ease-in-out); }
+${B} .flow-head { transition: color var(--t-interactive, 150ms ease-in-out); }
+${B} .flow-head:hover { color: var(--bento-ink); }
+${B} .flow-head i { transition: transform 0.2s ease, color var(--t-interactive, 150ms ease-in-out); }
+${B} .flow-head:hover i { color: var(--bento-ink); }
+${B} .faq-list summary i { transition: transform 0.2s ease, color var(--t-interactive, 150ms ease-in-out); }
+${B} .faq-list summary:hover i { color: var(--bento-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  ${B} .pill-btn:hover { translate: 0 -1px; }
+  ${B} .pill-btn:active { translate: 0 0; scale: 0.985; }
+  ${B} .pill-btn.primary:hover i:last-child, ${B} .pill-btn.primary:hover svg:last-child { translate: 2px 0; }
+  ${B} .ingest-tablist label:active { scale: 0.97; }
+  ${B} .hero-pause-btn:hover { translate: 0 -1px; }
+  ${B} .hero-pause-btn:active { translate: 0 0; scale: 0.97; }
+  ${B} .pillar:hover i { translate: 0 -2px; }
+}
+
 /* ---- reduced motion: the finished workspace, at once ---- */
 @media (prefers-reduced-motion: reduce) {
   ${B} .term-anim, ${B} .term-line, ${B} .term-type, ${B} .rise { animation: none; opacity: 1; transform: none; clip-path: none; }
   ${B} .pill-btn, ${B} .flow-head i, ${B} .faq-list summary i { transition: none; }
+  ${B} .pill-btn { transition: color var(--t-interactive, 150ms ease-in-out), background-color var(--t-interactive, 150ms ease-in-out), box-shadow var(--t-interactive, 150ms ease-in-out); }
+  ${B} .flow-head i, ${B} .faq-list summary i { transition: color var(--t-interactive, 150ms ease-in-out); }
   html[data-home-nav='ready']:has(.home-hero) .nav[data-marketing] { transition: none; }
 }
 `
