@@ -485,15 +485,15 @@ onMount(() => {
     with the content beneath it. --}}
 <div class="min-h-[100dvh]">
   <header class="flex items-center justify-between mx-auto px-5 md:px-6 h-16 max-w-2xl">
-    <StxLink to="/" class="text-lg wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
+    <StxLink to="/" class="text-lg link-fade wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
     <div class="flex gap-2.5 items-center">
       {{-- This page has no server auth block: the viewer arrives from /api/me
           after paint, so these are bound rather than branched. Ungated, a
           signed-out visitor was offered "Log out", which logs nobody out, above
           a profile card of empty dashes. --}}
-      <StxLink to="/dashboard" class="px-3.5 py-2 font-semibold text-ink text-sm border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :show="signedIn()">Dashboard</StxLink>
-      <button @click="logout" class="px-3.5 py-2 font-semibold text-ink text-sm border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :show="signedIn()">Log out</button>
-      <StxLink to="/login" class="px-3.5 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :show="signedOut()">Sign in</StxLink>
+      <StxLink to="/dashboard" class="px-3.5 py-2 font-semibold text-ink text-sm hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :show="signedIn()">Dashboard</StxLink>
+      <button @click="logout" class="px-3.5 py-2 font-semibold text-ink text-sm hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :show="signedIn()">Log out</button>
+      <StxLink to="/login" class="px-3.5 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :show="signedOut()">Sign in</StxLink>
     </div>
   </header>
 
@@ -575,15 +575,15 @@ onMount(() => {
         {{-- Two anchors rather than one rewritten in place: the pro and free CTAs
             differ in destination, label and variant, so branching the markup is
             clearer than mutating three attributes. --}}
-        <StxLink to="/pricing" class="px-4 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :show="!pro()">Upgrade to Pro</StxLink>
-        <StxLink to="/pricing" class="px-4 py-2 font-semibold text-ink text-sm border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :show="pro()">Manage plan</StxLink>
+        <StxLink to="/pricing" class="px-4 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :show="!pro()">Upgrade to Pro</StxLink>
+        <StxLink to="/pricing" class="px-4 py-2 font-semibold text-ink text-sm hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :show="pro()">Manage plan</StxLink>
       </div>
       <div class="flex items-center justify-between px-6 py-4 [border-top:1px_solid_var(--border)]">
         <div>
           <div class="font-mono text-subtle text-xs tracking-wide uppercase">Member since</div>
           <div class="mt-1 text-base text-muted" :text="memberSince()"></div>
         </div>
-        <StxLink to="/dashboard" class="px-4 py-2 font-semibold text-ink text-sm border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]">Open dashboard</StxLink>
+        <StxLink to="/dashboard" class="px-4 py-2 font-semibold text-ink text-sm hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Open dashboard</StxLink>
       </div>
     </section>
 
@@ -632,7 +632,7 @@ onMount(() => {
               <span class="ml-1 px-2 py-0.5 font-mono text-[11px] text-accent tracking-[0.04em] uppercase border border-accent rounded-[999px]" :show="twoFaEnabled()">active</span>
             </div>
           </div>
-          <button @click="startTwoFaSetup" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" :show="twoFaOff()" class="px-4 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :text="twoFaBusy() ? 'Starting...' : 'Set up'">Set up</button>
+          <button @click="startTwoFaSetup" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" :show="twoFaOff()" class="px-4 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :text="twoFaBusy() ? 'Starting...' : 'Set up'">Set up</button>
         </div>
 
         <div role="alert" :show="!!twoFaError()" :text="twoFaError()" class="mt-3 py-2 err-box notice-box"></div>
@@ -654,8 +654,8 @@ onMount(() => {
               <input id="twofa-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="000000" :model="twoFaCode" class="px-3.5 py-2.5 max-w-[12rem] w-full font-mono text-sm tracking-[0.3em] field">
             </div>
             <div class="flex gap-2.5 items-center">
-              <button type="submit" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" class="px-4 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :text="twoFaBusy() ? 'Confirming...' : 'Confirm and enable'">Confirm and enable</button>
-              <button type="button" @click="cancelTwoFaSetup" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" class="px-4 py-2 font-semibold text-ink text-sm border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]">Cancel</button>
+              <button type="submit" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" class="px-4 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :text="twoFaBusy() ? 'Confirming...' : 'Confirm and enable'">Confirm and enable</button>
+              <button type="button" @click="cancelTwoFaSetup" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" class="px-4 py-2 font-semibold text-ink text-sm hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Cancel</button>
             </div>
           </form>
         </div>
@@ -667,7 +667,7 @@ onMount(() => {
             <label for="twofa-off-password" class="block mb-1.5 font-medium text-muted text-xs">Password</label>
             <input id="twofa-off-password" name="password" type="password" autocomplete="current-password" required placeholder="Confirm your password" :model="twoFaPassword" class="px-3.5 py-2.5 max-w-sm w-full text-sm field">
           </div>
-          <button type="submit" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" class="px-4 py-2 font-semibold text-danger text-sm border border-line rounded-[10px] hover:border-danger active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :text="twoFaBusy() ? 'Turning off...' : 'Turn off two-factor'">Turn off two-factor</button>
+          <button type="submit" :disabled="twoFaBusy()" :aria-busy="twoFaBusy()" class="px-4 py-2 font-semibold text-danger text-sm border border-line rounded-[10px] hover:border-danger active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :text="twoFaBusy() ? 'Turning off...' : 'Turn off two-factor'">Turn off two-factor</button>
         </form>
       </div>
     </section>
@@ -685,7 +685,7 @@ onMount(() => {
           <p class="mb-1 font-mono text-subtle text-xs tracking-wide uppercase">New token (copy it now, it is not shown again)</p>
           <div class="flex flex-wrap gap-2 items-center">
             <code class="flex-1 px-3 py-2 min-w-[220px] break-all font-mono text-sm bg-[color-mix(in_srgb,var(--text-3)_8%,transparent)] border border-line rounded-[10px]" :text="newToken()"></code>
-            <button type="button" @click="copyNewToken" class="px-4 py-2 font-semibold text-ink text-sm border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :text="tokenCopied() ? 'Copied' : 'Copy'">Copy</button>
+            <button type="button" @click="copyNewToken" class="px-4 py-2 font-semibold text-ink text-sm hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :text="tokenCopied() ? 'Copied' : 'Copy'">Copy</button>
           </div>
         </div>
 
@@ -695,7 +695,7 @@ onMount(() => {
               <span class="block font-semibold text-sm truncate" x-text="t.name"></span>
               <span class="block mt-0.5 font-mono text-subtle text-xs" x-text="tokenMeta(t)"></span>
             </span>
-            <button type="button" @click="revokeReadToken(t)" :disabled="revokingToken() === t.id" x-text="revokeLabel(t)" class="px-3 py-1.5 font-semibold text-danger text-xs border border-line rounded-[10px] hover:border-danger active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]">Revoke</button>
+            <button type="button" @click="revokeReadToken(t)" :disabled="revokingToken() === t.id" x-text="revokeLabel(t)" class="px-3 py-1.5 font-semibold text-danger text-xs border border-line rounded-[10px] hover:border-danger active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Revoke</button>
           </li>
         </ul>
 
@@ -704,13 +704,13 @@ onMount(() => {
             <label for="read-token-name" class="block mb-1.5 font-medium text-muted text-xs">Name</label>
             <input id="read-token-name" name="name" type="text" maxlength="80" autocomplete="off" placeholder="Work laptop" :model="tokenName" class="px-3.5 py-2.5 w-full text-sm field">
           </div>
-          <button type="submit" :disabled="tokenBusy()" :aria-busy="tokenBusy()" class="px-4 py-2.5 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_0.12s_ease,opacity_0.15s_ease,background-color_0.15s_ease]" :text="tokenBusy() ? 'Creating...' : 'Create token'">Create token</button>
+          <button type="submit" :disabled="tokenBusy()" :aria-busy="tokenBusy()" class="px-4 py-2.5 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px] active:translate-y-px [transition:transform_150ms_ease-in-out,opacity_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]" :text="tokenBusy() ? 'Creating...' : 'Create token'">Create token</button>
         </form>
       </div>
     </section>
 
     <p class="text-sm text-subtle" :show="!signedOut()">
-      Signed in with a private token. <StxLink to="/" class="text-accent">Back to site</StxLink>
+      Signed in with a private token. <StxLink to="/" class="text-accent link-quiet">Back to site</StxLink>
     </p>
   </div>
 </div>

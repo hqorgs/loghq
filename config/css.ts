@@ -653,7 +653,8 @@ const LOG_DASHBOARD_CSS = `
 /* Top bar */
 .app-topbar { position: relative; z-index: 30; border-bottom: 1px solid var(--border); background: var(--bg); }
 .app-topbar-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-top: 12px; padding-bottom: 12px; }
-.app-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font: 700 19px/1 var(--sans, ui-sans-serif); letter-spacing: -0.02em; text-decoration: none; }
+.app-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font: 700 19px/1 var(--sans, ui-sans-serif); letter-spacing: -0.02em; text-decoration: none; transition: opacity var(--t-interactive); }
+.app-brand:hover { opacity: 0.85; }
 .app-divider { width: 1px; height: 22px; background: var(--border); }
 .app-nav { display: flex; gap: 2px; }
 .app-nav-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 9px; color: var(--text-2); font-size: 14px; font-weight: 500; text-decoration: none; transition: color 0.15s ease, background-color 0.15s ease; }
@@ -777,7 +778,7 @@ const LOG_DASHBOARD_CSS = `
 .app-footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-top: 20px; padding-bottom: 28px; color: var(--text-3); font-size: 13px; }
 .app-footer-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-weight: 600; }
 .app-footer-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-left: auto; }
-.app-footer-links a { color: var(--text-3); text-decoration: none; transition: color 0.15s ease; }
+.app-footer-links a { color: var(--text-3); text-decoration: none; transition: color var(--t-interactive); }
 .app-footer-links a:hover { color: var(--text); }
 
 /* Account page photo picker: a label around a visually hidden file input. */
@@ -788,8 +789,8 @@ const LOG_DASHBOARD_CSS = `
  * so the swatch shows the theme's own colors whatever theme is active. */
 .theme-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); gap: 10px; }
-.theme-card { display: flex; flex-direction: column; gap: 8px; padding: 7px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, transform 0.12s ease; }
-.theme-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.theme-card { display: flex; flex-direction: column; gap: 8px; padding: 7px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color var(--t-interactive), background-color var(--t-interactive), transform var(--t-interactive); }
+.theme-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--text) 4%, transparent); }
 .theme-card:active { transform: translateY(1px); }
 .theme-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .theme-card.is-on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
