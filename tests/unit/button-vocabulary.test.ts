@@ -104,7 +104,7 @@ describe('settings button vocabulary', () => {
     // The union of the transition lists. Without background-color the accent
     // fill this shortcut sets on :hover snaps instead of easing, which is what
     // settings.stx's own two solid buttons had declared and this had not.
-    expect(has(solid, 'background-color0.15s')).toBe(true)
+    expect(has(solid, 'background-color150msease-in-out')).toBe(true)
 
     const copy = await generate('btn-copy')
     expect(has(copy, 'border-radius:7px!important')).toBe(true)

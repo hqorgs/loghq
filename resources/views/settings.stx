@@ -1385,7 +1385,7 @@ onMount(() => {
           <Icon name="lucide:sun" size="17" class="h-[17px] w-[17px] ic-sun" />
           <Icon name="lucide:moon" size="17" class="h-[17px] w-[17px] ic-moon" />
         </button>
-        <StxLink to="/dashboard" class="px-3.5 py-2 font-medium text-muted text-sm hover:text-ink bg-panel border border-line rounded-[9px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">← Dashboard</StxLink>
+        <StxLink to="/dashboard" class="px-3.5 py-2 font-medium text-muted text-sm hover:text-ink bg-panel border border-line rounded-[9px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">← Dashboard</StxLink>
       </div>
     </header>
 
@@ -1426,14 +1426,14 @@ onMount(() => {
           `overflow-x-auto` because these are the page's section links — all
           five should be visible, not discovered by swiping a strip. --}}
       <nav class="flex flex-wrap gap-2 items-center mb-8 text-sm">
-        <a href="#install" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Install</a>
-        <a href="#keys" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Keys</a>
-        <a href="#read-key" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Read key</a>
-        <a href="#repository" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Repository</a>
-        <a href="#members" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Members</a>
-        <a href="#alerts" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Alerts</a>
-        <a href="#retention" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Retention</a>
-        <a href="#danger" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_0.15s_ease,border-color_0.15s_ease]">Danger</a>
+        <a href="#install" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Install</a>
+        <a href="#keys" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Keys</a>
+        <a href="#read-key" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Read key</a>
+        <a href="#repository" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Repository</a>
+        <a href="#members" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Members</a>
+        <a href="#alerts" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Alerts</a>
+        <a href="#retention" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Retention</a>
+        <a href="#danger" class="px-3 py-1.5 font-medium text-muted hover:text-ink border border-line rounded-[999px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out]">Danger</a>
       </nav>
 
       {{-- ============================ INSTALL ============================ --}}
@@ -1464,7 +1464,7 @@ onMount(() => {
             @else
               Native SDKs are in progress. Until then this is the whole integration, and the
             @endif
-            <a href="https://github.com/stacksjs/loghq/blob/main/docs/ingest.md" class="text-muted underline underline-offset-2 hover:text-ink [transition:color_0.15s_ease,text-decoration-color_0.15s_ease] decoration-[var(--border)] hover:decoration-[currentColor]" target="_blank" rel="noreferrer">ingest spec</a>
+            <a href="https://github.com/stacksjs/loghq/blob/main/docs/ingest.md" class="text-muted underline underline-offset-2 hover:text-ink [transition:color_150ms_ease-in-out,text-decoration-color_150ms_ease-in-out] decoration-[var(--border)] hover:decoration-[currentColor]" target="_blank" rel="noreferrer">ingest spec</a>
             documents every field, limit, and retry rule if you want batching or backoff.
           </p>
         </div>
@@ -1697,7 +1697,7 @@ onMount(() => {
                   than tokenised. Adopting it means restyling the control to
                   match the component instead of the product. The a11y gap was
                   the defect; the platform element closes it. --}}
-              <button type="button" role="switch" aria-label="Enable {{ c.label }}" data-on="{{ c.enabled ? '1' : '0' }}" aria-checked="{{ c.enabled ? 'true' : 'false' }}" class="relative flex-none p-0 h-[22px] w-[38px] bg-line border-none rounded-[999px] appearance-none cursor-pointer [transition:background_0.15s_ease] tgl" @click="toggleChannel('{{ c.id }}', {{ c.enabled ? 'true' : 'false' }})" :data-on="isChannelOn('{{ c.id }}', {{ c.enabled ? 'true' : 'false' }}) ? '1' : '0'" :aria-checked="isChannelOn('{{ c.id }}', {{ c.enabled ? 'true' : 'false' }}) ? 'true' : 'false'" x-tooltip="Enable / disable"></button>
+              <button type="button" role="switch" aria-label="Enable {{ c.label }}" data-on="{{ c.enabled ? '1' : '0' }}" aria-checked="{{ c.enabled ? 'true' : 'false' }}" class="relative flex-none p-0 h-[22px] w-[38px] bg-line border-none rounded-[999px] appearance-none cursor-pointer [transition:background_150ms_ease-in-out] tgl" @click="toggleChannel('{{ c.id }}', {{ c.enabled ? 'true' : 'false' }})" :data-on="isChannelOn('{{ c.id }}', {{ c.enabled ? 'true' : 'false' }}) ? '1' : '0'" :aria-checked="isChannelOn('{{ c.id }}', {{ c.enabled ? 'true' : 'false' }}) ? 'true' : 'false'" x-tooltip="Enable / disable"></button>
               <button @click="deleteChannel('{{ c.id }}')" :text="deleteLabel('{{ c.id }}')" class="btn-danger btn-xs" x-tooltip="Remove">Remove</button>
             </div>
           @empty

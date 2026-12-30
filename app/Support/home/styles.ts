@@ -153,7 +153,7 @@ ${B} .home-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 ${B} .pill-btn {
   display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.15rem;
   border-radius: 999px; font-weight: 600; font-size: 0.93rem; white-space: nowrap;
-  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform var(--t-interactive), background-color var(--t-interactive), box-shadow var(--t-interactive);
 }
 ${B} .pill-btn:active { transform: translateY(1px); }
 ${B} .pill-btn.primary { background: var(--bento-accent); color: var(--bento-accent-ink); }
@@ -293,7 +293,7 @@ ${B} .ingest-tablist { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-botto
 ${B} .ingest-tablist label {
   display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 0.95rem; border-radius: 999px;
   color: var(--bento-muted); font-size: 0.9rem; font-weight: 600; cursor: pointer;
-  box-shadow: inset 0 0 0 1px var(--bento-hair); transition: background-color 0.16s ease, color 0.16s ease;
+  box-shadow: inset 0 0 0 1px var(--bento-hair); transition: background-color var(--t-interactive), color var(--t-interactive);
 }
 ${B} .ingest-tablist label:hover { color: var(--bento-ink); background: var(--bento-pane-2); }
 ${B} .ingest-panel { display: none; }
@@ -320,7 +320,7 @@ ${B} .flow-head {
   padding: 1rem 0.25rem; cursor: pointer; font-weight: 600; font-size: 1.05rem; color: var(--bento-ink);
 }
 ${B} .flow-index { font-family: var(--mono); font-size: 0.8rem; color: var(--bento-subtle); }
-${B} .flow-head i { color: var(--bento-subtle); transition: transform 0.2s ease; }
+${B} .flow-head i { color: var(--bento-subtle); transition: transform var(--t-interactive); }
 ${B} .flow-body { display: none; padding: 0 0.25rem 1.15rem calc(2.4ch + 1.15rem); }
 ${B} .flow-body p { margin: 0 0 0.8rem; color: var(--bento-muted); line-height: 1.6; max-width: 52ch; }
 ${B} .flow-body code { display: block; padding: 0.6rem 0.8rem; border-radius: 9px; background: var(--term-bg); color: var(--term-ink); font-family: var(--mono); font-size: 0.8rem; overflow-wrap: anywhere; }
@@ -352,7 +352,7 @@ ${B} .faq-list details { border-top: 1px solid var(--bento-hair); }
 ${B} .faq-list details:first-child { border-top: 0; }
 ${B} .faq-list summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0.25rem; cursor: pointer; font-weight: 600; color: var(--bento-ink); }
 ${B} .faq-list summary::-webkit-details-marker { display: none; }
-${B} .faq-list summary i { flex: none; color: var(--bento-subtle); transition: transform 0.2s ease; }
+${B} .faq-list summary i { flex: none; color: var(--bento-subtle); transition: transform var(--t-interactive); }
 ${B} .faq-list details[open] summary i { transform: rotate(45deg); }
 ${B} .faq-list details p { margin: 0; padding: 0 0.25rem 1.1rem; color: var(--bento-muted); line-height: 1.6; max-width: 62ch; }
 ${B} .home-cta {
@@ -424,9 +424,9 @@ ${B} .pillar:hover h3 { text-decoration-color: currentColor; }
 ${B} .pillar i { transition: translate var(--t-interactive, 150ms ease-in-out); }
 ${B} .flow-head { transition: color var(--t-interactive, 150ms ease-in-out); }
 ${B} .flow-head:hover { color: var(--bento-ink); }
-${B} .flow-head i { transition: transform 0.2s ease, color var(--t-interactive, 150ms ease-in-out); }
+${B} .flow-head i { transition: transform var(--t-interactive), color var(--t-interactive, 150ms ease-in-out); }
 ${B} .flow-head:hover i { color: var(--bento-ink); }
-${B} .faq-list summary i { transition: transform 0.2s ease, color var(--t-interactive, 150ms ease-in-out); }
+${B} .faq-list summary i { transition: transform var(--t-interactive), color var(--t-interactive, 150ms ease-in-out); }
 ${B} .faq-list summary:hover i { color: var(--bento-ink); }
 @media (prefers-reduced-motion: no-preference) {
   ${B} .pill-btn:hover { translate: 0 -1px; }
