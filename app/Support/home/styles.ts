@@ -365,6 +365,9 @@ ${B} .home-cta p { margin: 0; max-width: 46ch; color: #eef0f5; line-height: 1.6;
 ${B} .home-cta .pill-btn.primary { background: #faecd3; color: #192337; }
 ${B} .home-cta .pill-btn.ghost { color: #fffaf0; box-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.4); }
 ${B} .home-cta .pill-btn.ghost:hover { background: rgba(255, 250, 240, 0.1); }
+/* On the closing wallpaper the accent ring sits on a near match (1.1:1), so the
+   pills there take the cream of the primary pill instead. */
+${B} .home-cta :focus-visible { outline-color: #faecd3; }
 
 /* Bands rise into place as they scroll in, where the browser can tie it to scroll. */
 @supports (animation-timeline: view()) {
