@@ -206,7 +206,7 @@ useEventListener('pageshow', () => sending.set(false))
       title="Sign in required"
       description="You need to be signed in to analyze a log entry."
     >
-      <StxLink to="/login" class="font-medium text-accent">Go to sign in</StxLink>
+      <StxLink to="/login" class="font-medium text-accent link-quiet">Go to sign in</StxLink>
     </EmptyState>
   @elseif (!entry)
     <h1 class="mb-2 font-semibold text-xl tracking-tight">Log entry not found</h1>
