@@ -98,7 +98,7 @@ describe('loghq analytics: picker and chrome render as written', () => {
 
   test('the popover hangs from the range row, so it opens inside the window', () => {
     const css = readFileSync(join(ROOT, 'config/css.ts'), 'utf8')
-    expect(/<nav class="[^"]*\brelative\b[^"]*\brange-nav\b[^"]*">\s*<DateRangePicker/.test(analytics)).toBe(true)
+    expect(/<nav [^>]*class="[^"]*\brelative\b[^"]*\brange-nav\b[^"]*">\s*<DateRangePicker/.test(analytics)).toBe(true)
     expect(css).toContain('.range-nav .date-menu { position: static; }')
   })
 })

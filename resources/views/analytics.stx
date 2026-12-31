@@ -12,6 +12,7 @@ import { authCookieName } from '@stacksjs/auth/cookie'
 import { sessionUser } from '../../app/Support/request-auth'
 import { db as __db } from '@stacksjs/database'
 import { archiveConfig } from '../../app/Archive/config'
+import { avatarFor } from '../../app/Support/avatars'
 import { projectPlan } from '../../app/Archive/plan'
 import { archiveSummary, levelsByRelease, volumeSeries } from '../../app/Archive/query'
 import { themeHead, themeStyleTag } from '../../app/Support/web-theme'
@@ -81,7 +82,8 @@ if (user) {
     projects = (await __db.unsafe(
       // No p.ingest_key: `projects` is a bridge candidate, and selecting the
       // column would publish every ingest credential into the page source.
-      `SELECT DISTINCT p.id, p.name, p.is_active
+      `SELECT DISTINCT p.id, p.name, p.platform, p.is_active,
+              (p.owner_id = $1) AS is_owner
       FROM projects p
       LEFT JOIN project_members m ON m.project_id = p.id AND lower(m.email) = $2
       WHERE p.owner_id = $1 OR m.email IS NOT NULL
@@ -108,7 +110,42 @@ function pageUrl(overrides: Partial<{ range: string }>): string {
 }
 
 const rangeTabs = RANGES.map(r => ({ ...r, href: pageUrl({ range: r.key }), active: !isCustom && r.key === activeRange.key }))
-const switchUrl = pageUrl({})
+
+// ---- top bar ---------------------------------------------------------------
+//
+// The same bar as dashboard.stx: brand, the app as a dropdown, the sections,
+// and the person on the right. The switcher's rows are plain links carrying
+// ?project=, which the server prefers over the cookie and the client block
+// copies into the cookie on arrival, and they keep the period on screen.
+interface ProjectMenuItem { href: string, name: string, initial: string, meta: string, current: boolean }
+function projectHref(id: string): string {
+  const p = new URLSearchParams({ project: id })
+  if (isCustom) {
+    p.set('from', customFrom)
+    p.set('to', customTo)
+  }
+  else if (activeRange.key !== DEFAULT_RANGE.key) {
+    p.set('range', activeRange.key)
+  }
+  return `/analytics?${p.toString()}`
+}
+const projectItems: ProjectMenuItem[] = projects.map(p => ({
+  href: projectHref(String(p.id)),
+  name: String(p.name || 'Untitled app'),
+  initial: (String(p.name || 'A').trim().slice(0, 1) || 'A').toUpperCase(),
+  meta: [p.platform ? String(p.platform) : '', p.is_owner ? 'owner' : 'member', p.is_active === false ? 'archived' : ''].filter(Boolean).join(' · '),
+  current: p.id === projectId,
+}))
+const projectName = String(activeProject?.name || '')
+const activeInitial = (projectName.trim().slice(0, 1) || 'A').toUpperCase()
+
+const accountEmail = user ? String(user.email || '') : ''
+const accountName = user ? String(user.name || '').trim() : ''
+const accountFirst = accountName.split(/\s+/)[0] || accountEmail.split('@')[0] || 'Account'
+const accountInitial = (accountName || accountEmail || 'A').slice(0, 1).toUpperCase()
+let accountAvatar = ''
+if (user)
+  accountAvatar = (await avatarFor(Number(user.id))).url
 
 const cfg = archiveConfig()
 const hotWindowDays = cfg.hotWindowDays
@@ -206,10 +243,8 @@ function formatBytes(n: number): string {
 
 const archivedBytesLabel = formatBytes(summary.archivedBytes)
 
-// The client block's project switcher navigates here. Listed so it crosses
-// because this says so, typed, rather than on the implicit bridge because the
-// name happens to appear in the client source.
-defineClientPayload({ switchUrl })
+// Nothing crosses to the client block: the project switcher is plain links.
+defineClientPayload({})
 </script>
 
 <script client>
@@ -225,11 +260,21 @@ function signOut(): void {
   useStore('session').signOut()
 }
 
-function switchProject(e: Event): void {
-  // Declared reload, as in dashboard.stx: the server render is keyed off the
-  // project cookie, so a fragment swap would repaint the previous project.
-  useStore('session').project.set((e.target as HTMLSelectElement).value)
-  navigate(switchUrl, { reload: true })
+// Menus: the project switcher and the account menu are native <details>, as
+// on the dashboard. The transparent backdrop closes one on a click anywhere
+// else, and Escape closes it from the keyboard and returns focus to its
+// trigger.
+function closeMenu(e: Event): void {
+  const d = (e.currentTarget as HTMLElement).closest('details')
+  if (d)
+    d.removeAttribute('open')
+}
+function closeMenuOnEscape(e: KeyboardEvent): void {
+  if (e.key !== 'Escape')
+    return
+  const d = e.currentTarget as HTMLElement
+  d.removeAttribute('open')
+  ;(d.querySelector('summary') as HTMLElement | null)?.focus()
 }
 
 onMounted(() => {
@@ -248,20 +293,95 @@ onMounted(() => {
 
 <div class="grain" aria-hidden="true"></div>
 
-<div class="px-5 py-10 md:px-10 min-h-[100dvh] page-dashboard">
-  {{-- The whole chrome belongs to a signed-in viewer. Ungated, a signed-out
-      visitor got a "Log out" button that logs nobody out and an "Upgrade" call
-      to action, floating over the "You're signed out" panel below. `user` is
-      resolved server-side from the auth-token cookie, so this is decided before
-      paint and there is no flash of the wrong chrome. --}}
-  @if (user)
-    <StxLink class="chrome-upgrade" to="/pricing" :show="!pro()">Upgrade</StxLink>
-    <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
-    <button class="chrome-logout" @click="signOut">Log out</button>
-  @endif
+<div class="flex flex-col min-h-[100dvh] page-dashboard">
+  {{-- The HQ top bar, the same as the dashboard's: brand, the app you are
+      looking at as a dropdown, the sections, and the person on the right. --}}
+  <header class="app-topbar">
+    <div class="app-topbar-inner">
+      <StxLink to="/dashboard" class="app-brand" aria-label="LogHQ dashboard"><img src="/brand-mark.svg" width="28" height="28" alt="" class="shrink-0"><span>LogHQ</span></StxLink>
+      @if (user && activeProject)
+        <span class="app-divider" aria-hidden="true"></span>
+        <details class="proj-menu" @keydown="closeMenuOnEscape">
+          <summary class="proj-trigger" aria-label="Switch app, current: {{ projectName }}">
+            <span class="proj-tile" aria-hidden="true">{{ activeInitial }}</span>
+            <span class="proj-name">{{ projectName }}</span>
+            @if (activeProject.is_active === false)
+              <span class="proj-flag">archived</span>
+            @endif
+            <i class="i-hugeicons-unfold-more proj-chev" aria-hidden="true"></i>
+          </summary>
+          <div class="drp-backdrop" @click="closeMenu" aria-hidden="true"></div>
+          <div class="proj-pop">
+            <div class="proj-pop-head"><span>Switch app</span><span class="proj-count">{{ projectItems.length }}</span></div>
+            <ul class="proj-list" role="list">
+              @foreach (projectItems as it)
+                <li>
+                  <a href="{{ it.href }}" class="proj-opt {{ it.current ? 'is-current' : '' }}" aria-current="{{ it.current ? 'page' : 'false' }}">
+                    <span class="proj-tile" aria-hidden="true">{{ it.initial }}</span>
+                    <span class="proj-opt-text"><span class="proj-opt-name">{{ it.name }}</span><span class="proj-opt-meta">{{ it.meta }}</span></span>
+                    @if (it.current)
+                      <i class="i-hugeicons-tick-02 proj-check" aria-hidden="true"></i>
+                    @endif
+                  </a>
+                </li>
+              @endforeach
+            </ul>
+            <div class="proj-pop-foot">
+              <StxLink to="/projects"><i class="i-hugeicons-grid-view" aria-hidden="true"></i>All apps</StxLink>
+              <StxLink to="/projects/new"><i class="i-hugeicons-add-01" aria-hidden="true"></i>New app</StxLink>
+            </div>
+          </div>
+        </details>
+      @endif
+      @if (user)
+        <nav class="app-nav" aria-label="Sections">
+          <StxLink to="/dashboard" class="app-nav-link">Logs</StxLink>
+          <StxLink to="/analytics" class="app-nav-link is-current" aria-current="page">Analytics</StxLink>
+          <StxLink to="/settings" class="app-nav-link">Settings</StxLink>
+        </nav>
+      @endif
+      <div class="app-tools">
+        @if (user)
+          <StxLink class="chrome-upgrade" to="/pricing" :show="!pro()">Upgrade</StxLink>
+          <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
+        @endif
+        <button type="button" class="icon-btn theme-btn" @click="toggleTheme" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <i class="dark:hidden h-[17px] w-[17px] i-hugeicons-sun-03 ic-sun" aria-hidden="true"></i>
+          <i class="hidden dark:block h-[17px] w-[17px] i-hugeicons-moon-02 ic-moon" aria-hidden="true"></i>
+        </button>
+        @if (user)
+          <details class="account-menu" @keydown="closeMenuOnEscape">
+            <summary class="account-trigger" aria-haspopup="menu" aria-label="Account menu" title="{{ accountEmail }}">
+              <span class="account-avatar" aria-hidden="true">
+                @if (accountAvatar)
+                  <img src="{{ accountAvatar }}" alt="" width="30" height="30" referrerpolicy="no-referrer">
+                @else
+                  {{ accountInitial }}
+                @endif
+              </span>
+              <span class="account-first">{{ accountFirst }}</span>
+              <i class="account-chevron i-hugeicons-arrow-down-01" aria-hidden="true"></i>
+            </summary>
+            <div class="drp-backdrop" @click="closeMenu" aria-hidden="true"></div>
+            <div class="account-pop" role="menu">
+              <div class="account-who">
+                <span class="account-who-name">{{ accountName || accountFirst }}</span>
+                <span class="account-who-email">{{ accountEmail }}</span>
+              </div>
+              <StxLink to="/account" role="menuitem"><i class="i-hugeicons-user-circle" aria-hidden="true"></i>Account and photo</StxLink>
+              <StxLink to="/settings" role="menuitem"><i class="i-hugeicons-settings-02" aria-hidden="true"></i>App settings</StxLink>
+              <StxLink to="/projects" role="menuitem"><i class="i-hugeicons-grid-view" aria-hidden="true"></i>All apps</StxLink>
+              <button type="button" role="menuitem" @click="signOut"><i class="i-hugeicons-logout-03" aria-hidden="true"></i>Log out</button>
+            </div>
+          </details>
+        @else
+          <StxLink to="/login" class="chrome-logout">Sign in</StxLink>
+        @endif
+      </div>
+    </div>
+  </header>
 
-  <div class="mx-auto max-w-5xl">
-
+  <main class="flex-1 log-main">
     {{-- Signed-out gate. An stx GET server block cannot 302, so instead of a
         client pre-paint bounce (deleted with AuthGuard) the server renders a
         sign-in panel when the auth-token cookie resolved no user. --}}
@@ -293,36 +413,15 @@ onMounted(() => {
     @endif
 
     @if (user && projectId)
-    <header class="flex flex-wrap gap-5 items-end justify-between mb-8">
-      <div class="flex flex-wrap gap-3 items-center">
-        <StxLink to="/projects" class="wordmark-link"><h1 class="font-sans leading-none text-2xl md:text-[28px] wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</h1></StxLink>
-        @if (projects.length > 1)
-          <select @change="switchProject" aria-label="Switch project" class="px-3 py-1.5 font-mono text-muted text-sm app-panel tnum">
-            @foreach (projects as p)
-              <option value="{{ p.id }}" {{ p.id === projectId ? 'selected' : '' }}>{{ p.name }}</option>
-            @endforeach
-          </select>
-        @else
-          <span class="font-mono text-muted text-sm tnum">{{ activeProject?.name }}</span>
-        @endif
-        <StxLink to="/dashboard" class="px-3 py-1.5 font-medium text-muted text-sm border border-line pill">Stream</StxLink>
-        <button class="icon-btn theme-btn" @click="toggleTheme" x-tooltip="Toggle theme" aria-label="Toggle theme">
-          <Icon name="lucide:sun" size="17" class="h-[17px] w-[17px] ic-sun" />
-          <Icon name="lucide:moon" size="17" class="h-[17px] w-[17px] ic-moon" />
-        </button>
-        <span class="inline-flex" x-tooltip="Settings">
-          <StxLink to="/settings" class="icon-btn" aria-label="Settings">
-            <Icon name="lucide:settings" size="17" class="h-[17px] w-[17px]" />
-          </StxLink>
-        </span>
-      </div>
-      <nav class="flex relative flex-wrap gap-1.5 items-center range-nav">
+    <div class="flex flex-wrap gap-4 items-center justify-between mb-8">
+      <h1 class="font-semibold text-ink text-xl">Analytics</h1>
+      <nav aria-label="Reporting period" class="flex relative flex-wrap gap-1.5 items-center range-nav">
         <DateRangePicker :summary="rangeLabel" :active="isCustom" />
         @foreach (rangeTabs as r)
           <StxLink to="{{ r.href }}" class="px-3 py-1.5 font-medium text-sm border pill {{ r.active ? 'text-ink border-line bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]' : 'text-subtle border-transparent' }}">{{ r.label }}</StxLink>
         @endforeach
       </nav>
-    </header>
+    </div>
 
     @if (!live)
       <div class="mb-6 px-5 py-3.5 text-muted text-sm app-panel">
@@ -463,6 +562,21 @@ onMounted(() => {
     @endif
 
     @endif
-  </div>
+  </main>
+
+  {{-- A slim footer in the app's own palette, the same row bughq and
+      analyticshq end on. --}}
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <span class="app-footer-brand"><img src="/brand-mark.svg" width="20" height="20" alt="">LogHQ</span>
+      <span>Log streaming on Stacks.</span>
+      <nav class="app-footer-links" aria-label="Product">
+        <StxLink to="/docs">Docs</StxLink>
+        <StxLink to="/pricing">Pricing</StxLink>
+        <StxLink to="/security">Security</StxLink>
+        <a href="https://github.com/hqorgs/loghq" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </footer>
 </div>
 @endsection
