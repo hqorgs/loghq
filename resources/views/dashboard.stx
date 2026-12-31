@@ -896,8 +896,8 @@ useEventListener('pageshow', () => searching.set(false))
           <span class="chrome-pro chrome-upgrade" :show="pro()">Pro</span>
         @endif
         <button type="button" class="icon-btn theme-btn" @click="toggleTheme" aria-label="Toggle light or dark theme" title="Toggle theme">
-          <i class="h-[17px] w-[17px] i-hugeicons-sun-03 ic-sun" aria-hidden="true"></i>
-          <i class="h-[17px] w-[17px] i-hugeicons-moon-02 ic-moon" aria-hidden="true"></i>
+          <i class="dark:hidden h-[17px] w-[17px] i-hugeicons-sun-03 ic-sun" aria-hidden="true"></i>
+          <i class="hidden dark:block h-[17px] w-[17px] i-hugeicons-moon-02 ic-moon" aria-hidden="true"></i>
         </button>
         @if (user)
           <details class="account-menu" @keydown="closeMenuOnEscape">
