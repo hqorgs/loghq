@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const ROOT = join(import.meta.dir, '../..')
@@ -75,5 +75,30 @@ describe('loghq date range picker: URL + wiring', () => {
     expect(analytics).toContain('const isCustom = isDay(qFrom) && isDay(qTo)')
     expect(analytics).toContain('active: !isCustom && r.key === activeRange.key')
     expect(analytics).toMatch(/if \(isCustom\) \{\s*fromDay = customFrom\s*toDay = customTo/)
+  })
+})
+
+describe('loghq analytics: picker and chrome render as written', () => {
+  // stx read a tag named inside a component's comment as a real one: the
+  // picker's header once described its themed style block that way, and on
+  // /analytics every preset rendered with an empty class while the month grids
+  // stayed blank. Comments in components name such blocks in plain words.
+  test('no component comment names a script, style or template tag', () => {
+    const dir = join(ROOT, 'resources/components')
+    const offenders: string[] = []
+    for (const name of readdirSync(dir).filter(n => n.endsWith('.stx'))) {
+      const source = readFileSync(join(dir, name), 'utf8')
+      for (const comment of source.matchAll(/\{\{--([\s\S]*?)--\}\}/g)) {
+        if (/<\s*\/?\s*(?:script|style|template)\b/i.test(comment[1] ?? ''))
+          offenders.push(name)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  test('the popover hangs from the range row, so it opens inside the window', () => {
+    const css = readFileSync(join(ROOT, 'config/css.ts'), 'utf8')
+    expect(/<nav class="[^"]*\brelative\b[^"]*\brange-nav\b[^"]*">\s*<DateRangePicker/.test(analytics)).toBe(true)
+    expect(css).toContain('.range-nav .date-menu { position: static; }')
   })
 })
