@@ -8,6 +8,7 @@
  * half: it loads the build in Chrome and measures what each control actually
  * computes on hover and focus, light and dark.
  */
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'bun:test'
 import theme from '../../config/css'
 import { HOME_CSS } from '../../app/Support/home/styles'
@@ -169,5 +170,45 @@ describe('the homepage controls', () => {
   test('reduced motion keeps the colour fades and drops the movement', () => {
     const reduce = home().slice(home().lastIndexOf('@media (prefers-reduced-motion: reduce)'))
     expect(reduce).toContain('.home-bento .pill-btn { transition: color var(--t-interactive, 150ms ease-in-out), background-color var(--t-interactive, 150ms ease-in-out), box-shadow var(--t-interactive, 150ms ease-in-out); }')
+  })
+})
+
+describe('the sweep through buddy serve, signed in', () => {
+  const sheet = flat(preflights().join('\n'))
+  const source = flat(readFileSync(new URL('../../config/css.ts', import.meta.url), 'utf8'))
+  const view = (path: string) => readFileSync(new URL(`../../resources/${path}`, import.meta.url), 'utf8')
+
+  test('the app and account triggers and the photo picker fill on hover, not only their border', () => {
+    expect(sheet).toContain('.proj-menu[open] > .proj-trigger { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--text) 5%, var(--panel)); }')
+    expect(sheet).toContain('.account-menu[open] > .account-trigger { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--text) 5%, var(--panel)); }')
+    expect(sheet).toContain('.avatar-pick:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }')
+  })
+
+  test('the copy button fills and the danger button eases on the token', () => {
+    expect(source).toContain('hover:!bg-[color-mix(in_srgb,var(--text)_6%,var(--panel))] hover:!text-ink')
+    expect(source).toContain('![transition:color_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out]')
+    expect(source).not.toContain('![transition:all_0.15s_ease]')
+  })
+
+  test('Slack and Discord ease on the token, answer hover and say which is picked', () => {
+    const settings = view('views/settings.stx')
+    expect(settings).not.toContain('[transition:all_0.12s_ease]')
+    expect(settings.match(/hover:text-ink text-sm bg-panel hover:bg-\[color-mix\(in_srgb,var\(--text\)_5%,var\(--panel\)\)\]/g)?.length).toBe(2)
+    expect(settings).toContain(':aria-pressed="chType() === \'slack\' ? \'true\' : \'false\'"')
+    expect(settings).toContain('<StxLink to="/pricing" class="text-accent link-underline">See plans</StxLink>')
+  })
+
+  test('date presets name the chosen one with aria-current', () => {
+    expect(view('components/DateRangePicker.stx').match(/:aria-current="pickIsActive\(/g)?.length).toBe(10)
+  })
+
+  test('legal links, wordmarks, CLI connect buttons and the back links answer hover', () => {
+    for (const page of ['privacy', 'terms', 'security'])
+      expect(view(`views/${page}.stx`)).toContain('class="link-underline"')
+    expect(view('views/cli/connect.stx')).toContain('class="text-2xl link-fade wordmark"')
+    expect(view('views/cli/connect.stx')).toContain('bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)]')
+    expect(view('views/projects/new.stx')).toContain('class="text-2xl link-fade wordmark"')
+    expect(view('views/projects/index.stx')).toContain('class="text-xl link-fade wordmark"')
+    expect(view('views/fix.stx')).toContain('class="text-sm text-subtle link-quiet"')
   })
 })
