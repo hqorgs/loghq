@@ -316,7 +316,7 @@ onMounted(() => {
           </StxLink>
         </span>
       </div>
-      <nav class="flex flex-wrap gap-1.5 items-center">
+      <nav class="flex relative flex-wrap gap-1.5 items-center range-nav">
         <DateRangePicker :summary="rangeLabel" :active="isCustom" />
         @foreach (rangeTabs as r)
           <StxLink to="{{ r.href }}" class="px-3 py-1.5 font-medium text-sm border pill {{ r.active ? 'text-ink border-line bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]' : 'text-subtle border-transparent' }}">{{ r.label }}</StxLink>

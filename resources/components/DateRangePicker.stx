@@ -9,10 +9,12 @@
     ?from=&to=, which analytics.stx now reads as UTC day bounds. Presets are
     computed in the browser's local day, so "today" means the viewer's today.
 
-    Self-contained: markup, client script and the themed <style> travel together,
-    so the component drops into any loghq view. `summary` and `active` are the
-    only props and appear only in markup, so nothing crosses the server->client
-    bridge. The pure date functions sit between the #region markers so
+    Self-contained: markup and client script travel together, so the component
+    drops into any loghq view (its styles live in config/css.ts). Never write a
+    tag name in angle brackets in this comment: stx reads it as a real tag, and
+    the one that stood here left every preset with an empty class and the
+    month grids blank. `summary` and `active` are the only props and appear
+    only in markup, so nothing crosses the server->client bridge. The pure date functions sit between the #region markers so
     tests/unit/date-range-picker.test.ts evaluates exactly the code that ships. --}}
 <script>
 // Declared for stx typecheck; the parent passes :summary and :active. `summary`

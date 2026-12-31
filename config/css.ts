@@ -1389,6 +1389,10 @@ summary:focus-visible {
 .range-tool.is-active { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .range-tool i { width: 1rem; height: 1rem; }
 .date-menu { position: relative; }
+/* On /analytics the picker leads a row of range tabs, so a popover hung from
+ * its own right edge runs off the left of the window. There the range nav is
+ * the anchor, and the popover lines up with the row's right edge. */
+.range-nav .date-menu { position: static; }
 .date-menu > summary { list-style: none; }
 .date-menu > summary::-webkit-details-marker { display: none; }
 .date-popover {
