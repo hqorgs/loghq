@@ -665,8 +665,8 @@ const LOG_DASHBOARD_CSS = `
 /* App switcher: a details popover in place of the native select. */
 .proj-menu { position: relative; min-width: 0; }
 .proj-menu > summary { list-style: none; }
-.proj-trigger { display: flex; align-items: center; gap: 10px; min-height: 40px; max-width: 19rem; padding: 4px 10px 4px 5px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; user-select: none; transition: border-color var(--t-interactive); }
-.proj-trigger:hover, .proj-menu[open] > .proj-trigger { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.proj-trigger { display: flex; align-items: center; gap: 10px; min-height: 40px; max-width: 19rem; padding: 4px 10px 4px 5px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; user-select: none; transition: border-color var(--t-interactive), background-color var(--t-interactive); }
+.proj-trigger:hover, .proj-menu[open] > .proj-trigger { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--text) 5%, var(--panel)); }
 .proj-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .proj-flag { flex: none; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-3); font: 500 11px/1.2 var(--mono); }
 .proj-chev { flex: none; width: 16px; height: 16px; margin-left: auto; color: var(--text-3); }
@@ -693,8 +693,8 @@ const LOG_DASHBOARD_CSS = `
 /* Account pill and menu */
 .account-menu { position: relative; }
 .account-menu > summary { list-style: none; }
-.account-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px 4px 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--text); font: 500 13px/1 var(--sans, ui-sans-serif); cursor: pointer; transition: border-color var(--t-interactive); }
-.account-trigger:hover, .account-menu[open] > .account-trigger { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.account-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px 4px 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--text); font: 500 13px/1 var(--sans, ui-sans-serif); cursor: pointer; transition: border-color var(--t-interactive), background-color var(--t-interactive); }
+.account-trigger:hover, .account-menu[open] > .account-trigger { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--text) 5%, var(--panel)); }
 .account-avatar { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; overflow: hidden; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 13px/1 var(--sans, ui-sans-serif); }
 .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .account-first { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -782,6 +782,8 @@ const LOG_DASHBOARD_CSS = `
 .app-footer-links a:hover { color: var(--text); }
 
 /* Account page photo picker: a label around a visually hidden file input. */
+.avatar-pick { transition: border-color var(--t-interactive), background-color var(--t-interactive); }
+.avatar-pick:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .avatar-pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Rex theme picker on the account page (hqorgs/loghq#67). Each card previews
@@ -2017,7 +2019,7 @@ export default {
       + 'hover:!border-[color-mix(in_srgb,var(--accent)_45%,var(--border))]',
 
     'btn-danger': 'btn-focus btn-disabled bg-panel border !border-[color-mix(in_srgb,var(--warn)_45%,var(--border))] '
-      + '!text-warn !rounded-[9px] ![transition:all_0.15s_ease] '
+      + '!text-warn !rounded-[9px] ![transition:color_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out] '
       + 'hover:!text-accent-ink hover:!bg-warn hover:!border-warn',
 
     // The copy button that sits over a code block. Its own entry rather than a
@@ -2026,8 +2028,8 @@ export default {
     'btn-copy': 'btn-focus btn-disabled absolute right-2 top-2 bg-panel border border-line '
       + '!px-[9px] !py-[5px] !text-[11px] !font-medium font-sans !leading-none '
       + '!text-subtle cursor-pointer !rounded-[7px] '
-      + '![transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out] '
-      + 'hover:!bg-panel hover:!text-ink '
+      + '![transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out,background-color_150ms_ease-in-out] '
+      + 'hover:!bg-[color-mix(in_srgb,var(--text)_6%,var(--panel))] hover:!text-ink '
       + 'hover:!border-[color-mix(in_srgb,var(--accent)_45%,var(--border))]',
 
     /*

@@ -137,7 +137,7 @@ function logout(): void {
           <p class="mt-2 text-sm text-subtle">Pick an app to track, or create a new one.</p>
         </div>
       @else
-        <StxLink to="/" class="text-xl wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
+        <StxLink to="/" class="text-xl link-fade wordmark"><img src="/brand-mark.svg" width="32" height="32" alt="" class="inline-block mr-2 align-middle">LogHQ</StxLink>
       @endif
       <div class="flex gap-2.5 items-center">
         <button class="inline-flex items-center justify-center h-9 w-9 text-subtle hover:text-ink bg-panel border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] cursor-pointer [transition:color_150ms_ease-in-out,border-color_150ms_ease-in-out] theme-btn" @click="toggleTheme" x-tooltip="Toggle theme" aria-label="Toggle theme">
@@ -150,7 +150,7 @@ function logout(): void {
             toggle above stays: it works for anyone. --}}
         @if (user)
           <StxLink to="/projects/new" class="px-4 py-2 font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px]">+ New app</StxLink>
-          <button @click="logout" class="px-3.5 py-2 font-medium text-ink text-sm bg-panel border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))]">Log out</button>
+          <button @click="logout" class="px-3.5 py-2 font-medium text-ink text-sm bg-panel hover:bg-[color-mix(in_srgb,var(--text)_5%,var(--panel))] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))]">Log out</button>
         @endif
       </div>
     </header>
@@ -167,7 +167,7 @@ function logout(): void {
         <p class="mb-8 mt-3 max-w-sm leading-relaxed text-sm text-subtle">Every app you're streaming logs from, in one place. Sign in to pick up where you left off.</p>
         <div class="flex flex-col gap-3 items-center sm:flex-row max-w-xs w-full sm:max-w-none">
           <StxLink to="/login" class="px-5 py-2.5 w-full sm:w-auto font-semibold text-accent-ink text-sm bg-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,#000)] rounded-[10px]">Sign in</StxLink>
-          <StxLink to="/register" class="px-5 py-2.5 w-full sm:w-auto font-medium text-ink text-sm bg-panel border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:border-color_150ms_ease-in-out]">Create account</StxLink>
+          <StxLink to="/register" class="px-5 py-2.5 w-full sm:w-auto font-medium text-ink text-sm bg-panel hover:bg-[color-mix(in_srgb,var(--text)_5%,var(--panel))] border border-line rounded-[10px] hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] [transition:border-color_150ms_ease-in-out,background-color_150ms_ease-in-out]">Create account</StxLink>
         </div>
       </div>
     @endif

@@ -1707,8 +1707,8 @@ onMount(() => {
         <div class="px-5 py-5 app-panel">
           <div class="mb-3.5 font-semibold text-sm">Add a channel</div>
           <div class="grid gap-2 grid-cols-2 mb-3">
-            <button type="button" @click="chType.set('slack')" data-sel="1" :data-sel="chType() === 'slack' ? '1' : '0'" class="px-3 py-2.5 font-medium text-muted text-sm bg-panel border border-line rounded-[10px] [transition:all_0.12s_ease] seg seg-slack">Slack</button>
-            <button type="button" @click="chType.set('discord')" data-sel="0" :data-sel="chType() === 'discord' ? '1' : '0'" class="px-3 py-2.5 font-medium text-muted text-sm bg-panel border border-line rounded-[10px] [transition:all_0.12s_ease] seg seg-discord">Discord</button>
+            <button type="button" @click="chType.set('slack')" data-sel="1" :data-sel="chType() === 'slack' ? '1' : '0'" :aria-pressed="chType() === 'slack' ? 'true' : 'false'" class="px-3 py-2.5 font-medium text-muted hover:text-ink text-sm bg-panel hover:bg-[color-mix(in_srgb,var(--text)_5%,var(--panel))] border border-line rounded-[10px] [transition:color_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out] seg seg-slack">Slack</button>
+            <button type="button" @click="chType.set('discord')" data-sel="0" :data-sel="chType() === 'discord' ? '1' : '0'" :aria-pressed="chType() === 'discord' ? 'true' : 'false'" class="px-3 py-2.5 font-medium text-muted hover:text-ink text-sm bg-panel hover:bg-[color-mix(in_srgb,var(--text)_5%,var(--panel))] border border-line rounded-[10px] [transition:color_150ms_ease-in-out,background-color_150ms_ease-in-out,border-color_150ms_ease-in-out] seg seg-discord">Discord</button>
           </div>
           <input :model="whUrl" :placeholder="whPlaceholder()" type="url" aria-label="Webhook URL" class="mb-2 px-3.5 py-2.5 w-full font-mono text-ink text-sm bg-canvas border border-line rounded-[10px] focus:border-[color-mix(in_srgb,var(--accent)_55%,var(--border))] focus:outline-none" placeholder="https://hooks.slack.com/services/…" autocomplete="off" spellcheck="false">
           <input :model="whLabel" type="text" aria-label="Channel label" class="mb-3 px-3.5 py-2.5 w-full text-ink text-sm bg-canvas border border-line rounded-[10px] focus:border-[color-mix(in_srgb,var(--accent)_55%,var(--border))] focus:outline-none" placeholder="Label (optional), e.g. #alerts" maxlength="255">
@@ -1790,7 +1790,7 @@ onMount(() => {
             <p class="mt-4 pt-4 leading-relaxed text-subtle text-xs border-line border-t">
               Entries are kept for {{ retention.hotWindowDays + retention.graceDays }} days before removal, so upgrading within
               {{ retention.graceDays }} days of a day ageing out still saves it.
-              <StxLink to="/pricing" class="text-accent">See plans</StxLink>
+              <StxLink to="/pricing" class="text-accent link-underline">See plans</StxLink>
             </p>
           @else
             <p class="mt-4 pt-4 leading-relaxed text-subtle text-xs border-line border-t">

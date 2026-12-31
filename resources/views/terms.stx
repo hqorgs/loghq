@@ -28,7 +28,7 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/terms' }] })
 
     <section>
       <h2>Billing</h2>
-      <p>Plans, event allowances and the retention window for each are described on the <StxLink to="/pricing">pricing page</StxLink> and confirmed before any charge. Paid plans renew until cancelled. Cancelling stops future renewals; it does not retroactively refund a period already served.</p>
+      <p>Plans, event allowances and the retention window for each are described on the <StxLink to="/pricing" class="link-underline">pricing page</StxLink> and confirmed before any charge. Paid plans renew until cancelled. Cancelling stops future renewals; it does not retroactively refund a period already served.</p>
     </section>
 
     <section>
@@ -48,7 +48,7 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/terms' }] })
 
     <section>
       <h2>Questions</h2>
-      <p>Anything about these terms can go to <a href="mailto:hello@loghq.org">hello@loghq.org</a>.</p>
+      <p>Anything about these terms can go to <a href="mailto:hello@loghq.org" class="link-underline">hello@loghq.org</a>.</p>
     </section>
   </div>
 </section>

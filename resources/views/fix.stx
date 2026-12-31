@@ -196,7 +196,7 @@ useEventListener('pageshow', () => sending.set(false))
 <div class="mx-auto px-5 py-10 max-w-3xl">
 
   <div class="mb-8">
-    <StxLink to="/dashboard" class="text-sm text-subtle">&larr; Back to stream</StxLink>
+    <StxLink to="/dashboard" class="text-sm text-subtle link-quiet">&larr; Back to stream</StxLink>
   </div>
 
   @if (!authed)

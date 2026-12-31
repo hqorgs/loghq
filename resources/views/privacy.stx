@@ -24,7 +24,7 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/privacy' }] })
 
     <section>
       <h2>How long we keep it</h2>
-      <p>Log data is deleted when its retention window expires. The window depends on your plan and is stated on the <StxLink to="/pricing">pricing page</StxLink>. Account and billing records outlive the logs, because tax and accounting rules require it. Deleting a project deletes its log data; closing your account deletes the rest, except records we are obliged to retain.</p>
+      <p>Log data is deleted when its retention window expires. The window depends on your plan and is stated on the <StxLink to="/pricing" class="link-underline">pricing page</StxLink>. Account and billing records outlive the logs, because tax and accounting rules require it. Deleting a project deletes its log data; closing your account deletes the rest, except records we are obliged to retain.</p>
     </section>
 
     <section>
@@ -34,7 +34,7 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/privacy' }] })
 
     <section>
       <h2>Your rights</h2>
-      <p>You can export your data, correct it, or have it erased. Most of this you can do yourself from <StxLink to="/settings">settings</StxLink> without asking us. For anything you cannot, write to <a href="mailto:privacy@loghq.org">privacy@loghq.org</a> and we will handle it.</p>
+      <p>You can export your data, correct it, or have it erased. Most of this you can do yourself from <StxLink to="/settings" class="link-underline">settings</StxLink> without asking us. For anything you cannot, write to <a href="mailto:privacy@loghq.org" class="link-underline">privacy@loghq.org</a> and we will handle it.</p>
     </section>
 
     <section>

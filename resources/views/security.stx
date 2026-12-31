@@ -18,7 +18,7 @@ useHead({ link: [{ rel: 'canonical', href: 'https://loghq.org/security' }] })
   <div class="legal-body">
     <section>
       <h2>Reporting a vulnerability</h2>
-      <p>Send it to <a href="mailto:security@loghq.org">security@loghq.org</a>. Tell us what you found and how to reproduce it; you do not need a proof-of-concept exploit. We will acknowledge it, and we will not pursue anyone who reports a genuine finding in good faith and does not access other people's data while doing so.</p>
+      <p>Send it to <a href="mailto:security@loghq.org" class="link-underline">security@loghq.org</a>. Tell us what you found and how to reproduce it; you do not need a proof-of-concept exploit. We will acknowledge it, and we will not pursue anyone who reports a genuine finding in good faith and does not access other people's data while doing so.</p>
     </section>
 
     <section>
