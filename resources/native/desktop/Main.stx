@@ -42,10 +42,9 @@ import {
   selectedLook,
   selectedSidebarPosition,
   settleAppearanceMode,
-  sidebarIconFrameStyle,
   sidebarIconPath,
-  sidebarIconScreenStyle,
   sidebarIconStroke,
+  sidebarIconTileStyle,
 } from './appearance'
 
 const systemScheme = state(desktopScheme())
@@ -685,13 +684,11 @@ onMount(() => {
           :style="activeSection() === 'overview' ? theme().selection : theme().plain"
           @click="switcherOpen.set(false); activeSection.set('overview')"
         >
-          <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')">
-    <svg testID="sidebar-icon-overview" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('overview')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  </View>
-</View>
+          <View class="items-center justify-center shrink-0 h-[20px] w-[20px] rounded-[5px]" :style="sidebarIconTileStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')">
+            <svg testID="sidebar-icon-overview" viewBox="8 5 24 24" class="h-[14px] w-[14px]">
+              <path :d="sidebarIconPath('overview')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'overview')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </View>
           <DesktopSidebarLabel :style="activeSection() === 'overview' ? theme().text : theme().sidebarText" :text="'Overview'" />
           <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘1'" />
         </DesktopSidebarItem>
@@ -708,13 +705,11 @@ onMount(() => {
             :style="activeSection() === 'stream' ? theme().selection : theme().plain"
             @click="switcherOpen.set(false); activeSection.set('stream')"
           >
-            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')">
-    <svg testID="sidebar-icon-stream" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('stream')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  </View>
-</View>
+            <View class="items-center justify-center shrink-0 h-[20px] w-[20px] rounded-[5px]" :style="sidebarIconTileStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')">
+              <svg testID="sidebar-icon-stream" viewBox="8 5 24 24" class="h-[14px] w-[14px]">
+                <path :d="sidebarIconPath('stream')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'stream')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </View>
             <DesktopSidebarLabel :style="activeSection() === 'stream' ? theme().text : theme().sidebarText" :text="'Live Stream'" />
             <View :if="counts().error > 0" class="min-w-[20px] h-[18px] px-[6px] rounded-full items-center justify-center" :style="theme().primary">
               <Text class="text-[10px] font-bold text-center" :style="theme().onPrimary" :text="formatCount(counts().error)" />
@@ -731,13 +726,11 @@ onMount(() => {
             :style="activeSection() === 'channels' ? theme().selection : theme().plain"
             @click="switcherOpen.set(false); activeSection.set('channels')"
           >
-            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')">
-    <svg testID="sidebar-icon-channels" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('channels')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  </View>
-</View>
+            <View class="items-center justify-center shrink-0 h-[20px] w-[20px] rounded-[5px]" :style="sidebarIconTileStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')">
+              <svg testID="sidebar-icon-channels" viewBox="8 5 24 24" class="h-[14px] w-[14px]">
+                <path :d="sidebarIconPath('channels')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'channels')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </View>
             <DesktopSidebarLabel :style="activeSection() === 'channels' ? theme().text : theme().sidebarText" :text="'Channels'" />
             <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘3'" />
           </DesktopSidebarItem>
@@ -751,13 +744,11 @@ onMount(() => {
             :style="activeSection() === 'quotas' ? theme().selection : theme().plain"
             @click="switcherOpen.set(false); activeSection.set('quotas')"
           >
-            <View class="items-center justify-center shrink-0 h-[18px] w-[22px] rounded-[5px]" :style="sidebarIconFrameStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')">
-  <View class="items-center justify-center h-[14px] w-[18px] rounded-[3px]" :style="sidebarIconScreenStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')">
-    <svg testID="sidebar-icon-quotas" viewBox="8 5 24 24" class="h-[11px] w-[11px]">
-      <path :d="sidebarIconPath('quotas')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  </View>
-</View>
+            <View class="items-center justify-center shrink-0 h-[20px] w-[20px] rounded-[5px]" :style="sidebarIconTileStyle(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')">
+              <svg testID="sidebar-icon-quotas" viewBox="8 5 24 24" class="h-[14px] w-[14px]">
+                <path :d="sidebarIconPath('quotas')" fill="none" :stroke="sidebarIconStroke(scheme(), activeThemeId(), iconMode(), activeSection() === 'quotas')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </View>
             <DesktopSidebarLabel :style="activeSection() === 'quotas' ? theme().text : theme().sidebarText" :text="'Quotas'" />
             <Text :if="showHints()" class="text-[10px] font-medium" :style="theme().caption" :text="'⌘4'" />
           </DesktopSidebarItem>
